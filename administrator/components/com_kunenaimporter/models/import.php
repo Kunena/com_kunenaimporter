@@ -431,7 +431,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 			$table = JTable::getInstance($option, 'KunenaImporterTable');
 			if ($update) $table->load($item->$update);
 			if ($table->save($item) === false)
-				die ( "ERROR: " . $table->getError() );
+				die("ERROR: " . $table->getError());
 			$count++;
 		}
 		$this->commitEnd();
