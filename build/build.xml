@@ -3,19 +3,19 @@
 <!--
   Kunena Importer ant build file
 
-  @copyright    Copyright (c) 2008 - 2012 Kunena Team 
+  @copyright    Copyright (c) 2008 - 2013 Kunena Team
   				portions 2007 MjazTools. All rights reserved.
   @license      GNU/GPL
   @link         http://www.kunena.com
-  
+
   The following parameter need to be defined inside the Eclipse build task as Arguments. They
   allow the build file to be platform independent as not path information resides within
   any of the build files.
-   
+
   Required Parameters: (with example - adjust the directories in Eclispe to your individual setup)
   	-Dproject_dir=${project_loc}/kunenadiscuss
-  	-Dpackage_dir=/Development/packages 
-  	-Dtmp_dir=/Development/tmp 
+  	-Dpackage_dir=/Development/packages
+  	-Dtmp_dir=/Development/tmp
 -->
 <project name="KunenaImporter" default="dist" basedir=".">
 	<description>Ant Build File for Kunena Importer</description>

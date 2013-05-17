@@ -60,6 +60,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	/**
 	 * Get forum path from importer configuration
 	 *
+	 * @param bool $absolute
 	 * @return bool
 	 */
 	public function getPath($absolute = false) {
@@ -80,6 +81,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	/**
 	 * Detect if component and config.php exists
 	 *
+	 * @param mixed $path
 	 * @return bool
 	 */
 	public function detectComponent($path=null) {
@@ -101,12 +103,12 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		$database = null;
 		if ($config) {
 			$app = JFactory::getApplication();
-			$option ['driver'] = $app->getCfg('dbtype');
-			$option ['host'] = $config['dbhost'];
-			$option ['user'] = $config['dbuser'];
-			$option ['password'] = $config['dbpasswd'];
-			$option ['database'] = $config['dbname'];
-			$option ['prefix'] = $config['table_prefix'];
+			$option['driver'] = $app->getCfg('dbtype');
+			$option['host'] = $config['dbhost'];
+			$option['user'] = $config['dbuser'];
+			$option['password'] = $config['dbpasswd'];
+			$option['database'] = $config['dbname'];
+			$option['prefix'] = $config['table_prefix'];
 			$database = JDatabase::getInstance($option);
 		}
 		return $database;
@@ -170,7 +172,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		// Check authentication method
 		$query = "SELECT config_value FROM #__config WHERE config_name='auth_method'";
 		$this->ext_database->setQuery($query);
-		$auth_method = $this->ext_database->loadResult() or die("<br />Invalid query:<br />$query<br />" . $this->ext_database->errorMsg());
+		$auth_method = $this->ext_database->loadResult() or die("<br />Invalid query:<br />$query<br />" . $this->ext_database->getErrorMsg());
 		$this->addMessage('<div>phpBB authentication method: <b style="color:green">' . $auth_method . '</b></div>');
 
 		// Find out which field is used as username
@@ -187,7 +189,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		$this->ext_database->setQuery($query);
 		$version = $this->ext_database->loadResult();
 		// phpBB2 version
-		if ($version [0] == '.')
+		if ($version[0] == '.')
 			$version = '2' . $version;
 		return $version;
 	}
@@ -1046,7 +1048,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 
 	/**
 	 * Count global configurations to be exported
-	 * @return 1
+	 * @return int
 	 */
 	public function countConfig() {
 		return 1;
@@ -1069,21 +1071,21 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		// Time delta in seconds from UTC (=JFactory::getDate()->toUnix())
 		$config['timedelta'] = JFactory::getDate()->toUnix() - time();
 
-		$config ['id'] = 1; // $result['config_id']->value;
-		$config ['board_title'] = $result ['sitename']->value;
-		$config ['email'] = $result ['board_email']->value;
-		$config ['board_offline'] = $result ['board_disable']->value;
+		$config['id'] = 1; // $result['config_id']->value;
+		$config['board_title'] = $result['sitename']->value;
+		$config['email'] = $result['board_email']->value;
+		$config['board_offline'] = $result['board_disable']->value;
 		// $config['offline_message'] = null;
 		// $config['enablerss'] = null;
 		// $config['enablepdf'] = null;
-		$config ['threads_per_page'] = $result ['topics_per_page']->value;
-		$config ['messages_per_page'] = $result ['posts_per_page']->value;
+		$config['threads_per_page'] = $result['topics_per_page']->value;
+		$config['messages_per_page'] = $result['posts_per_page']->value;
 		// $config['messages_per_page_search'] = null;
 		// $config['showhistory'] = null;
 		// $config['historylimit'] = null;
 		// $config['shownew'] = null;
 		// $config['jmambot'] = null;
-		$config ['disemoticons'] = $result ['allow_smilies']->value ^ 1;
+		$config['disemoticons'] = $result['allow_smilies']->value ^ 1;
 		// $config['template'] = null;
 		// $config['showannouncement'] = null;
 		// $config['avataroncat'] = null;
@@ -1103,33 +1105,33 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		// $config['useredittime'] = null;
 		// $config['useredittimegrace'] = null;
 		// $config['editmarkup'] = null;
-		$config ['allowsubscriptions'] = $result ['allow_topic_notify']->value;
+		$config['allowsubscriptions'] = $result['allow_topic_notify']->value;
 		// $config['subscriptionschecked'] = null;
 		// $config['allowfavorites'] = null;
 		// $config['maxsubject'] = null;
-		$config ['maxsig'] = $result ['allow_sig']->value ? $result ['max_sig_chars']->value : 0;
+		$config['maxsig'] = $result['allow_sig']->value ? $result['max_sig_chars']->value : 0;
 		// $config['regonly'] = null;
-		$config ['changename'] = $result ['allow_namechange']->value;
+		$config['changename'] = $result['allow_namechange']->value;
 		// $config['pubwrite'] = null;
-		$config ['floodprotection'] = $result ['flood_interval']->value;
+		$config['floodprotection'] = $result['flood_interval']->value;
 		// $config['mailmod'] = null;
 		// $config['mailadmin'] = null;
 		// $config['captcha'] = null;
 		// $config['mailfull'] = null;
-		$config ['allowavatar'] = $result ['allow_avatar_upload']->value || $result ['allow_avatar_local']->value;
-		$config ['allowavatarupload'] = $result ['allow_avatar_upload']->value;
-		$config ['allowavatargallery'] = $result ['allow_avatar_local']->value;
+		$config['allowavatar'] = $result['allow_avatar_upload']->value || $result['allow_avatar_local']->value;
+		$config['allowavatarupload'] = $result['allow_avatar_upload']->value;
+		$config['allowavatargallery'] = $result['allow_avatar_local']->value;
 		// $config['avatarquality'] = null;
-		$config ['avatarsize'] =(int) ($result ['avatar_filesize']->value / 1000);
+		$config['avatarsize'] =(int) ($result['avatar_filesize']->value / 1000);
 		// $config['allowimageupload'] = null;
 		// $config['allowimageregupload'] = null;
-		$config['imageheight'] = $result ['img_max_height']->value;
-		$config['imagewidth'] = $result ['img_max_width']->value;
+		$config['imageheight'] = $result['img_max_height']->value;
+		$config['imagewidth'] = $result['img_max_width']->value;
 		// $config['imagesize'] = null;
 		// $config['allowfileupload'] = null;
 		// $config['allowfileregupload'] = null;
 		// $config['filetypes'] = null;
-		$config ['filesize'] =(int) ($result ['max_filesize']->value / 1000);
+		$config['filesize'] =(int) ($result['max_filesize']->value / 1000);
 		// $config['showranking'] = null;
 		// $config['rankimages'] = null;
 		// $config['avatar_src'] = null;
@@ -1169,7 +1171,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		// $config['autoembedyoutube'] = null;
 		// $config['autoembedebay'] = null;
 		// $config['ebaylanguagecode'] = null;
-		$config ['fbsessiontimeout'] = $result ['session_length']->value;
+		$config['fbsessiontimeout'] = $result['session_length']->value;
 		// $config['highlightcode'] = null;
 		// $config['rss_type'] = null;
 		// $config['rss_timelimit'] = null;
@@ -1209,8 +1211,8 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		// $config['checkmimetypes'] = null;
 		// $config['imagemimetypes'] = null;
 		// $config['imagequality'] = null;
-		$config['thumbwidth'] = isset($result ['img_max_thumb_width']->value) ? $result ['img_max_thumb_width']->value : 32;
-		$config['thumbheight'] = isset($result ['img_max_thumb_height']->value) ? $result ['img_max_thumb_height']->value : $config['thumbwidth'];
+		$config['thumbwidth'] = isset($result['img_max_thumb_width']->value) ? $result['img_max_thumb_width']->value : 32;
+		$config['thumbheight'] = isset($result['img_max_thumb_height']->value) ? $result['img_max_thumb_height']->value : $config['thumbwidth'];
 		// $config['hideuserprofileinfo'] = null;
 		// $config['integration_access'] = null;
 		// $config['integration_login'] = null;

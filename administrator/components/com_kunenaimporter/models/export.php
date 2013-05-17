@@ -51,6 +51,7 @@ class KunenaimporterModelExport extends JModelLegacy {
 	 * @var string or null
 	 */
 	protected $error = null;
+	protected $config = null;
 
 	public $params = null;
 	protected $relpath = null;
@@ -75,6 +76,7 @@ class KunenaimporterModelExport extends JModelLegacy {
 	/**
 	 * Get forum path from importer configuration
 	 *
+	 * @param bool $absolute
 	 * @return string Relative path
 	 */
 	public function getPath($absolute = false) {
@@ -83,7 +85,6 @@ class KunenaimporterModelExport extends JModelLegacy {
 		if (!$this->params->get('path')) {
 			// Find forum from Joomla root
 			if ($this->detectComponent(JPATH_ROOT)) {
-				$path = '.';
 				return JPATH_ROOT;
 			}
 			// Count parent directories to www root
@@ -147,7 +148,7 @@ class KunenaimporterModelExport extends JModelLegacy {
 		return $this->config;
 	}
 
-	public function getExportOptions($importer) {
+	public function getExportOptions(KunenaimporterModelImport $importer) {
 		$app = JFactory::getApplication();
 
 		$options = $importer->getImportOptions();
@@ -211,7 +212,7 @@ class KunenaimporterModelExport extends JModelLegacy {
 		$this->addMessage('<div>Detecting '.$this->exttitle.': <b style="color:green">OK</b></div>');
 
 		if (JError::isError($this->ext_database))
-			$this->error = $this->ext_database->toString();
+			$this->error = $this->ext_database->getErrorMsg();
 		elseif (!$this->ext_database) {
 			$this->error = 'Database not configured.';
 		}
@@ -279,7 +280,7 @@ class KunenaimporterModelExport extends JModelLegacy {
 	/**
 	 * Convert HTML to Kunena BBCode
 	 *
-	 * @param string $s String
+	 * @param string $html
 	 */
 	protected function parseHTML(&$html) {
 		$doc = new DOMDocument();
@@ -300,7 +301,7 @@ class KunenaimporterModelExport extends JModelLegacy {
 		libxml_clear_errors();
 	}
 
-	protected function parseHtmlChildren(DomNode $node) {
+	protected function parseHtmlChildren(DomElement $node) {
 		$output = '';
 		if ($node->hasChildNodes()) {
 			$children = $node->childNodes;

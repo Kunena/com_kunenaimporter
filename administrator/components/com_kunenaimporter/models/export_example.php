@@ -51,6 +51,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 *
 	 * You can usually remove this function if you are exporting Joomla component.
 	 *
+	 * @param bool $absolute
 	 * @return string Relative path
 	 */
 	public function getPath($absolute = false) {
@@ -187,7 +188,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	public function &exportUsers($start = 0, $limit = 0) {
 		$result = array();
 		return $result;
-
+/*
 		$query = "SELECT
 			NULL AS extid,
 			'' AS extusername,
@@ -208,6 +209,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			$row->password = 'example::'.$row->password;
 		}
 		return $result;
+*/
 	}
 
 	/**
@@ -403,7 +405,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 		FROM #__example_categories
 		ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit, 'id');
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 			$this->parseText($row->name);
 			$this->parseBBCode($row->description);
 			$this->parseBBCode($row->headerdesc);
@@ -540,7 +542,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			'' AS message
 		FROM #__example_messages";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 			$this->parseText($row->name);
 			$this->parseText($row->email);
 			$this->parseText($row->subject);
@@ -754,7 +756,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 
 	/**
 	 * Count global configurations to be exported
-	 * @return 1
+	 * @return int
 	 */
 	public function countConfig() {
 		return 1;

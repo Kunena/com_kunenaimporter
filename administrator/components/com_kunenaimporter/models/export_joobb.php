@@ -330,10 +330,8 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 		FROM #__joobb_forums AS f
 		LEFT JOIN #__joobb_categories AS cat ON f.id_cat=cat.id)
 		ORDER BY id";
-		echo $maxboard;
-		die();
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 			$this->parseText($row->name);
 			$this->parseBBCode($row->description);
 			$this->parseBBCode($row->headerdesc);

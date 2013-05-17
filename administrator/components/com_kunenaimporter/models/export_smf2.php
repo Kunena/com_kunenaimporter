@@ -48,6 +48,7 @@ class KunenaimporterModelExport_Smf2 extends KunenaimporterModelExport {
 	/**
 	 * Detect if component exists
 	 *
+	 * @param mixed $path
 	 * @return bool
 	 */
 	public function detectComponent($path = null) {

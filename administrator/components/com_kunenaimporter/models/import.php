@@ -35,6 +35,8 @@ class KunenaimporterModelImport extends JModelLegacy {
 	);
 
 	protected $usertypes = null;
+	protected $timedelta = null;
+	protected $useridmap = null;
 
 	public function __construct() {
 		parent::__construct();
@@ -51,28 +53,28 @@ class KunenaimporterModelImport extends JModelLegacy {
 	protected function commitStart() {
 		$query = "SET autocommit=0;";
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />Disabling autocommit failed:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />Disabling autocommit failed:<br />$query<br />" . $this->db->getErrorMsg());
 	}
 
 	protected function commitEnd() {
 		$query = "COMMIT;";
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />Commit failed:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />Commit failed:<br />$query<br />" . $this->db->getErrorMsg());
 		$query = "SET autocommit=1;";
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />Enabling autocommit failed:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />Enabling autocommit failed:<br />$query<br />" . $this->db->getErrorMsg());
 	}
 
 	public function disableKeys($table) {
 		$query = "ALTER TABLE {$table} DISABLE KEYS";
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />Disable keys failed:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />Disable keys failed:<br />$query<br />" . $this->db->getErrorMsg());
 	}
 
 	public function enableKeys($table) {
 		$query = "ALTER TABLE {$table} ENABLE KEYS";
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />Enable keys failed:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />Enable keys failed:<br />$query<br />" . $this->db->getErrorMsg());
 	}
 
 	public function getUsername($name) {
@@ -95,8 +97,6 @@ class KunenaimporterModelImport extends JModelLegacy {
 		$this->db->setQuery($query);
 		$userlist = $this->db->loadObjectList('id');
 
-		$bestpoints = 0;
-		$bestid = 0;
 		$newlist = array();
 		foreach($userlist as $user) {
 			$points = 0;
@@ -171,13 +171,15 @@ class KunenaimporterModelImport extends JModelLegacy {
 		// Update last message time from all categories.
 		// FIXME
 		return;
+/*
 		// FIXME: use kunena recount
 		$query = "UPDATE `#__kunena_categories`, `#__kunena_messages`
 			SET `#__kunena_categories`.time_last_msg=`#__kunena_messages`.time
 			WHERE `#__kunena_categories`.id_last_msg=`#__kunena_messages`.id AND `#__kunena_categories`.id_last_msg>0";
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->getErrorMsg());
 		unset($query);
+*/
 	}
 
 	public function truncateData($option, $truncateusers=false) {
@@ -200,16 +202,16 @@ class KunenaimporterModelImport extends JModelLegacy {
 		} elseif ($option == 'usercategories_subscribed') {
 			$query = "UPDATE #__kunena_user_categories SET subscribed=0";
 		} elseif ($option == 'usertopics_allreadtime') {
-			$query = "TRUNCATE TABLE " . $this->db->nameQuote('#__kunena_user_read');
+			$query = "TRUNCATE TABLE " . $this->db->quoteName('#__kunena_user_read');
 		} elseif ($option == 'usertopics_subscribed') {
 			$query = "UPDATE #__kunena_user_topics SET subscribed=0";
 		} else {
 			$table = JTable::getInstance($option, 'KunenaImporterTable');
 			if (!$table) die ("<br />{$option}: Table doesn't exist!");
-			$query = "TRUNCATE TABLE " . $this->db->nameQuote($table->getTableName());
+			$query = "TRUNCATE TABLE " . $this->db->quoteName($table->getTableName());
 		}
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />{$option}: Invalid query:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />{$option}: Invalid query:<br />$query<br />" . $this->db->getErrorMsg());
 	}
 
 	public function truncateJoomlaUsers() {
@@ -218,20 +220,20 @@ class KunenaimporterModelImport extends JModelLegacy {
 		// @TODO: what to do with #__contact_details?
 		$query = "SELECT u.id FROM #__users AS u INNER JOIN #__user_usergroup_map AS m ON u.id=m.user_id WHERE m.group_id=8";
 		$this->db->setQuery($query);
-		$admins = implode(',', $this->db->loadResultArray());
+		$admins = implode(',', $this->db->loadColumn());
 		if (!$admins) return;
 		$query="DELETE FROM #__users WHERE id NOT IN ({$admins})";
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->getErrorMsg());
 		$query="ALTER TABLE #__users AUTO_INCREMENT = 0";
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->getErrorMsg());
 		$query="DELETE FROM #__user_usergroup_map WHERE user_id NOT IN ({$admins})";
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->getErrorMsg());
 		$query="DELETE FROM #__user_profiles WHERE user_id NOT IN ({$admins})";
 		$this->db->setQuery($query);
-		$result = $this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->errorMsg());
+		$result = $this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->getErrorMsg());
 	}
 
 	public function importData($option, &$data) {
@@ -359,7 +361,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 			}
 			if (!$query) die("<br />Empty query:<br />");
 			$this->db->setQuery($query);
-			$this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->errorMsg());
+			$this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->getErrorMsg());
 			$count++;
 		}
 		$this->commitEnd();
@@ -387,7 +389,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 			}
 			if (!$query) die("<br />Empty query:<br />");
 			$this->db->setQuery($query);
-			$this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->errorMsg());
+			$this->db->query() or die("<br />Invalid query:<br />$query<br />" . $this->db->getErrorMsg());
 			$count++;
 		}
 		$this->commitEnd();
@@ -545,7 +547,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 		return $user;
 	}
 
-	public function createUser($extuser) {
+	public function createUser(KunenaImporterTableExtUser $extuser) {
 		if ($extuser->id) return 0;
 		$data = get_object_vars($extuser);
 		if (empty($data['password2'])) unset($data['password']);

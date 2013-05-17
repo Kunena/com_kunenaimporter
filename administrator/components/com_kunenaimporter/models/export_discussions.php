@@ -284,7 +284,7 @@ class KunenaimporterModelExport_Discussions extends KunenaimporterModelExport {
 		FROM #__discussions_categories
 		ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit, 'id');
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 			$this->parseText($row->name);
 			$this->parseBBCode($row->description);
 			$this->parseBBCode($row->headerdesc);
@@ -336,7 +336,7 @@ class KunenaimporterModelExport_Discussions extends KunenaimporterModelExport {
 			message AS message
 		FROM #__discussions_messages";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 			$this->parseText($row->name);
 			$this->parseText($row->email);
 			$this->parseText($row->subject);

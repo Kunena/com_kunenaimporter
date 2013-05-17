@@ -57,6 +57,7 @@ class KunenaimporterModelExport_ccBoard extends KunenaimporterModelExport {
 
 	/**
 	 * Get ccBoard configuration
+	 * @return stdClass
 	 */
 	public function &getConfig() {
 		if (empty($this->config)) {
@@ -269,7 +270,7 @@ class KunenaimporterModelExport_ccBoard extends KunenaimporterModelExport {
 		FROM #__ccb_category)
 		ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit, 'id');
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 			$this->parseText($row->name);
 			$this->parseText($row->description);
 			$this->parseText($row->headerdesc);
@@ -402,7 +403,7 @@ class KunenaimporterModelExport_ccBoard extends KunenaimporterModelExport {
 		INNER JOIN #__ccb_posts AS p ON a.post_id=p.id
 		ORDER BY a.id";
 		$result = $this->getExportData($query, $start, $limit, 'id');
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 			$row->copypath = JPATH_ROOT . '/components/com_ccboard/assets/uploads/'.$row->realfile;
 		}
 		return $result;
@@ -410,7 +411,7 @@ class KunenaimporterModelExport_ccBoard extends KunenaimporterModelExport {
 
 	/**
 	 * Count global configurations to be exported
-	 * @return 1
+	 * @return int
 	 */
 	public function countConfig() {
 		return 1;

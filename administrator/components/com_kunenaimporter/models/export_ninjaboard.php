@@ -287,7 +287,7 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 		FROM #__ninjaboard_forums)
 		ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach ($result as $key=>&$row) {
+		foreach ($result as &$row) {
 			if($row->parent_id=='/') {
 				$row->parent_id='0';
 			} else {
@@ -350,9 +350,10 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 
 	public function countRanks() {
 		return false;
-
+/*
 		$query="SELECT COUNT(*) FROM #__ninjaboard_ranks";
 		return $this->getCount($query);
+*/
 	}
 
 	public function &exportRanks($start=0, $limit=0)
@@ -417,7 +418,7 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 			1 AS showOnline
 		FROM #__ninjaboard_people";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 		  if(!empty($row->avatar)) $row->copypath = JPATH_ROOT . $row->avatar;
 		}
 		return $result;

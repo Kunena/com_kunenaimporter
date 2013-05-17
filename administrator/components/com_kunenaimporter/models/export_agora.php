@@ -218,7 +218,7 @@ class KunenaimporterModelExport_Agora extends KunenaimporterModelExport {
 		$config = array();
 		if ($start) return $config;
 
-		$result = $this->getConfig();
+		$config = $this->getConfig();
 		$config['id'] = 1;
 		// $config['board_title'] = null;
 		// $config['email'] = null;
@@ -489,8 +489,8 @@ class KunenaimporterModelExport_Agora extends KunenaimporterModelExport {
 	public function countSmilies() {
 		return false;
 
-		$query= "SELECT COUNT(*) FROM #__agora_smilies";
-		return $this->getCount($query);
+//		$query= "SELECT COUNT(*) FROM #__agora_smilies";
+//		return $this->getCount($query);
 	}
 
 	public function &exportSmilies($start=0, $limit=0)

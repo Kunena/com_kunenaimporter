@@ -97,9 +97,6 @@ class KunenaImporterController extends JControllerLegacy {
 	public function truncatetable() {
 		if (!$this->checkDependencies()) return;
 
-		$limit = 1000;
-		$timeout = false;
-
 		$app = JFactory::getApplication();
 
 		$component = JComponentHelper::getComponent('com_kunenaimporter');
@@ -217,7 +214,7 @@ class KunenaImporterController extends JControllerLegacy {
 		if ($userdata['id'] > 0) $success = $importer->updateUserData(-$extid, $userdata['id'], $replace);
 		if ($success && $extuser->save($userdata) === false) {
 			die("ERROR: Saving external data for {$userdata['username']} failed: " . $extuser->getError() . "<br />");
-			$importer->updateUserData($userdata['id'], $oldid);
+			//$importer->updateUserData($userdata['id'], $oldid);
 		}
 		if (!$success) {
 			$importer->updateUserData(-$extid, $oldid);

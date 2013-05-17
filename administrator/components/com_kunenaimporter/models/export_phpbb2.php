@@ -54,6 +54,7 @@ class KunenaimporterModelExport_phpBB2 extends KunenaimporterModelExport {
 	/**
 	 * Detect if component and config.php exists
 	 *
+	 * @param mixed $path
 	 * @return bool
 	 */
 	public function detectComponent($path=null) {
@@ -252,9 +253,6 @@ class KunenaimporterModelExport_phpBB2 extends KunenaimporterModelExport {
 	 * @return array
 	 */
 	public function &exportUsers($start = 0, $limit = 0) {
-		$prefix = $this->ext_database->getPrefix();
-		$prefix = substr($prefix, 0, strpos($prefix, '_phpbb_'));
-
 		$query = "SELECT
 			u.user_id AS extid,
 			u.username AS extusername,
@@ -348,7 +346,7 @@ class KunenaimporterModelExport_phpBB2 extends KunenaimporterModelExport {
 
 		$config = $this->getConfig();
 		$path = $config['avatar_path']->value;
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 			// Convert bbcode in signature
 			if ($row->avatar) {
 				switch ($row->avatartype) {
@@ -503,7 +501,7 @@ class KunenaimporterModelExport_phpBB2 extends KunenaimporterModelExport {
 			0 AS time_last_msg
 		FROM #__forums) ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 			$this->parseHTML($row->description);
 		}
 		return $result;
@@ -593,7 +591,7 @@ class KunenaimporterModelExport_phpBB2 extends KunenaimporterModelExport {
 		ORDER BY p.post_id";
 		$result = $this->getExportData($query, $start, $limit);
 		// Iterate over all the posts and convert them to Kunena
-		foreach($result as $key => &$row) {
+		foreach($result as &$row) {
 			$this->parseText($row->name);
 			$this->parseText($row->email);
 			$this->parseText($row->subject);
@@ -824,7 +822,7 @@ class KunenaimporterModelExport_phpBB2 extends KunenaimporterModelExport {
 
 	/**
 	 * Count global configurations to be exported
-	 * @return 1
+	 * @return int
 	 */
 	public function countConfig() {
 		return 1;
