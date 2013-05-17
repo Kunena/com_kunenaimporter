@@ -3,15 +3,15 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2012 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
-defined ( '_JEXEC' ) or die ();
+defined('_JEXEC') or die();
 
 // Import Joomla! libraries
-jimport ( 'joomla.application.component.model' );
-jimport ( 'joomla.application.application' );
+jimport('joomla.application.component.model');
+jimport('joomla.application.application');
 
 require_once (JPATH_COMPONENT . '/models/export.php');
 
@@ -55,6 +55,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 
 	protected $rokbridge = null;
 	protected $dbconfig = null;
+	protected $login_field = null;
 
 	/**
 	 * Get forum path from importer configuration
@@ -63,8 +64,8 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function getPath($absolute = false) {
 		// Load rokBridge configuration (if exists)
-		if ($this->rokbridge === null && version_compare(JVERSION, '1.6', '<')) {
-			$this->rokbridge = JComponentHelper::getParams( 'com_rokbridge' );
+		if ($this->rokbridge === null) {
+			$this->rokbridge = JComponentHelper::getParams('com_rokbridge');
 		}
 		$path = $this->rokbridge ? $this->rokbridge->get('phpbb3_path') : '';
 		if (!$this->params->get('path') && $path) {
@@ -99,14 +100,14 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		$config = $this->getDBConfig();
 		$database = null;
 		if ($config) {
-			$app = JFactory::getApplication ();
-			$option ['driver'] = $app->getCfg ( 'dbtype' );
+			$app = JFactory::getApplication();
+			$option ['driver'] = $app->getCfg('dbtype');
 			$option ['host'] = $config['dbhost'];
 			$option ['user'] = $config['dbuser'];
 			$option ['password'] = $config['dbpasswd'];
 			$option ['database'] = $config['dbname'];
 			$option ['prefix'] = $config['table_prefix'];
-			$database = JDatabase::getInstance ( $option );
+			$database = JDatabase::getInstance($option);
 		}
 		return $database;
 	}
@@ -130,7 +131,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		}
 
 		if(!defined('STRIP')) {
-			define('STRIP', (get_magic_quotes_gpc()) ? true : false);
+			define('STRIP', false);
 		}
 
 		$phpbb_root_path = $this->basepath.'/';
@@ -141,7 +142,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		if (empty($this->config)) {
 			// Check if database settings are correct
 			$query = "SELECT config_name, config_value AS value FROM #__config";
-			$this->ext_database->setQuery ( $query );
+			$this->ext_database->setQuery($query);
 			$this->config = $this->ext_database->loadObjectList ('config_name');
 		}
 		return $this->config;
@@ -163,14 +164,14 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 
 		// Check RokBridge
 		if ($this->rokbridge && $this->rokbridge->get('phpbb3_path')) {
-			$this->addMessage ( '<div>RokBridge: <b style="color:green">detected</b></div>' );
+			$this->addMessage('<div>RokBridge: <b style="color:green">detected</b></div>');
 		}
 
 		// Check authentication method
 		$query = "SELECT config_value FROM #__config WHERE config_name='auth_method'";
-		$this->ext_database->setQuery ( $query );
-		$auth_method = $this->ext_database->loadResult () or die ( "<br />Invalid query:<br />$query<br />" . $this->ext_database->errorMsg () );
-		$this->addMessage ( '<div>phpBB authentication method: <b style="color:green">' . $auth_method . '</b></div>' );
+		$this->ext_database->setQuery($query);
+		$auth_method = $this->ext_database->loadResult() or die("<br />Invalid query:<br />$query<br />" . $this->ext_database->errorMsg());
+		$this->addMessage('<div>phpBB authentication method: <b style="color:green">' . $auth_method . '</b></div>');
 
 		// Find out which field is used as username
 		$fields = $this->ext_database->getTableFields('#__users');
@@ -183,8 +184,8 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function getVersion() {
 		$query = "SELECT config_value FROM #__config WHERE config_name='version'";
-		$this->ext_database->setQuery ( $query );
-		$version = $this->ext_database->loadResult ();
+		$this->ext_database->setQuery($query);
+		$version = $this->ext_database->loadResult();
 		// phpBB2 version
 		if ($version [0] == '.')
 			$version = '2' . $version;
@@ -197,7 +198,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 * @param string $s String
 	 */
 	protected function parseText(&$s) {
-		$s = html_entity_decode ( $s );
+		$s = html_entity_decode($s);
 	}
 
 	/**
@@ -206,65 +207,65 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 * @param string $s String
 	 */
 	protected function parseBBCode(&$s) {
-		$s = html_entity_decode ( $s );
+		$s = html_entity_decode($s);
 
-		$s = preg_replace ( '/\[b:(.*?)\]/', '[b]', $s );
-		$s = preg_replace ( '/\[\/b:(.*?)\]/', '[/b]', $s );
+		$s = preg_replace('/\[b:(.*?)\]/', '[b]', $s);
+		$s = preg_replace('/\[\/b:(.*?)\]/', '[/b]', $s);
 
-		$s = preg_replace ( '/\[i:(.*?)\]/', '[i]', $s );
-		$s = preg_replace ( '/\[\/i:(.*?)\]/', '[/i]', $s );
+		$s = preg_replace('/\[i:(.*?)\]/', '[i]', $s);
+		$s = preg_replace('/\[\/i:(.*?)\]/', '[/i]', $s);
 
-		$s = preg_replace ( '/\[u:(.*?)\]/', '[u]', $s );
-		$s = preg_replace ( '/\[\/u:(.*?)\]/', '[/u]', $s );
+		$s = preg_replace('/\[u:(.*?)\]/', '[u]', $s);
+		$s = preg_replace('/\[\/u:(.*?)\]/', '[/u]', $s);
 
-		$s = preg_replace ( '/\[quote:(.*?)\]/', '[quote]', $s );
-		$s = preg_replace ( '/\[quote(:(.*?))?="(.*?)"\]/', '[b]\\3[/b]\n[quote]', $s );
-		$s = preg_replace ( '/\[\/quote:(.*?)\]/', '[/quote]', $s );
+		$s = preg_replace('/\[quote:(.*?)\]/', '[quote]', $s);
+		$s = preg_replace('/\[quote(:(.*?))?="(.*?)"\]/', '[b]\\3[/b]\n[quote]', $s);
+		$s = preg_replace('/\[\/quote:(.*?)\]/', '[/quote]', $s);
 
-		$s = preg_replace ( '/\[img:(.*?)\](.*?)\[\/img:(.*?)\]/si', '[img]\\2[/img]', $s );
+		$s = preg_replace('/\[img:(.*?)\](.*?)\[\/img:(.*?)\]/si', '[img]\\2[/img]', $s);
 
-		$s = preg_replace ( '/\[color=(.*?):(.*?)\]/', '[color=\\1]', $s );
-		$s = preg_replace ( '/\[\/color:(.*?)\]/', '[/color]', $s );
+		$s = preg_replace('/\[color=(.*?):(.*?)\]/', '[color=\\1]', $s);
+		$s = preg_replace('/\[\/color:(.*?)\]/', '[/color]', $s);
 
-		$s = preg_replace ( '/\[size=[1234][0-9]:(.*?)\]/', '[size=1]', $s );
-		$s = preg_replace ( '/\[size=[567][0-9]:(.*?)\]/', '[size=2]', $s );
-		$s = preg_replace ( '/\[size=(8|9|10|11|12)[0-9]:(.*?)\]/', '[size=3]', $s );
-		$s = preg_replace ( '/\[size=(13|14|15|16|17)[0-9]:(.*?)\]/', '[size=4]', $s );
-		$s = preg_replace ( '/\[size=(18|19|20|21|22)[0-9]:(.*?)\]/', '[size=5]', $s );
-		$s = preg_replace ( '/\[size=(2[3-9])[0-9]:(.*?)\]/', '[size=6]', $s );
-		$s = preg_replace ( '/\[\/size:(.*?)\]/', '[/size]', $s );
+		$s = preg_replace('/\[size=[1234][0-9]:(.*?)\]/', '[size=1]', $s);
+		$s = preg_replace('/\[size=[567][0-9]:(.*?)\]/', '[size=2]', $s);
+		$s = preg_replace('/\[size=(8|9|10|11|12)[0-9]:(.*?)\]/', '[size=3]', $s);
+		$s = preg_replace('/\[size=(13|14|15|16|17)[0-9]:(.*?)\]/', '[size=4]', $s);
+		$s = preg_replace('/\[size=(18|19|20|21|22)[0-9]:(.*?)\]/', '[size=5]', $s);
+		$s = preg_replace('/\[size=(2[3-9])[0-9]:(.*?)\]/', '[size=6]', $s);
+		$s = preg_replace('/\[\/size:(.*?)\]/', '[/size]', $s);
 
-		$s = preg_replace ( '/\[code:(.*?)]/', '[code]', $s );
-		$s = preg_replace ( '/\[\/code:(.*?)]/', '[/code]', $s );
+		$s = preg_replace('/\[code:(.*?)]/', '[code]', $s);
+		$s = preg_replace('/\[\/code:(.*?)]/', '[/code]', $s);
 
-		$s = preg_replace ( '/\[list(:(.*?))?\]/', '[ul]', $s );
-		$s = preg_replace ( '/\[list=([a1]):(.*?)\]/', '[ol]', $s );
-		$s = preg_replace ( '/\[\/list:u:(.*?)\]/', '[/ul]', $s );
-		$s = preg_replace ( '/\[\/list:o:(.*?)\]/', '[/ol]', $s );
+		$s = preg_replace('/\[list(:(.*?))?\]/', '[ul]', $s);
+		$s = preg_replace('/\[list=([a1]):(.*?)\]/', '[ol]', $s);
+		$s = preg_replace('/\[\/list:u:(.*?)\]/', '[/ul]', $s);
+		$s = preg_replace('/\[\/list:o:(.*?)\]/', '[/ol]', $s);
 
-		$s = preg_replace ( '/\[\*:(.*?)\]/', '[li]', $s );
-		$s = preg_replace ( '/\[\/\*:(.*?)\]/', '[/li]', $s );
+		$s = preg_replace('/\[\*:(.*?)\]/', '[li]', $s);
+		$s = preg_replace('/\[\/\*:(.*?)\]/', '[/li]', $s);
 
-		$s = preg_replace ( '/<!-- s(.*?) --><img src=\"{SMILIES_PATH}.*?\/><!-- s.*? -->/', ' \\1 ', $s );
+		$s = preg_replace('/<!-- s(.*?) --><img src=\"{SMILIES_PATH}.*?\/><!-- s.*? -->/', ' \\1 ', $s);
 
-		$s = preg_replace ( '/\<!-- e(.*?) -->/', '', $s );
-		$s = preg_replace ( '/\<!-- w(.*?) -->/', '', $s );
-		$s = preg_replace ( '/\<!-- m(.*?) -->/', '', $s );
-		$s = preg_replace ( '/\<!-- l(.*?) -->/', '', $s ); // local url
-		$s = preg_replace ( '/\<!-- ia(.*?) -->/', '', $s ); // attachment
+		$s = preg_replace('/\<!-- e(.*?) -->/', '', $s);
+		$s = preg_replace('/\<!-- w(.*?) -->/', '', $s);
+		$s = preg_replace('/\<!-- m(.*?) -->/', '', $s);
+		$s = preg_replace('/\<!-- l(.*?) -->/', '', $s); // local url
+		$s = preg_replace('/\<!-- ia(.*?) -->/', '', $s); // attachment
 
 		// TODO: convert urls
-		$s = preg_replace ( '/\<a class=\"postlink\" href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s );
-		$s = preg_replace ( '/\<a class=\"postlink-local\" href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s );
-		$s = preg_replace ( '/\<a href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s );
+		$s = preg_replace('/\<a class=\"postlink\" href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
+		$s = preg_replace('/\<a class=\"postlink-local\" href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
+		$s = preg_replace('/\<a href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
 
-		$s = preg_replace ( '/\<a href=.*?mailto:.*?>/', '', $s );
+		$s = preg_replace('/\<a href=.*?mailto:.*?>/', '', $s);
 
-		$s = preg_replace ( '/\[url:(.*?)]/', '[url]', $s );
-		$s = preg_replace ( '/\[url=([^:]*):(.*?)]/', '[url]', $s );
-		$s = preg_replace ( '/\[\/url:(.*?)]/', '[/url]', $s );
+		$s = preg_replace('/\[url:(.*?)]/', '[url]', $s);
+		$s = preg_replace('/\[url=([^:]*):(.*?)]/', '[url]', $s);
+		$s = preg_replace('/\[\/url:(.*?)]/', '[/url]', $s);
 
-		$s = preg_replace ( '/\<\/a>/', '', $s );
+		$s = preg_replace('/\<\/a>/', '', $s);
 	}
 
 	/**
@@ -285,7 +286,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		$query = "SELECT user_id
 			FROM #__users WHERE {$field}={$this->ext_database->Quote($username)}";
 
-		$this->ext_database->setQuery( $query );
+		$this->ext_database->setQuery($query);
 		$result = intval($this->ext_database->loadResult());
 		return $result;
 	}
@@ -295,7 +296,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countUsers() {
 		$query = "SELECT COUNT(*) FROM #__users AS u WHERE user_id > 0 AND u.user_type != 2";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -330,11 +331,11 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		WHERE user_id > 0 AND u.user_type != 2
 		GROUP BY u.user_id
 		ORDER BY u.user_id";
-		$result = $this->getExportData ( $query, $start, $limit, 'extid' );
-		foreach ( $result as &$row ) {
-			$this->parseText ( $row->name );
-			$this->parseText ( $row->username );
-			$this->parseText ( $row->email );
+		$result = $this->getExportData($query, $start, $limit, 'extid');
+		foreach($result as &$row) {
+			$this->parseText($row->name);
+			$this->parseText($row->username);
+			$this->parseText($row->email);
 
 			// Password hash check is described in phpBB3/includes/functions.php: phpbb_check_hash(),
 			// _hash_crypt_private() and _hash_encode64() if we want to add plugin for phpBB3 authentication.
@@ -355,7 +356,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countUserProfile() {
 		$query = "SELECT COUNT(*) FROM #__users AS u WHERE user_id > 0 AND u.user_type != 2";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -373,7 +374,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			INNER JOIN #__user_group AS ug ON ug.group_id=ag.group_id
 			INNER JOIN #__users AS u ON u.user_id=ug.user_id AND u.user_id > 0 AND u.user_type != 2
 			WHERE role_type='m_'";
-			$result = $this->getExportData ( $query, 0, 10000 );
+			$result = $this->getExportData($query, 0, 10000);
 			$mods = array();
 			foreach ($result as $item) {
 				$mods[$item->userid][$item->catid] = 1;
@@ -387,7 +388,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			INNER JOIN #__acl_users AS au ON ar.role_id=au.auth_role_id
 			INNER JOIN #__users AS u ON u.user_id=au.user_id AND u.user_id > 0 AND u.user_type != 2
 			WHERE role_type='m_'";
-			$result = $this->getExportData ( $query, 0, 10000 );
+			$result = $this->getExportData($query, 0, 10000);
 			foreach ($result as $item) {
 				$mods[$item->userid][$item->catid] = 1;
 			}
@@ -447,13 +448,13 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		FROM #__users AS u
 		WHERE u.user_id > 0 AND u.user_type != 2
 		ORDER BY u.user_id";
-		$result = $this->getExportData ( $query, $start, $limit, 'userid' );
+		$result = $this->getExportData($query, $start, $limit, 'userid');
 		$moderators = $this->getModerators();
 
 		$config = $this->getConfig();
 		$path = $config['avatar_path']->value;
 		$salt = $config['avatar_salt']->value;
-		foreach ( $result as &$row ) {
+		foreach($result as &$row) {
 			// Assign global moderator status
 			if (!empty($moderators[$row->userid])) $row->moderator = 1;
 			// Convert bbcode in signature
@@ -479,14 +480,14 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 				}
 			}
 
-			$this->parseBBCode ( $row->signature );
-			$this->parseText ( $row->location );
-			$this->parseText ( $row->AIM );
-			$this->parseText ( $row->YIM );
-			$this->parseText ( $row->MSN );
-			$this->parseText ( $row->GTALK );
-			$this->parseText ( $row->websitename );
-			$this->parseText ( $row->websiteurl );
+			$this->parseBBCode($row->signature);
+			$this->parseText($row->location);
+			$this->parseText($row->AIM);
+			$this->parseText($row->YIM);
+			$this->parseText($row->MSN);
+			$this->parseText($row->GTALK);
+			$this->parseText($row->websitename);
+			$this->parseText($row->websiteurl);
 		}
 		return $result;
 	}
@@ -496,7 +497,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countSessions() {
 		$query = "SELECT COUNT(*) FROM #__users AS u WHERE user_lastvisit>0";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -518,7 +519,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			user_lastvisit AS currvisit
 		FROM #__users
 		WHERE user_lastvisit>0";
-		$result = $this->getExportData ( $query, $start, $limit );
+		$result = $this->getExportData($query, $start, $limit);
 		return $result;
 	}
 
@@ -527,7 +528,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countCategories() {
 		$query = "SELECT COUNT(*) FROM #__forums";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -581,16 +582,15 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			(LENGTH(forum_rules_bitfield)>0) AS bbcode_header,
 			'' AS params
 		FROM #__forums ORDER BY id";
-		$result = $this->getExportData ( $query, $start, $limit, 'id' );
-		foreach ( $result as &$row ) {
-			$this->parseText ( $row->name );
+		$result = $this->getExportData($query, $start, $limit, 'id');
+		foreach($result as &$row) {
+			$this->parseText($row->name);
 			// FIXME: joomla level in J2.5
-			// FIXME: remove id
-			$row->alias = KunenaRoute::stringURLSafe("{$row->id}-{$row->alias}");
-			if ($row->bbcode_desc) $this->parseBBCode ( $row->description );
-			else $this->parseText ( $row->description );
-			if ($row->bbcode_header) $this->parseBBCode ( $row->headerdesc );
-			else $this->parseText ( $row->headerdesc );
+			$row->alias = KunenaRoute::stringURLSafe($row->alias);
+			if ($row->bbcode_desc) $this->parseBBCode($row->description);
+			else $this->parseText($row->description);
+			if ($row->bbcode_header) $this->parseBBCode($row->headerdesc);
+			else $this->parseText($row->headerdesc);
 		}
 		return $result;
 	}
@@ -601,10 +601,8 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	public function countUserCategories_Role() {
 		$mods = $this->getModerators();
 		$result = 0;
-		foreach ($mods as $userid=>$item) {
-			foreach ($item as $catid=>$value) {
-				$result++;
-			}
+		foreach ($mods as $items) {
+			$result += count($items);
 		}
 		return $result;
 	}
@@ -640,7 +638,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countUserCategories_Allreadtime() {
 		$query = "SELECT COUNT(*) FROM #__forums_track";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -659,7 +657,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			forum_id AS category_id,
 			FROM_UNIXTIME(mark_time) AS allreadtime
 			FROM #__forums_track";
-		return $this->getExportData ( $query, $start, $limit );
+		return $this->getExportData($query, $start, $limit);
 	}
 
 	/**
@@ -667,7 +665,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countUserCategories_Subscribed() {
 		$query = "SELECT COUNT(*) FROM #__forums_watch";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -686,7 +684,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			forum_id AS category_id,
 			(notify_status+1) AS subscribed
 			FROM #__forums_watch";
-		return $this->getExportData ( $query, $start, $limit );
+		return $this->getExportData($query, $start, $limit);
 	}
 
 	/**
@@ -694,7 +692,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countTopics() {
 		$query = "SELECT COUNT(*) FROM #__topics";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -735,13 +733,13 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		'' AS params
 		FROM #__topics";
 		// TODO: add support for announcements and global topics
-		$result = $this->getExportData ( $query, $start, $limit );
-		foreach ( $result as $key => &$row ) {
-			$this->parseText ( $row->subject );
-			$this->parseText ( $row->first_post_guest_name );
-			$this->parseText ( $row->last_post_guest_name );
-			$this->parseBBCode ( $row->first_post_message );
-			$this->parseBBCode ( $row->last_post_message );
+		$result = $this->getExportData($query, $start, $limit);
+		foreach($result as $key => &$row) {
+			$this->parseText($row->subject);
+			$this->parseText($row->first_post_guest_name);
+			$this->parseText($row->last_post_guest_name);
+			$this->parseBBCode($row->first_post_message);
+			$this->parseBBCode($row->last_post_message);
 		}
 		return $result;
 	}
@@ -751,7 +749,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countMessages() {
 		$query = "SELECT COUNT(*) FROM #__posts";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -791,22 +789,22 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		LEFT JOIN #__topics AS t ON p.topic_id = t.topic_id
 		LEFT JOIN #__users AS u ON p.poster_id = u.user_id
 		ORDER BY p.post_id";
-		$result = $this->getExportData ( $query, $start, $limit, 'id' );
+		$result = $this->getExportData($query, $start, $limit, 'id');
 
-		foreach ( $result as &$row ) {
-			$this->parseText ( $row->name );
-			$this->parseText ( $row->email );
-			$this->parseText ( $row->subject );
+		foreach($result as &$row) {
+			$this->parseText($row->name);
+			$this->parseText($row->email);
+			$this->parseText($row->subject);
 			if (! $row->modified_time)
 				$row->modified_by = 0;
-			$this->parseText ( $row->modified_reason );
+			$this->parseText($row->modified_reason);
 			if ($row->moved) {
 				// TODO: support moved messages (no txt)
 				$row->message = "id={$row->moved}";
 				$row->moved = 1;
 			} else {
-				if ($row->enable_bbcode) $this->parseBBcode ( $row->message );
-				else $this->parseText ( $row->message );
+				if ($row->enable_bbcode) $this->parseBBcode($row->message);
+				else $this->parseText($row->message);
 			}
 		}
 		return $result;
@@ -912,7 +910,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countUserTopics_Allreadtime() {
 		$query = "SELECT COUNT(*) FROM #__topics_track";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -933,7 +931,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			0 AS message_id,
 			mark_time AS time
 			FROM #__topics_track";
-		return $this->getExportData ( $query, $start, $limit );
+		return $this->getExportData($query, $start, $limit);
 	}
 
 	/**
@@ -941,7 +939,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countUserTopics_Subscribed() {
 		$query = "SELECT COUNT(*) FROM #__topics_watch";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -960,7 +958,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			topic_id AS topic_id,
 			(notify_status+1) AS subscribed
 			FROM #__topics_watch";
-		return $this->getExportData ( $query, $start, $limit );
+		return $this->getExportData($query, $start, $limit);
 	}
 
 	/**
@@ -968,7 +966,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	public function countAttachments() {
 		$query = "SELECT COUNT(*) FROM #__attachments";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -995,8 +993,8 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			physical_filename AS realfile
 		FROM `#__attachments`
 		ORDER BY attach_id";
-		$result = $this->getExportData ( $query, $start, $limit, 'id' );
-		foreach ( $result as &$row ) {
+		$result = $this->getExportData($query, $start, $limit, 'id');
+		foreach($result as &$row) {
 			$row->copypath = "{$this->basepath}/files/{$row->realfile}";
 			$row->copypaththumb = "{$this->basepath}/files/thumb_{$row->realfile}";
 		}
@@ -1062,7 +1060,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 * @return array (1=>(array(option=>value, ...)))
 	 */
 	public function &exportConfig($start = 0, $limit = 0) {
-		$config = array ();
+		$config = array();
 		if ($start)
 			return $config;
 
@@ -1122,7 +1120,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		$config ['allowavatarupload'] = $result ['allow_avatar_upload']->value;
 		$config ['allowavatargallery'] = $result ['allow_avatar_local']->value;
 		// $config['avatarquality'] = null;
-		$config ['avatarsize'] = ( int ) ($result ['avatar_filesize']->value / 1000);
+		$config ['avatarsize'] =(int) ($result ['avatar_filesize']->value / 1000);
 		// $config['allowimageupload'] = null;
 		// $config['allowimageregupload'] = null;
 		$config['imageheight'] = $result ['img_max_height']->value;
@@ -1131,7 +1129,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		// $config['allowfileupload'] = null;
 		// $config['allowfileregupload'] = null;
 		// $config['filetypes'] = null;
-		$config ['filesize'] = ( int ) ($result ['max_filesize']->value / 1000);
+		$config ['filesize'] =(int) ($result ['max_filesize']->value / 1000);
 		// $config['showranking'] = null;
 		// $config['rankimages'] = null;
 		// $config['avatar_src'] = null;
@@ -1247,7 +1245,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 		// $config['topic_subscriptions'] = null;
 		// $config['pubprofile'] = null;
 		// $config['thankyou_max'] = null;
-		$result = array ('1' => $config );
+		$result = array ('1' => $config);
 		return $result;
 	}
 }

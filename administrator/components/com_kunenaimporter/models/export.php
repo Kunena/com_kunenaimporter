@@ -3,24 +3,19 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2012 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
-defined ( '_JEXEC' ) or die ();
+defined('_JEXEC') or die();
 
 // Import Joomla! libraries
-jimport ( 'joomla.application.component.model' );
-jimport ( 'joomla.application.application' );
-jimport ( 'joomla.filesystem.file' );
-jimport ( 'joomla.filesystem.folder' );
+jimport('joomla.application.component.model');
+jimport('joomla.application.application');
+jimport('joomla.filesystem.file');
+jimport('joomla.filesystem.folder');
 
-// Kunena wide defines
-$kunena_defines = JPATH_ROOT . '/components/com_kunena/lib/kunena.defines.php';
-if (file_exists ( $kunena_defines ))
-	require_once ($kunena_defines);
-
-class KunenaimporterModelExport extends JModel {
+class KunenaimporterModelExport extends JModelLegacy {
 	/**
 	 * Extension name ([a-z0-9_], wihtout 'com_' prefix)
 	 * @var string
@@ -62,10 +57,10 @@ class KunenaimporterModelExport extends JModel {
 	protected $basepath = null;
 	var $ext_database = null;
 	var $ext_same = false;
-	var $messages = array ();
+	var $messages = array();
 
 	public function __construct() {
-		parent::__construct ();
+		parent::__construct();
 
 		// Get component parameters
 		$this->params = getKunenaImporterParams();
@@ -83,18 +78,19 @@ class KunenaimporterModelExport extends JModel {
 	 * @return string Relative path
 	 */
 	public function getPath($absolute = false) {
-		if (!$this->external) return;
+		if (!$this->external) return '';
 		// No path set, try auto detecting forum
 		if (!$this->params->get('path')) {
 			// Find forum from Joomla root
 			if ($this->detectComponent(JPATH_ROOT)) {
 				$path = '.';
-				break;
+				return JPATH_ROOT;
 			}
 			// Count parent directories to www root
 			$parents = trim(JURI::root(true), '/');
 			$parents = $parents ? count(explode('/', $parents)) : 0;
 			// Create subdirectory lists
+			$folders = array();
 			while ($parents >= 0) {
 				$ppath = trim(str_repeat('/..', $parents), '/');
 				$folders[$ppath] = JFolder::folders(JPATH_ROOT."/{$ppath}");
@@ -123,8 +119,7 @@ class KunenaimporterModelExport extends JModel {
 			if (!$this->extname || $this->external) {
 				// External software needs its own detection
 				$enabled = false;
-			} elseif (version_compare(JVERSION, '1.6', '>')) {
-				// Joomla 1.6+
+			} else {
 				$db = JFactory::getDbo();
 				$query = $db->getQuery(true);
 				$query->select('extension_id AS "id", element AS "option", params, enabled');
@@ -133,16 +128,13 @@ class KunenaimporterModelExport extends JModel {
 				$query->where('`element` = '.$db->quote("com_{$this->extname}"));
 				$db->setQuery($query);
 				$enabled = $db->loadObject();
-			} else {
-				// Joomla 1.5
-				$enabled = JComponentHelper::getComponent ( "com_{$this->extname}", true )->enabled;
-		}
+			}
 		}
 		return $enabled;
 	}
 
 	public function getDatabase() {
-		return JFactory::getDBO ();
+		return JFactory::getDbo();
 	}
 
 	public function initialize() {
@@ -150,25 +142,25 @@ class KunenaimporterModelExport extends JModel {
 
 	public function &getConfig() {
 		if (empty($this->config)) {
-			$this->config = JComponentHelper::getParams( "com_{$this->extname}" );
+			$this->config = JComponentHelper::getParams("com_{$this->extname}");
 		}
 		return $this->config;
 	}
 
 	public function getExportOptions($importer) {
-		$app = JFactory::getApplication ();
+		$app = JFactory::getApplication();
 
-		$options = $importer->getImportOptions ();
-		$exportOpt = array ();
-		foreach ( $options as $option ) {
-			$count = $this->countData ( $option );
+		$options = $importer->getImportOptions();
+		$exportOpt = array();
+		foreach($options as $option) {
+			$count = $this->countData($option);
 			if ($count !== false)
-				$exportOpt [] = array (
+				$exportOpt[] = array (
 				'name' => $option,
 				'task' => 'COM_KUNENAIMPORTER_TASK_' . $option,
 				'desc' => 'COM_KUNENAIMPORTER_DESCRIPTION_' . $option,
-				'status' => ( int ) $app->getUserState ( 'com_kunenaimporter.' . $option ),
-				'total' => $count );
+				'status' => (int) $app->getUserState('com_kunenaimporter.' . $option),
+				'total' => $count);
 		}
 		return $exportOpt;
 	}
@@ -183,17 +175,17 @@ class KunenaimporterModelExport extends JModel {
 
 	public function detect() {
 		// Kunena detection and version check
-		$minKunenaVersion = '2.0.0-RC2';
-		if (! class_exists ( 'KunenaForum' ) || !KunenaForum::isCompatible($minKunenaVersion) || !KunenaForum::installed()) {
-			$this->addMessage ( '<div>Kunena version: <b style="color:red">FAILED</b></div>' );
-			$this->addMessage ( '<br /><div><b>You need to install Kunena '.$minKunenaVersion.'!</b></div>' );
+		$minKunenaVersion = '2.0.1';
+		if (!class_exists('KunenaForum') || !KunenaForum::isCompatible($minKunenaVersion) || !KunenaForum::installed()) {
+			$this->addMessage('<div>Kunena version: <b style="color:red">FAILED</b></div>');
+			$this->addMessage('<br /><div><b>You need to install Kunena '.$minKunenaVersion.'!</b></div>');
 			$this->error = 'Kunena not detected!';
 			return false;
 		}
-		$this->addMessage ( '<div>Kunena version: <b style="color:green">' . KunenaForum::version() . '</b></div>' );
+		$this->addMessage('<div>Kunena version: <b style="color:green">' . KunenaForum::version() . '</b></div>');
 
 		if (get_class($this) == __CLASS__) {
-			$this->addMessage ( '<br /><div><b>Please select forum software!</b></div>' );
+			$this->addMessage('<br /><div><b>Please select forum software!</b></div>');
 			$this->error = 'Forum not selected!';
 			return false;
 		}
@@ -201,44 +193,44 @@ class KunenaimporterModelExport extends JModel {
 		if ($this->external) {
 			if (is_dir($this->basepath)) {
 				$this->relpath = JPath::clean($this->relpath);
-				$this->addMessage ( '<div>Using relative path: <b style="color:green">' . $this->relpath . '</b></div>' );
+				$this->addMessage('<div>Using relative path: <b style="color:green">' . $this->relpath . '</b></div>');
 			} else {
 				$this->error = $this->exttitle." not found from {$this->basepath}";
-				$this->addMessage ( '<div>Using relative path: <b style="color:red">' . $this->relpath . '</b></div>' );
-				$this->addMessage ( '<div><b>Error:</b> ' . $this->error . '</div>' );
+				$this->addMessage('<div>Using relative path: <b style="color:red">' . $this->relpath . '</b></div>');
+				$this->addMessage('<div><b>Error:</b> ' . $this->error . '</div>');
 				return false;
 			}
 		}
 
 		if (!$this->detectComponent()) {
 			$this->error = $this->exttitle.' has not been installed into your system!';
-			$this->addMessage ( '<div>Detecting '.$this->exttitle.': <b style="color:red">FAILED</b></div>' );
-			$this->addMessage ( '<br /><div><b>Error:</b> ' . $this->error . '</div>' );
+			$this->addMessage('<div>Detecting '.$this->exttitle.': <b style="color:red">FAILED</b></div>');
+			$this->addMessage('<br /><div><b>Error:</b> ' . $this->error . '</div>');
 			return false;
 		}
-		$this->addMessage ( '<div>Detecting '.$this->exttitle.': <b style="color:green">OK</b></div>' );
+		$this->addMessage('<div>Detecting '.$this->exttitle.': <b style="color:green">OK</b></div>');
 
-		if (JError::isError ( $this->ext_database ))
-			$this->error = $this->ext_database->toString ();
+		if (JError::isError($this->ext_database))
+			$this->error = $this->ext_database->toString();
 		elseif (!$this->ext_database) {
 			$this->error = 'Database not configured.';
 		}
 		if ($this->error) {
-			$this->addMessage ( '<div>Database connection: <b style="color:red">FAILED</b></div>' );
-			$this->addMessage ( '<br /><div><b>Please check that your external database settings are correct!</b></div><div><b>Error:</b> ' . $this->error . '</div>' );
+			$this->addMessage('<div>Database connection: <b style="color:red">FAILED</b></div>');
+			$this->addMessage('<br /><div><b>Please check that your external database settings are correct!</b></div><div><b>Error:</b> ' . $this->error . '</div>');
 			return false;
 		}
-		$this->addMessage ( '<div>Database connection: <b style="color:green">OK</b></div>' );
+		$this->addMessage('<div>Database connection: <b style="color:green">OK</b></div>');
 
 		// Check if version is compatible with importer
 		$this->version = $this->getVersion();
 		if (!$this->isCompatible($this->version)) {
 			$this->error = "Unsupported forum: {$this->exttitle} {$this->version}";
-			$this->addMessage ( '<div>'.$this->exttitle.' version: <b style="color:red">' . $this->version . '</b></div>' );
-			$this->addMessage ( '<div><b>Error:</b> ' . $this->error . '</div>' );
+			$this->addMessage('<div>'.$this->exttitle.' version: <b style="color:red">' . $this->version . '</b></div>');
+			$this->addMessage('<div><b>Error:</b> ' . $this->error . '</div>');
 			return false;
 		}
-		$this->addMessage ( '<div>'.$this->exttitle.' version: <b style="color:green">' . $this->version . '</b></div>' );
+		$this->addMessage('<div>'.$this->exttitle.' version: <b style="color:green">' . $this->version . '</b></div>');
 
 		return true;
 	}
@@ -249,20 +241,19 @@ class KunenaimporterModelExport extends JModel {
 	public function getVersion() {
 		// Version can usually be found from <name>.xml file
 		$xml = JPATH_ADMINISTRATOR . "/components/com_{$this->extname}/{$this->extname}.xml";
-		if (!JFile::exists ( $xml )) {
+		if (!JFile::exists($xml)) {
 			return false;
 		}
-		$parser = JFactory::getXMLParser ( 'Simple' );
-		$parser->loadFile ( $xml );
-		return $parser->document->getElementByPath ( 'version' )->data ();
+		$parser = simplexml_load_file($xml);
+		return (string) $parser->version[0];
 	}
 
 	protected function addMessage($msg) {
-		$this->messages [] = $msg;
+		$this->messages[] = $msg;
 	}
 
 	public function getMessages() {
-		return implode ( '', $this->messages );
+		return implode('', $this->messages);
 	}
 
 	public function getError() {
@@ -297,6 +288,7 @@ class KunenaimporterModelExport extends JModel {
 		$doc->loadHTML('<?xml encoding="UTF-8"><html><body><div>' . preg_replace('|[\r\n]|', ' ', $html) . '</div></body></html>');
 		$nodes = $doc->getElementsByTagName('p');
 		foreach ($nodes as $node) {
+			/** @var DOMElement $node */
 			$node->insertBefore(new DOMText("\n"));
 		}
 		$nodes = $doc->getElementsByTagName('div');
@@ -310,12 +302,12 @@ class KunenaimporterModelExport extends JModel {
 
 	protected function parseHtmlChildren(DomNode $node) {
 		$output = '';
-		if ($node->hasChildNodes ()) {
+		if ($node->hasChildNodes()) {
 			$children = $node->childNodes;
-			foreach ( $children as $child ) {
+			foreach($children as $child) {
 				switch ($child->nodeType) {
 					CASE XML_ELEMENT_NODE:
-						$output .= $this->parseHtmlChildren ( $child );
+						$output .= $this->parseHtmlChildren($child);
 						break;
 					case XML_TEXT_NODE:
 						$output .= preg_replace('/[\r\n ]+/', ' ', $child->data);
@@ -326,10 +318,10 @@ class KunenaimporterModelExport extends JModel {
 				}
 			}
 		}
-		return $this->parseHtmlNode ( $node, $output );
+		return $this->parseHtmlNode($node, $output);
 	}
 
-	protected function parseHtmlNode(DomNode $node, $output) {
+	protected function parseHtmlNode(DomElement $node, $output) {
 		$tag = $node->tagName;
 		switch ($tag) {
 			case 'br':
@@ -373,7 +365,7 @@ class KunenaimporterModelExport extends JModel {
 				return "\n[hr]";
 			case 'p':
 				$output = trim($output);
-				if (!$output) return;
+				if (!$output) return '';
 				$style = $node->getAttribute('style');
 				if ($node->getAttribute('class' == 'caption')) $output = "[center]{$output}[/center]";
 				elseif ($style == 'text-align: left;') $output = "[left]{$output}[/left]";
@@ -398,67 +390,66 @@ class KunenaimporterModelExport extends JModel {
 	}
 
 	public function getCount($query) {
-		$this->ext_database->setQuery ( $query );
-		$result = $this->ext_database->loadResult ();
-		if ($this->ext_database->getErrorNum ()) {
-			$this->error = $this->ext_database->getErrorMsg ();
-			$this->addMessage ( '<div><b>Error:</b> ' . $this->error . '</div>' );
+		$this->ext_database->setQuery($query);
+		$result = $this->ext_database->loadResult();
+		if ($this->ext_database->getErrorNum()) {
+			$this->error = $this->ext_database->getErrorMsg();
+			$this->addMessage('<div><b>Error:</b> ' . $this->error . '</div>');
 		}
 		return $result;
 	}
 
 	public function &getExportData($query, $start = 0, $limit = 0, $key = null) {
-		$this->ext_database->setQuery ( $query, $start, $limit );
-		$result = $this->ext_database->loadObjectList ( $key );
-		if ($this->ext_database->getErrorNum ()) {
-			$this->error = $this->ext_database->getErrorMsg ();
-			JFactory::getApplication()->enqueueMessage( '<b>Error:</b> ' . $this->error, 'error' );
+		$this->ext_database->setQuery($query, $start, $limit);
+		$result = $this->ext_database->loadObjectList($key);
+		if ($this->ext_database->getErrorNum()) {
+			$this->error = $this->ext_database->getErrorMsg();
+			JFactory::getApplication()->enqueueMessage('<b>Error:</b> ' . $this->error, 'error');
 		}
 		return $result;
 	}
 
 	public function countData($operation) {
-		$result = 0;
 		$func = "count{$operation}";
 		if (method_exists($this, $func)) {
-			return $this->$func ();
+			return $this->$func();
 		}
 		return false;
 	}
 
 	public function &exportData($operation, $start = 0, $limit = 0) {
-		$result = array ();
+		$result = array();
 		$func = "export{$operation}";
 		if (method_exists($this, $func)) {
-			$result = $this->$func ( $start, $limit );
+			$result = $this->$func($start, $limit);
 		}
 		return $result;
 	}
 
 	public function countMapUsers() {
 		if (!$this->external) return false;
-		$db = JFactory::getDBO();
+		$db = JFactory::getDbo();
 		$query = "SELECT COUNT(*) FROM #__users";
 		$db->setQuery ($query);
-		return $db->loadResult ();
+		return $db->loadResult();
 	}
 
 	public function &exportMapUsers($start = 0, $limit = 0) {
-		$db = JFactory::getDBO();
+		$db = JFactory::getDbo();
 		$query = "SELECT id, username, email FROM #__users";
-		$db->setQuery ( $query, $start, $limit );
-		$users = $db->loadObjectList ( 'id' );
+		$db->setQuery($query, $start, $limit);
+		$users = $db->loadObjectList('id');
 		$count = 0;
 		foreach ($users as $user) {
 			$count++;
 			$extid = $this->mapJoomlaUser($user);
 			if ($extid) {
-				$extuser = JTable::getInstance ( 'ExtUser', 'KunenaImporterTable' );
-				$extuser->load ( $extid );
+				$extuser = JTable::getInstance('ExtUser', 'KunenaImporterTable');
+				$extuser->load($extid);
 				if ($extuser->exists() && !$extuser->id) {
 					$extuser->id = $user->id;
-					if ($extuser->store () === false) {
-						die("ERROR: Saving external data for $user->username failed: " . $extuser->getError () . "<br />");
+					if ($extuser->store() === false) {
+						die("ERROR: Saving external data for $user->username failed: " . $extuser->getError() . "<br />");
 					}
 				}
 			}
@@ -468,22 +459,22 @@ class KunenaimporterModelExport extends JModel {
 
 	public function countCreateUsers() {
 		if (!$this->external || $this->params->get('useradd') != 'yes') return false;
-		$db = JFactory::getDBO();
+		$db = JFactory::getDbo();
 		$query = "SELECT COUNT(*) FROM #__kunenaimporter_users";
-		$db->setQuery ( $query );
+		$db->setQuery($query);
 		return $db->loadResult();
 	}
 
 	public function &exportCreateUsers($start = 0, $limit = 0) {
-		$db = JFactory::getDBO();
+		$db = JFactory::getDbo();
 		$query = "SELECT * FROM #__kunenaimporter_users ORDER BY extid";
-		$db->setQuery ( $query, $start, $limit );
-		$extusers = $db->loadObjectList ( 'extid' );
+		$db->setQuery($query, $start, $limit);
+		$extusers = $db->loadObjectList('extid');
 		$users = array();
 		foreach ($extusers as $user) {
-			$extuser = JTable::getInstance ( 'ExtUser', 'KunenaImporterTable' );
-			$extuser->bind ( get_object_vars($user) );
-			$extuser->exists ( true );
+			$extuser = JTable::getInstance('ExtUser', 'KunenaImporterTable');
+			$extuser->bind(get_object_vars($user));
+			$extuser->exists(true);
 			$users[] = $extuser;
 		}
 		return $users;

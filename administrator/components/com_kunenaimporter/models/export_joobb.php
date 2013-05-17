@@ -3,13 +3,13 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2012 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
-defined ( '_JEXEC' ) or die ();
+defined('_JEXEC') or die();
 
-require_once( JPATH_COMPONENT . '/models/export.php' );
+require_once(JPATH_COMPONENT . '/models/export.php');
 
 class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 	/**
@@ -42,8 +42,8 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 	 */
 	public function getVersion() {
 		$query = "SELECT version FROM `#__joobb_updates`";
-		$this->ext_database->setQuery ( $query );
-		return substr ( $this->ext_database->loadResult (),0 ,5);
+		$this->ext_database->setQuery($query);
+		return substr($this->ext_database->loadResult(),0 ,5);
 	}
 
 	/**
@@ -52,8 +52,8 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 	public function &getConfig() {
 		if (empty($this->config)) {
 			$query = "SELECT board_settings,feed_settings,view_settings,user_settings_defaults,attachment_settings FROM `#__joobb_configs`";
-			$this->ext_database->setQuery ( $query );
-			$config = $this->ext_database->loadObjectList ();
+			$this->ext_database->setQuery($query);
+			$config = $this->ext_database->loadObjectList();
 
 			$config_options = array();
 
@@ -66,7 +66,7 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 			$config_settings = new stdClass();
 
 			foreach($config_options as $options) {
-				foreach($options as $key=>$value) {
+				foreach($options as $value) {
 					$tmp = explode('=',$value);
 					$config_settings->$tmp[0] =$tmp[1];
 				}
@@ -81,7 +81,7 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 		$config = array();
 		if ($start) return $config;
 
-		$JooBBConfig = $this->getConfig ();
+		$JooBBConfig = $this->getConfig();
 
 		$config['id'] = 1;
 		$config['board_title'] = $JooBBConfig->board_name;
@@ -271,7 +271,7 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 	 */
 	public function countCategories() {
 		$query = "SELECT COUNT(*) FROM #__joobb_categories";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		$query="SELECT COUNT(*) FROM #__joobb_forums";
 		return $count + $this->getCount($query);
 	}
@@ -292,8 +292,8 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 	 */
 	public function &exportCategories($start = 0, $limit = 0) {
 		$query = "SELECT MAX(id) FROM #__joobb_forums";
-		$this->ext_database->setQuery ( $query );
-		$maxboard = (int) $this->ext_database->loadResult ();
+		$this->ext_database->setQuery($query);
+		$maxboard = (int) $this->ext_database->loadResult();
 		$query = "(SELECT
 			id+{$maxboard} AS id,
 			name AS name,
@@ -332,12 +332,12 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 		ORDER BY id";
 		echo $maxboard;
 		die();
-		$result = $this->getExportData ( $query, $start, $limit );
-		foreach ( $result as $key => &$row ) {
-			$this->parseText ( $row->name );
-			$this->parseBBCode ( $row->description );
-			$this->parseBBCode ( $row->headerdesc );
-			$this->parseText ( $row->class_sfx );
+		$result = $this->getExportData($query, $start, $limit);
+		foreach($result as $key => &$row) {
+			$this->parseText($row->name);
+			$this->parseBBCode($row->description);
+			$this->parseBBCode($row->headerdesc);
+			$this->parseText($row->class_sfx);
 		}
 		return $result;
 	}
@@ -347,7 +347,7 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 	 */
 	public function countMessages() {
 		$query = "SELECT COUNT(*) FROM #__joobb_posts";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -371,7 +371,7 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 		LEFT JOIN `#__joobb_posts` AS p ON t.id=p.id_topic
 		LEFT JOIN `#__users` AS u ON u.id=p.id_user";
 
-		$result = $this->getExportData ( $query, $start, $limit, 'id' );
+		$result = $this->getExportData($query, $start, $limit, 'id');
 
 
 		return $result;
@@ -382,7 +382,7 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 	 */
 	public function countRanks() {
 		$query = "SELECT COUNT(*) FROM #__joobb_ranks";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -406,9 +406,9 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 			rank_file AS rank_image
 		FROM #__joobb_ranks
 		ORDER BY rank_id";
-		$result = $this->getExportData ( $query, $start, $limit );
-		foreach ( $result as $rank ) {
-			$this->parseText ( $row->rank_title );
+		$result = $this->getExportData($query, $start, $limit);
+		foreach($result as $rank) {
+			$this->parseText($rank->rank_title);
 			// Full path to the original file
 			$rank->copyfile = JPATH_ROOT . "/components/components/com_joobb/assets/templates/joobb/themes/{$rank->rank_image}";
 		}
@@ -420,7 +420,7 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 	 */
 	public function countAttachments() {
 		$query = "SELECT COUNT(*) FROM #__joobb_attachments";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -447,9 +447,9 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 			file_name AS filename
 		FROM #__joobb_attachments
 		ORDER BY id";
-		$result = $this->getExportData ( $query, $start, $limit, 'id' );
+		$result = $this->getExportData($query, $start, $limit, 'id');
 		$copypath = JPATH_ROOT.'/media/joobb/attachments';
-		foreach ( $result as &$row ) {
+		foreach($result as &$row) {
 			// Full path to the original file
 			$row->copyfile = "{$copypath}/{$row->filename}";
 		}
@@ -461,7 +461,7 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 	 */
 	public function countSubscriptions() {
 		$query = "SELECT COUNT(*) FROM #__joobb_topics_subscriptions";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -481,7 +481,7 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 			id_user AS userid,
 			0 AS future1
 		FROM #__joobb_topics_subscriptions";
-		$result = $this->getExportData ( $query, $start, $limit );
+		$result = $this->getExportData($query, $start, $limit);
 		return $result;
 	}
 
@@ -490,7 +490,7 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 	 */
 	public function countUserProfile() {
 		$query = "SELECT COUNT(*) FROM #__joobb_users";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -548,15 +548,15 @@ class KunenaimporterModelExport_JooBB extends KunenaimporterModelExport {
 		LEFT JOIN #__joocm_profiles AS p ON p.id=u.id
 		LEFT JOIN #__joocm_users AS ucm ON ucm.id=u.id
 		ORDER BY userid";
-		$result = $this->getExportData ( $query, $start, $limit, 'userid' );
+		$result = $this->getExportData($query, $start, $limit, 'userid');
 
-		foreach ( $result as &$row ) {
+		foreach($result as &$row) {
 			if ($row->avatar) {
 				// Full path to the original file
 				$row->copyfile = JPATH_ROOT . "/media/joocm/{$row->userid}/{$row->avatar}";
 			}
-			$this->parseBBCode ( $row->signature );
-			$this->parseText ( $row->personalText );
+			$this->parseBBCode($row->signature);
+			$this->parseText($row->personalText);
 			// Parse also all social data
 		}
 		return $result;

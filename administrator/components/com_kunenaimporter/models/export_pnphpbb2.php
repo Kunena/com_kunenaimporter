@@ -3,11 +3,11 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2012 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
-defined ( '_JEXEC' ) or die ();
+defined('_JEXEC') or die();
 
 // Everything else than user import can be found from here:
 require_once (JPATH_COMPONENT . '/models/export_phpbb2.php');
@@ -39,25 +39,25 @@ class KunenaimporterModelExport_PNphpBB2 extends KunenaimporterModelExport_phpBB
 	 */
 	public function getVersion() {
 		$query = "SELECT config_value FROM #__config WHERE config_name='pnphpbb2_version'";
-		$this->ext_database->setQuery ( $query );
-		$version = $this->ext_database->loadResult ();
+		$this->ext_database->setQuery($query);
+		$version = $this->ext_database->loadResult();
 		return $version;
 	}
 
 	public function countUsers() {
-		$prefix = $this->ext_database->_table_prefix;
-		$prefix = substr ( $prefix, 0, strpos ( $prefix, '_phpbb_' ) );
+		$prefix = $this->ext_database->getPrefix();
+		$prefix = substr($prefix, 0, strpos($prefix, '_phpbb_'));
 
 		$query = "SELECT COUNT(*)
 		FROM #__users AS f
 		LEFT JOIN {$prefix}_users AS u ON u.pn_uid = user_id
 		WHERE user_id > 0 && user_lastvisit>0";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	public function &exportUsers($start = 0, $limit = 0) {
-		$prefix = $this->ext_database->_table_prefix;
-		$prefix = substr ( $prefix, 0, strpos ( $prefix, '_phpbb_' ) );
+		$prefix = $this->ext_database->getPrefix();
+		$prefix = substr($prefix, 0, strpos($prefix, '_phpbb_'));
 
 		$query = "SELECT
 			u.pn_uid AS extid,
@@ -77,12 +77,12 @@ class KunenaimporterModelExport_PNphpBB2 extends KunenaimporterModelExport_phpBB
 		WHERE user_id > 0
 		ORDER BY u.pn_uid";
 
-		$result = $this->getExportData ( $query, $start, $limit, 'extuserid' );
-		foreach ( $result as &$row ) {
-			$this->parseText ( $row->extusername );
-			$this->parseText ( $row->name );
-			$this->parseText ( $row->username );
-			$this->parseText ( $row->email );
+		$result = $this->getExportData($query, $start, $limit, 'extuserid');
+		foreach($result as &$row) {
+			$this->parseText($row->extusername);
+			$this->parseText($row->name);
+			$this->parseText($row->username);
+			$this->parseText($row->email);
 		}
 		return $result;
 	}

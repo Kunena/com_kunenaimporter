@@ -10,23 +10,39 @@
 defined ( '_JEXEC' ) or die ();
 
 class Com_KunenaImporterInstallerScript {
+	/**
+	 * List of supported versions. Newest version first!
+	 * @var array
+	 */
 	protected $versions = array(
 		'PHP' => array (
-			'5.2' => '5.2.4',
-			'0' => '5.3.10' // Preferred version
+			'5.3' => '5.3.1',
+			'0' => '5.4.14' // Preferred version
 		),
 		'MySQL' => array (
-			'5.0' => '5.0.4',
-			'0' => '5.1' // Preferred version
+			'5.1' => '5.1',
+			'0' => '5.5' // Preferred version
 		),
 		'Joomla!' => array (
-			'1.5' => '1.5.25',
-			'1.6' => '2.5.3',
-			'0' => '2.5.4' // Preferred version
+			'3.1' => '3.1.1',
+			'3.0' => '3.0.3',
+			'2.5' => '2.5.9',
+			'0' => '2.5.11' // Preferred version
 		)
 	);
+	/**
+	 * List of required PHP extensions.
+	 * @var array
+	 */
 	protected $extensions = array ('dom', 'gd', 'json', 'pcre', 'SimpleXML');
 
+	/**
+	 * @param string $type
+	 * @param JInstallerComponent $parent
+	 *
+	 * @return bool
+	 *
+	 */
 	public function preflight($type, $parent) {
 		// Prevent installation if requirements are not met.
 		if (!$this->checkRequirements()) return false;
@@ -34,13 +50,18 @@ class Com_KunenaImporterInstallerScript {
 		return true;
 	}
 
+	/**
+	 * @param string $type
+	 * @param JInstallerComponent $parent
+	 *
+	 */
 	function postflight($type, $parent) {
-		// Rename manifest file
 		$path = $parent->getParent()->getPath('extension_root');
 		$name = $parent->get('name');
+
+		// Delete old manifest file.
 		if (JFile::exists("{$path}/{$name}.j25.xml")) {
-			if ( JFile::exists("{$path}/{$name}.xml")) JFile::delete("{$path}/{$name}.xml");
-			JFile::move("{$path}/{$name}.j25.xml", "{$path}/{$name}.xml");
+			JFile::delete("{$path}/{$name}.j25.xml");
 		}
 	}
 
@@ -59,11 +80,13 @@ class Com_KunenaImporterInstallerScript {
 	protected function checkVersion($name, $version) {
 		$app = JFactory::getApplication();
 
+		$major = $minor = 0;
 		foreach ($this->versions[$name] as $major=>$minor) {
-			if (!$major || version_compare ( $version, $major, "<" )) continue;
-			if (version_compare ( $version, $minor, ">=" )) return true;
+			if (!$major || version_compare($version, $major, '<')) continue;
+			if (version_compare($version, $minor, '>=')) return true;
 			break;
 		}
+		if (!$major) $minor = reset($this->versions[$name]);
 		$recommended = end($this->versions[$name]);
 		$app->enqueueMessage(sprintf("%s %s is not supported. Minimum required version is %s %s, but it is higly recommended to use %s %s or later.", $name, $version, $name, $minor, $name, $recommended), 'notice');
 		return false;

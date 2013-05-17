@@ -1,13 +1,13 @@
 <?php
 /**
- * Kunena Importer component
+()* Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2012 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
-defined ( '_JEXEC' ) or die ();
+defined('_JEXEC') or die();
 
 require_once (JPATH_COMPONENT . '/models/export.php');
 
@@ -54,7 +54,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 * @return string Relative path
 	 */
 	public function getPath($absolute = false) {
-		if (!$this->external) return;
+		if (!$this->external) return '';
 		return parent::getPath($absolute);
 	}
 
@@ -78,7 +78,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 * @return JDatabase or JError or null
 	 */
 	public function getDatabase() {
-		return JFactory::getDBO ();
+		return JFactory::getDbo();
 	}
 
 	/**
@@ -123,12 +123,11 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	public function getVersion() {
 		// Version can usually be found from <name>.xml file
 		$xml = JPATH_ADMINISTRATOR . "/components/com_{$this->extname}/{$this->extname}.xml";
-		if (!JFile::exists ( $xml )) {
+		if (!JFile::exists($xml)) {
 			return false;
 		}
-		$parser = JFactory::getXMLParser ( 'Simple' );
-		$parser->loadFile ( $xml );
-		return $parser->document->getElementByPath ( 'version' )->data ();
+		$parser = simplexml_load_file($xml);
+		return (string) $parser->version[0];
 	}
 
 	/**
@@ -203,8 +202,8 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			NULL AS params,
 		FROM #__users
 		ORDER BY user_id";
-		$result = $this->getExportData ( $query, $start, $limit, 'extid' );
-		foreach ( $result as &$row ) {
+		$result = $this->getExportData($query, $start, $limit, 'extid');
+		foreach($result as &$row) {
 			// Add prefix to password (for authentication plugin)
 			$row->password = 'example::'.$row->password;
 		}
@@ -216,7 +215,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 */
 	public function countUserProfile() {
 		$query = "SELECT COUNT(*) FROM #__example_users";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -271,15 +270,15 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			1 AS showOnline
 		FROM #__example_users
 		ORDER BY userid";
-		$result = $this->getExportData ( $query, $start, $limit, 'userid' );
+		$result = $this->getExportData($query, $start, $limit, 'userid');
 
-		foreach ( $result as &$row ) {
+		foreach($result as &$row) {
 			if ($row->avatar) {
 				// Full path to the original file
 				$row->copyfile = JPATH_ROOT . "/media/com_example/avatars/{$row->avatar}";
 			}
-			$this->parseBBCode ( $row->signature );
-			$this->parseText ( $row->personalText );
+			$this->parseBBCode($row->signature);
+			$this->parseText($row->personalText);
 			// Parse also all social data
 		}
 		return $result;
@@ -290,7 +289,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 */
 	public function countRanks() {
 		$query = "SELECT COUNT(*) FROM #__example_ranks";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -314,9 +313,9 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			'' AS rank_image
 		FROM #__example_ranks
 		ORDER BY rank_id";
-		$result = $this->getExportData ( $query, $start, $limit );
-		foreach ( $result as $rank ) {
-			$this->parseText ( $row->rank_title );
+		$result = $this->getExportData($query, $start, $limit);
+		foreach($result as $rank) {
+			$this->parseText($rank->rank_title);
 			// Full path to the original file
 			$rank->copypath = JPATH_ROOT . "/components/com_example/assets/ranks/{$rank->rank_image}";
 		}
@@ -328,7 +327,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 */
 	public function countSessions() {
 		$query = "SELECT COUNT(*) FROM #__example_sessions";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -348,7 +347,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			'' AS readtopics,
 			lasttime AS currvisit
 		FROM #__example_sessions";
-		$result = $this->getExportData ( $query, $start, $limit );
+		$result = $this->getExportData($query, $start, $limit);
 		return $result;
 	}
 
@@ -357,7 +356,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 */
 	public function countCategories() {
 		$query = "SELECT COUNT(*) FROM #__example_categories";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -403,12 +402,12 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			0 AS time_last_msg
 		FROM #__example_categories
 		ORDER BY id";
-		$result = $this->getExportData ( $query, $start, $limit, 'id' );
-		foreach ( $result as $key => &$row ) {
-			$this->parseText ( $row->name );
-			$this->parseBBCode ( $row->description );
-			$this->parseBBCode ( $row->headerdesc );
-			$this->parseText ( $row->class_sfx );
+		$result = $this->getExportData($query, $start, $limit, 'id');
+		foreach($result as $key => &$row) {
+			$this->parseText($row->name);
+			$this->parseBBCode($row->description);
+			$this->parseBBCode($row->headerdesc);
+			$this->parseText($row->class_sfx);
 		}
 		return $result;
 	}
@@ -418,7 +417,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 */
 	public function countModeration() {
 		$query = "SELECT COUNT(*) FROM #__example_moderators";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -438,7 +437,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			0 AS userid,
 			0 AS catid
 		FROM #__example_moderators";
-		$result = $this->getExportData ( $query, $start, $limit );
+		$result = $this->getExportData($query, $start, $limit);
 		return $result;
 	}
 
@@ -447,7 +446,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 */
 	public function countTopics() {
 		$query = "SELECT COUNT(*) FROM #__example_topics";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -487,13 +486,13 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 		'' AS last_post_guest_name
 		'' AS params
 		FROM #__example_topics";
-		$result = $this->getExportData ( $query, $start, $limit );
-		foreach ( $result as $key => &$row ) {
-			$this->parseText ( $row->subject );
-			$this->parseText ( $row->first_post_guest_name );
-			$this->parseText ( $row->last_post_guest_name );
-			$this->parseBBCode ( $row->first_post_message );
-			$this->parseBBCode ( $row->last_post_message );
+		$result = $this->getExportData($query, $start, $limit);
+		foreach($result as $key => &$row) {
+			$this->parseText($row->subject);
+			$this->parseText($row->first_post_guest_name);
+			$this->parseText($row->last_post_guest_name);
+			$this->parseBBCode($row->first_post_message);
+			$this->parseBBCode($row->last_post_message);
 		}
 		return $result;
 	}
@@ -503,7 +502,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 */
 	public function countMessages() {
 		$query = "SELECT COUNT(*) FROM #__example_messages";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -540,13 +539,13 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			'' AS modified_reason,
 			'' AS message
 		FROM #__example_messages";
-		$result = $this->getExportData ( $query, $start, $limit );
-		foreach ( $result as $key => &$row ) {
-			$this->parseText ( $row->name );
-			$this->parseText ( $row->email );
-			$this->parseText ( $row->subject );
-			$this->parseText ( $row->modified_reason );
-			$this->parseBBCode ( $row->message );
+		$result = $this->getExportData($query, $start, $limit);
+		foreach($result as $key => &$row) {
+			$this->parseText($row->name);
+			$this->parseText($row->email);
+			$this->parseText($row->subject);
+			$this->parseText($row->modified_reason);
+			$this->parseBBCode($row->message);
 		}
 		return $result;
 	}
@@ -646,7 +645,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 */
 	public function countAttachments() {
 		$query = "SELECT COUNT(*) FROM #__example_attachments";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -673,9 +672,9 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			NULL AS filename
 		FROM #__attachments
 		ORDER BY id";
-		$result = $this->getExportData ( $query, $start, $limit, 'id' );
+		$result = $this->getExportData($query, $start, $limit, 'id');
 		$copypath = JPATH_ROOT.'/media/example/attachments';
-		foreach ( $result as &$row ) {
+		foreach($result as &$row) {
 			// Folder is relative path like: "example/folder" or "example"
 			$row->folder = 'example'. ($row->folder ? '/'.$row->folder : '');
 			// Full path to the original file
@@ -689,7 +688,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 */
 	public function countSubscriptions() {
 		$query = "SELECT COUNT(*) FROM #__example_subscriptions";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	/**
@@ -709,7 +708,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 			0 AS userid,
 			0 AS future1
 		FROM #__example_subscriptions";
-		$result = $this->getExportData ( $query, $start, $limit );
+		$result = $this->getExportData($query, $start, $limit);
 		return $result;
 	}
 
@@ -769,7 +768,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 	 * @return array (1=>(array(option=>value, ...)))
 	 */
 	public function &exportConfig($start = 0, $limit = 0) {
-		$config = array ();
+		$config = array();
 		if ($start)
 			return $config;
 
@@ -953,7 +952,7 @@ class KunenaimporterModelExport_example extends KunenaimporterModelExport {
 		// $config['topic_subscriptions'] = null;
 		// $config['pubprofile'] = null;
 		// $config['thankyou_max'] = null;
-		$result = array ('1' => $config );
+		$result = array ('1' => $config);
 		return $result;
 	}
 }

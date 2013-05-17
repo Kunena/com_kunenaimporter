@@ -3,13 +3,13 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2012 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
-defined ( '_JEXEC' ) or die ();
+defined('_JEXEC') or die();
 
-require_once( JPATH_COMPONENT . '/models/export.php' );
+require_once(JPATH_COMPONENT . '/models/export.php');
 
 class KunenaimporterModelExport_Discussions extends KunenaimporterModelExport {
 	/**
@@ -38,8 +38,8 @@ class KunenaimporterModelExport_Discussions extends KunenaimporterModelExport {
 	 */
 	public function getVersion() {
 		$query = "SELECT version FROM `#__discussions_meta` WHERE id='1'";
-		$this->ext_database->setQuery ( $query );
-		return $this->ext_database->loadResult ();
+		$this->ext_database->setQuery($query);
+		return $this->ext_database->loadResult();
 	}
 
 	public function countConfig() {
@@ -283,12 +283,12 @@ class KunenaimporterModelExport_Discussions extends KunenaimporterModelExport {
 			last_entry_date AS time_last_msg
 		FROM #__discussions_categories
 		ORDER BY id";
-		$result = $this->getExportData ( $query, $start, $limit, 'id' );
-		foreach ( $result as $key => &$row ) {
-			$this->parseText ( $row->name );
-			$this->parseBBCode ( $row->description );
-			$this->parseBBCode ( $row->headerdesc );
-			$this->parseText ( $row->class_sfx );
+		$result = $this->getExportData($query, $start, $limit, 'id');
+		foreach($result as $key => &$row) {
+			$this->parseText($row->name);
+			$this->parseBBCode($row->description);
+			$this->parseBBCode($row->headerdesc);
+			$this->parseText($row->class_sfx);
 		}
 		return $result;
 	}
@@ -298,7 +298,7 @@ class KunenaimporterModelExport_Discussions extends KunenaimporterModelExport {
 	 */
 	public function countMessages() {
 		$query = "SELECT COUNT(*) FROM #__discussions_messages";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -335,13 +335,13 @@ class KunenaimporterModelExport_Discussions extends KunenaimporterModelExport {
 			'' AS modified_reason,
 			message AS message
 		FROM #__discussions_messages";
-		$result = $this->getExportData ( $query, $start, $limit );
-		foreach ( $result as $key => &$row ) {
-			$this->parseText ( $row->name );
-			$this->parseText ( $row->email );
-			$this->parseText ( $row->subject );
-			$this->parseText ( $row->modified_reason );
-			$this->parseBBCode ( $row->message );
+		$result = $this->getExportData($query, $start, $limit);
+		foreach($result as $key => &$row) {
+			$this->parseText($row->name);
+			$this->parseText($row->email);
+			$this->parseText($row->subject);
+			$this->parseText($row->modified_reason);
+			$this->parseBBCode($row->message);
 		}
 		return $result;
 	}
@@ -351,7 +351,7 @@ class KunenaimporterModelExport_Discussions extends KunenaimporterModelExport {
 	 */
 	public function countUserProfile() {
 		$query = "SELECT COUNT(*) FROM #__discussions_users";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -406,15 +406,15 @@ class KunenaimporterModelExport_Discussions extends KunenaimporterModelExport {
 			show_online_status AS showOnline
 		FROM #__discussions_users
 		ORDER BY userid";
-		$result = $this->getExportData ( $query, $start, $limit, 'userid' );
+		$result = $this->getExportData($query, $start, $limit, 'userid');
 
-		/*foreach ( $result as &$row ) {
+		/*foreach($result as &$row) {
 			if ($row->avatar) {
 				// Full path to the original file
 				$row->copyfile = JPATH_ROOT . "/media/com_example/avatars/{$row->avatar}";
 			}
-			$this->parseBBCode ( $row->signature );
-			$this->parseText ( $row->personalText );
+			$this->parseBBCode($row->signature);
+			$this->parseText($row->personalText);
 			// Parse also all social data
 		}*/
 		return $result;

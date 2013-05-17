@@ -12,7 +12,7 @@ defined('_JEXEC') or die();
 JHTML::_('behavior.tooltip');
 JFactory::getApplication()->enqueueMessage('WARNING: Using this component may cause data losses in your site! Please follow the instructions!', 'notice')
 ?>
-<table cellspacing="0" cellpadding="0" border="0" width="100%">
+<table border="0" width="100%">
 	<tr>
 		<td class="kleft" width="55%" valign="top">
 			<table id="kunenaimporter" class="adminlist" width="100%">
@@ -23,7 +23,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							<h2>Joomla Components</h2>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=agora&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=agora&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/agora-gray.png', 'Agora' ) ?>
 									<span>Agora (experimental)</span>
 								</a>
@@ -31,7 +31,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							</div>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=ccboard&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=ccboard&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/ccboard.png', 'ccBoard' ) ?>
 									<span>ccBoard</span>
 								</a>
@@ -39,7 +39,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							</div>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=discussions&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=discussions&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/discussions-gray.png', 'Discussions' ) ?>
 									<span>Discussions (experimental)</span>
 								</a>
@@ -47,7 +47,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							</div>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=joobb&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=joobb&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/joobb-gray.png', 'Joo!BB' ) ?>
 									<span>Joo!BB (experimental)</span>
 								</a>
@@ -55,7 +55,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							</div>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=ninjaboard&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=ninjaboard&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/ninjaboard-gray.png', 'Ninjaboard' ) ?>
 									<span>Ninjaboard (experimental)</span>
 								</a>
@@ -64,7 +64,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							<h2 style="clear:both; padding-top: 10px;">External Software</h2>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=phpbb2&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=phpbb2&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/phpbb2.png', 'phpBB2' ) ?>
 									<span>phpBB2</span>
 								</a>
@@ -72,7 +72,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							</div>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=phpbb3&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=phpbb3&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/phpbb3.png', 'phpBB3' ) ?>
 									<span>phpBB3</span>
 								</a>
@@ -80,7 +80,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							</div>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=pnphpbb2&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=pnphpbb2&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/pnphpbb2-gray.png', 'PNphpBB2' ) ?>
 									<span>PNphpBB2 (experimental)</span>
 								</a>
@@ -88,7 +88,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							</div>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=smf2&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=smf2&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/smf2-gray.png', 'SMF2' ) ?>
 									<span>SMF2 (experimental)</span>
 								</a>

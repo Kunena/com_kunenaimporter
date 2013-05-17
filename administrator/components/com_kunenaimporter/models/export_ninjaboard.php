@@ -3,13 +3,13 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2012 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
-defined ( '_JEXEC' ) or die ();
+defined('_JEXEC') or die();
 
-require_once( JPATH_COMPONENT . '/models/export.php' );
+require_once(JPATH_COMPONENT . '/models/export.php');
 
 class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 	/**
@@ -43,12 +43,11 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 	public function getVersion() {
 		// NinjaBoard version can be found from manifest.xml file
 		$xml = JPATH_ADMINISTRATOR . "/components/com_{$this->extname}/manifest.xml";
-		if (!JFile::exists ( $xml )) {
+		if (!JFile::exists($xml)) {
 			return false;
 		}
-		$parser = JFactory::getXMLParser ( 'Simple' );
-		$parser->loadFile ( $xml );
-		return $parser->document->getElementByPath ( 'version' )->data ();
+		$parser = simplexml_load_file($xml);
+		return (string) $parser->version[0];
 	}
 
 	/**
@@ -57,8 +56,8 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 	public function &getConfig() {
 		if (empty($this->config)) {
 			$query = "SELECT params FROM `#__ninjaboard_settings` WHERE enabled = '1'";
-			$this->ext_database->setQuery ( $query );
-			$config = $this->ext_database->loadResult ();
+			$this->ext_database->setQuery($query);
+			$config = $this->ext_database->loadResult();
 
 			$config = json_decode($config, true);
 
@@ -70,7 +69,7 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 				}
 			}
 
-			if ( !empty($config_options) ) $this->config = $config_options;
+			if(!empty($config_options)) $this->config = $config_options;
 			else $this->config = '';
 		}
 		return $this->config;
@@ -80,7 +79,7 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 		$config = array();
 		if ($start) return $config;
 
-		$NinjaBoardConfig = $this->getConfig ();
+		$NinjaBoardConfig = $this->getConfig();
 
 		$config['id'] = 1;
 		// $config['board_title'] = null;
@@ -289,7 +288,7 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 		ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit);
 		foreach ($result as $key=>&$row) {
-			if( $row->parent_id=='/' ) {
+			if($row->parent_id=='/') {
 				$row->parent_id='0';
 			} else {
 				$row->parent_id=preg_replace('#/?#','',$row->parent_id);
@@ -302,7 +301,7 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 
 	public function countMessages() {
 		$query = "SELECT COUNT(*) FROM #__ninjaboard_messages";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	public function &exportMessages($start = 0, $limit = 0) {
@@ -326,10 +325,10 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 			FROM #__ninjaboard_posts AS p
 			LEFT JOIN #__ninjaboard_topics AS t ON t.ninjaboard_topic_id=p.ninjaboard_topic_id
 			LEFT JOIN #__users AS u ON u.id=p.created_user_id";
-		$result = $this->getExportData ( $query, $start, $limit, 'id' );
-		foreach ( $result as &$row ) {
-			$row->subject = $this->prep ( $row->subject );
-			$row->message = $this->prep ( $row->message );
+		$result = $this->getExportData($query, $start, $limit, 'id');
+		foreach($result as &$row) {
+			$row->subject = $this->prep($row->subject);
+			$row->message = $this->prep($row->message);
 		}
 		return $result;
 	}
@@ -364,8 +363,8 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 			rank_file AS rank_image
 		FROM #__ninjaboard_ranks";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach ( $result as $rank ) {
-			$this->parseText ( $row->rank_title );
+		foreach($result as $rank) {
+			$this->parseText($rank->rank_title);
 			// Full path to the original file
 			$rank->copyfile = JPATH_ROOT . "/media/com_ninjaboard/images/rank/{$rank->rank_image}";
 		}
@@ -418,8 +417,8 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 			1 AS showOnline
 		FROM #__ninjaboard_people";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach ( $result as $key => &$row ) {
-		  if ( !empty($row->avatar) ) $row->copypath = JPATH_ROOT . $row->avatar;
+		foreach($result as $key => &$row) {
+		  if(!empty($row->avatar)) $row->copypath = JPATH_ROOT . $row->avatar;
 		}
 		return $result;
 	}
@@ -427,7 +426,7 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 	public function countSubscriptions() {
 		$query = "SELECT COUNT(*) FROM `#__ninjaboard_subscriptions`
 					WHERE subscription_type=3";
-		return $this->getCount ( $query );
+		return $this->getCount($query);
 	}
 
 	public function &exportSubscriptions($start = 0, $limit = 0) {
@@ -436,7 +435,7 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 			created_by AS userid
 		FROM `#__ninjaboard_subscriptions`
 		WHERE subscription_type=3";
-		$result = $this->getExportData ( $query, $start, $limit );
+		$result = $this->getExportData($query, $start, $limit);
 		return $result;
 	}
 
@@ -445,7 +444,7 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 	 */
 	public function countAttachments() {
 		$query = "SELECT COUNT(*) FROM #__ninjaboard_attachments";
-		$count = $this->getCount ( $query );
+		$count = $this->getCount($query);
 		return $count;
 	}
 
@@ -469,9 +468,9 @@ class KunenaimporterModelExport_Ninjaboard extends KunenaimporterModelExport {
 			NULL AS filetype
 		FROM #__ninjaboard_attachments
 		ORDER BY id";
-		$result = $this->getExportData ( $query, $start, $limit, 'id' );
+		$result = $this->getExportData($query, $start, $limit, 'id');
 		$copypath = JPATH_ROOT.'/media/com_ninjaboard/attachments';
-		foreach ( $result as &$row ) {
+		foreach($result as &$row) {
 			// Full path to the original file
 			$row->copyfile = "{$copypath}/{$row->filename}";
 		}

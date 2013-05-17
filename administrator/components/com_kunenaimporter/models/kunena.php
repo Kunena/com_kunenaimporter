@@ -3,11 +3,14 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2012 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
 defined ( '_JEXEC' ) or die ();
+
+JTable::addIncludePath(KPATH_FRAMEWORK);
+JLoader::registerPrefix('TableKunena', KPATH_FRAMEWORK . '/tables');
 
 class KunenaImporterTable extends JTable {
 	protected $_exists;
@@ -102,15 +105,11 @@ class KunenaImporterTableAttachments extends KunenaImporterTable {
 	}
 }
 
-require_once(KPATH_ADMIN . '/libraries/tables/kunenacategories.php');
-
 class KunenaImporterTableCategories extends TableKunenaCategories {
 	public function check() {
 		return true;
 	}
 }
-
-require_once(KPATH_ADMIN . '/libraries/tables/kunenatopics.php');
 
 class KunenaImporterTableTopics extends TableKunenaTopics {
 	public function check() {

@@ -13,7 +13,7 @@ JHTML::_('behavior.tooltip');
 $disabled = '';
 if (!empty($this->errormsg)) $disabled = ' disabled="disabled"';
 ?>
-<table cellspacing="0" cellpadding="0" border="0" width="100%">
+<table border="0" width="100%">
 	<tr>
 		<td class="kleft" width="60%" valign="top">
 		<form action="index.php" method="post" name="adminForm">
@@ -107,7 +107,7 @@ endforeach; ?>
 				<tr>
 					<td>
 						<p>
-						<font color="red"><strong>Please follow the instructions to avoid mistakes that could render your site unusable!</strong></font>
+						<strong style="color: red;">Please follow the instructions to avoid mistakes that could render your site unusable!</strong>
 						</p>
 						<p>
 						You should always start the import by truncating all the tables you are going to import into Kunena. This action will destroy
