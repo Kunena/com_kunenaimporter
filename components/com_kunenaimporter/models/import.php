@@ -16,7 +16,7 @@ defined('_JEXEC') or die();
 jimport('joomla.application.component.model');
 
 // Everything else than user import can be found from here:
-require_once (COM_KUNENAIMPORTER_BASEDIR . '/models/kunena.php');
+require_once(COM_KUNENAIMPORTER_BASEDIR . '/models/kunena.php');
 
 class KunenaimporterModelImport extends JModelLegacy {
 	protected $userfields = array(

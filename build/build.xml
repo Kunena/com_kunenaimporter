@@ -60,22 +60,22 @@
 				<exclude name=".*" />
 				<exclude name=".*/**" />
 				<exclude name="build/" />
-				<exclude name="administrator/" />
+				<exclude name="components/" />
 			</fileset>
 		</copy>
 		<copy todir="${tmp_dir}/admin">
-			<fileset dir="${kunena.directory}/administrator/components/com_kunenaimporter">
-				<exclude name="kunenaimporter*.xml" />
+			<fileset dir="${kunena.directory}/components/com_kunenaimporter">
+				<exclude name="kunenaimporter.xml" />
 			</fileset>
 		</copy>
 		<copy todir="${tmp_dir}/sql">
-			<fileset dir="${kunena.directory}/administrator/components/com_kunenaimporter/sql">
+			<fileset dir="${kunena.directory}/components/com_kunenaimporter/sql">
 			</fileset>
 		</copy>
 	</target>
 
 	<target name="init" depends="copy">
-		<xmlproperty file="${kunena.directory}/administrator/components/com_kunenaimporter/kunenaimporter.xml" collapseAttributes="true" prefix="xml" keepRoot="false" />
+		<xmlproperty file="${kunena.directory}/components/com_kunenaimporter/kunenaimporter.xml" collapseAttributes="true" prefix="xml" keepRoot="false" />
 		<tstamp>
 			<format property="str.datefmt" pattern="${cfg.datefmt}" locale="${cfg.dateloc}" />
 		</tstamp>
@@ -110,10 +110,8 @@
 		<filter token="kunenaversion" value="${xml.version}" />
 		<filter token="kunenaversiondate" value="${version.date}" />
 		<filter token="kunenaversionname" value="${xml.versionname}" />
-		<copy file="${project_dir}/administrator/components/com_kunenaimporter/install.kunenaimporter.php" todir="${tmp_dir}" overwrite="true" filtering="false" />
-		<copy file="${project_dir}/administrator/components/com_kunenaimporter/install.script.php" todir="${tmp_dir}" overwrite="true" filtering="false" />
-		<copy file="${project_dir}/administrator/components/com_kunenaimporter/kunenaimporter.xml" todir="${tmp_dir}" overwrite="true" filtering="true" />
-		<copy file="${project_dir}/administrator/components/com_kunenaimporter/kunenaimporter.j25.xml" todir="${tmp_dir}" overwrite="true" filtering="true" />
+		<copy file="${project_dir}/components/com_kunenaimporter/install.script.php" todir="${tmp_dir}" overwrite="true" filtering="false" />
+		<copy file="${project_dir}/components/com_kunenaimporter/kunenaimporter.xml" todir="${tmp_dir}" overwrite="true" filtering="true" />
 		<copy file="${project_dir}/README.md" tofile="${tmp_dir}/README.txt" overwrite="true" filtering="true" />
 	</target>
 

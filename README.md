@@ -4,7 +4,7 @@
 
 ## ABOUT
 
-Kunena Importer lets you import data from other forums like 
+Kunena Importer lets you import data from other forums like
 * Agora
 * CCBoard
 * Discussions
@@ -18,7 +18,7 @@ Kunena Importer lets you import data from other forums like
 
 ## REQUIREMENTS
 
-Requirements: Joomla 1.5 / 2.5, Kunena Forum 2.0
+Requirements: Joomla 2.5 / 3.x, Kunena Forum 2.0 or 3.0
 
 ## USAGE
 

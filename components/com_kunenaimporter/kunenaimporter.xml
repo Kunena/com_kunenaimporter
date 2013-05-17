@@ -2,7 +2,7 @@
 <!DOCTYPE extension>
 <extension version="2.5.0" type="component" method="upgrade">
 	<name>com_kunenaimporter</name>
-	<version>@kunenaversion@</version>
+	<version>3.0.0-DEV</version>
 	<creationDate>@kunenaversiondate@</creationDate>
 	<author>Kunena Team</author>
 	<authorEmail>admin@kunena.org</authorEmail>
