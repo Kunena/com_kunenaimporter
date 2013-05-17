@@ -42,11 +42,16 @@ class KunenaimporterModelImport extends JModelLegacy {
 		parent::__construct();
 		$this->db = JFactory::getDBO();
 		$this->usertypes = array('Registered' => 2, 'Author' => 3, 'Editor' => 4, 'Publisher' => 5, 'Manager' => 6, 'Administrator' => 7);
+
+		// Everything else than user import can be found from here:
+		if (class_exists('KunenaForum')) {
+			require_once JPATH_COMPONENT . '/models/kunena.php';
+		}
 	}
 
 	public function getImportOptions() {
 		// version
-		$options = array ('config', 'users', 'mapusers', 'createusers', 'userprofile', 'ranks', 'sessions', 'whoisonline', 'categories', 'usercategories_role', 'usercategories_allreadtime', 'usercategories_subscribed', 'topics', 'messages', 'polls', 'pollsoptions', 'pollsusers', 'usertopics_allreadtime', 'usertopics_subscribed', 'attachments', 'favorites', 'smilies', 'announcements', 'avatargalleries');
+		$options = array ('config', 'users', 'mapusers', 'createusers', 'userprofile', 'avatars', 'ranks', 'sessions', 'whoisonline', 'categories', 'usercategories_role', 'usercategories_allreadtime', 'usercategories_subscribed', 'topics', 'messages', 'polls', 'pollsoptions', 'pollsusers', 'usertopics_allreadtime', 'usertopics_subscribed', 'attachments', 'favorites', 'smilies', 'announcements', 'avatargalleries');
 		return $options;
 	}
 
@@ -187,6 +192,8 @@ class KunenaimporterModelImport extends JModelLegacy {
 			return;
 		if ($option == 'mapusers' || $option == 'createusers')
 			return;
+		if ($option == 'avatars')
+			return;
 		if ($option == 'users') {
 			if ($truncateusers) $this->truncateJoomlaUsers();
 			$option = 'extuser';
@@ -278,6 +285,9 @@ class KunenaimporterModelImport extends JModelLegacy {
 			case 'usertopics_allreadtime':
 			case 'usertopics_subscribed':
 				$count = $this->importUserTopics($option, $data);
+				break;
+			case 'avatars':
+				$count = $this->importAvatars($data);
 				break;
 			case 'users':
 				$option = 'extuser';
@@ -396,7 +406,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 		return $count;
 	}
 
-	protected function importDefault($option, &$data) {
+	protected function importDefault($option, &$data, $update = null) {
 		$this->updateUserFields($option, $data);
 
 		$this->commitStart();
@@ -419,12 +429,18 @@ class KunenaimporterModelImport extends JModelLegacy {
 			}
 			// Save row into table
 			$table = JTable::getInstance($option, 'KunenaImporterTable');
+			if ($update) $table->load($item->$update);
 			if ($table->save($item) === false)
-				die("ERROR: " . $table->getError());
+				die ( "ERROR: " . $table->getError() );
 			$count++;
 		}
 		$this->commitEnd();
 		return $count;
+	}
+
+
+	protected function importAvatars(&$data) {
+		return $this->importDefault('userprofile', $data, 'userid');
 	}
 
 	protected function importAttachments(&$data) {
