@@ -10,7 +10,8 @@
 defined ( '_JEXEC' ) or die ();
 
 JTable::addIncludePath(KPATH_FRAMEWORK);
-JLoader::registerPrefix('TableKunena', KPATH_FRAMEWORK . '/tables');
+JLoader::register('TableKunenaCategories', KPATH_FRAMEWORK . '/tables/kunenacategories.php');
+JLoader::register('TableKunenaTopics', KPATH_FRAMEWORK . '/tables/kunenatopics.php');
 
 class KunenaImporterTable extends JTable {
 	protected $_exists;
@@ -33,8 +34,8 @@ class KunenaImporterTable extends JTable {
 		return $return;
 	}
 
-	public function load($oid = null) {
-		$ret = parent::load ( $oid );
+	public function load($keys = null, $reset = true) {
+		$ret = parent::load($keys, $reset);
 		if ($ret === true)
 			$this->_exists = true;
 		return $ret;

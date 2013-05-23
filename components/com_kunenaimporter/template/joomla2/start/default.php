@@ -47,7 +47,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							</div>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=jomsocial&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=jomsocial&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php
 									// FIXME: icon
 									echo JHTML::_('image', 'administrator/components/com_kunenaimporter/assets/joobb-gray.png', 'JomSocial' ) ?>
@@ -57,7 +57,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 							</div>
 							<div class="icon-container">
 							<div class="icon">
-								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=joobb&amp;<?php echo JUtility::getToken() ?>=1">
+								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=joobb&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_('image', 'administrator/components/com_kunenaimporter/assets/joobb-gray.png', 'Joo!BB') ?>
 									<span>Joo!BB (experimental)</span>
 								</a>
@@ -110,8 +110,8 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 			</table>
 		</td>
 		<td width="45%" valign="top">
-			<?php echo $this->pane->startPane( 'stat-pane' ) ?>
-			<?php echo $this->pane->startPanel( JText::_('Welcome to Kunena Forum Importer'), 'welcome' ) ?>
+			<?php echo JHtml::_('tabs.start', 'tab_group_stats'); ?>
+			<?php echo JHtml::_('tabs.panel', JText::_('Welcome to Kunena Forum Importer'), 'welcome') ?>
 			<table class="adminlist">
 				<tr>
 					<td>
@@ -147,8 +147,7 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 					</td>
 				</tr>
 			</table>
-			<?php echo $this->pane->endPanel() ?>
-			<?php echo $this->pane->endPane() ?>
+			<?php echo JHtml::_('tabs.end'); ?>
 		</td>
 	</tr>
 </table>

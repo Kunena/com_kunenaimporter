@@ -9,7 +9,7 @@
  **/
 defined('_JEXEC') or die();
 
-require_once(JPATH_COMPONENT . '/models/export.php');
+require_once __DIR__ . '/base.php';
 
 /**
  * Agora Exporter Class
@@ -21,7 +21,7 @@ require_once(JPATH_COMPONENT . '/models/export.php');
  * @todo Ranks not exported
  * @todo Some emoticons may be missing (images/db are not exported)
  */
-class KunenaimporterModelExport_Agora extends KunenaimporterModelExport {
+class KunenaimporterExportAgora extends KunenaimporterExportBase {
 	/**
 	 * Extension name without prefix
 	 * @var string

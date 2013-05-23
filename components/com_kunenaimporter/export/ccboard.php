@@ -9,7 +9,7 @@
  **/
 defined('_JEXEC') or die();
 
-require_once (JPATH_COMPONENT . '/models/export.php');
+require_once __DIR__ . '/base.php';
 
 /**
  * ccBoard Exporter Class
@@ -20,7 +20,7 @@ require_once (JPATH_COMPONENT . '/models/export.php');
  * @todo Are all topic icons mapped to right images?
  * @todo BBCodes: [LIST=1] and [SIZE=0/7]
  */
-class KunenaimporterModelExport_ccBoard extends KunenaimporterModelExport {
+class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	/**
 	 * Extension name
 	 * @var string

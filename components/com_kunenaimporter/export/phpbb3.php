@@ -9,11 +9,7 @@
  **/
 defined('_JEXEC') or die();
 
-// Import Joomla! libraries
-jimport('joomla.application.component.model');
-jimport('joomla.application.application');
-
-require_once (JPATH_COMPONENT . '/models/export.php');
+require_once __DIR__ . '/base.php';
 
 /**
  * phpBB3 Exporter Class
@@ -26,7 +22,7 @@ require_once (JPATH_COMPONENT . '/models/export.php');
  * @todo Private messages not exported
  * @todo Some emoticons may be missing (images/db are not exported)
  */
-class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
+class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	/**
 	 * Extension name
 	 * @var string
@@ -53,6 +49,9 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 */
 	protected $versionmax = '3.0.999';
 
+	/**
+	 * @var JRegistry
+	 */
 	protected $rokbridge = null;
 	protected $dbconfig = null;
 	protected $login_field = null;
@@ -66,7 +65,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	public function getPath($absolute = false) {
 		// Load rokBridge configuration (if exists)
 		if ($this->rokbridge === null) {
-			$this->rokbridge = JComponentHelper::getParams('com_rokbridge');
+			$this->rokbridge = JComponentHelper::getParams('com_rokbridge', true);
 		}
 		$path = $this->rokbridge ? $this->rokbridge->get('phpbb3_path') : '';
 		if (!$this->params->get('path') && $path) {
@@ -156,7 +155,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	 *
 	 * Make sure that everything is OK for full import.
 	 * Use $this->addMessage($html) to add status messages.
-	 * If you return false, remember also to fill $this->error
+	 * If you return false, remember also to use $this->setError()
 	 *
 	 * @return bool
 	 */
@@ -294,6 +293,46 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	}
 
 	/**
+	 * Count total number of user groups to be exported
+	 */
+	public function countUserGroups() {
+		$query = "SELECT COUNT(DISTINCT a.group_id)
+			FROM #__acl_groups AS a
+			INNER JOIN #__groups AS g ON a.group_id=g.group_id
+			WHERE group_type IN ( 0, 1 )";
+		return $this->getCount($query);
+	}
+
+	/**
+	 * Export user groups
+	 *
+	 * Returns list of user group objects containing database fields
+	 * to #__usergroups.
+	 *
+	 * @param int $start Pagination start
+	 * @param int $limit Pagination limit
+	 * @return array
+	 */
+	public function &exportUserGroups($start = 0, $limit = 0) {
+		$query = "SELECT
+				a.group_id AS id,
+				2 AS parent_id,
+				null AS lft,
+				null AS rgt,
+				g.group_name AS title
+			FROM #__acl_groups AS a
+			INNER JOIN #__groups AS g ON a.group_id=g.group_id
+			WHERE group_type IN ( 0, 1 )
+			GROUP BY a.group_id
+			ORDER BY a.group_id";
+		$result = $this->getExportData($query, $start, $limit, 'id');
+		foreach($result as &$row) {
+			$this->parseText($row->title);
+		}
+		return $result;
+	}
+
+	/**
 	 * Count total number of users to be exported
 	 */
 	public function countUsers() {
@@ -354,11 +393,40 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 	}
 
 	/**
-	 * Count total number of user profiles to be exported
+	 * Count total number of user - group mappings to be exported
 	 */
-	public function countUserProfile() {
-		$query = "SELECT COUNT(*) FROM #__users AS u WHERE user_id > 0 AND u.user_type != 2";
+	public function countUserGroupMap() {
+		// TODO: not used yet
+		$query = "SELECT COUNT(*)
+			FROM #__user_group AS a
+			INNER JOIN #__users AS u ON a.user_id=u.user_id
+			INNER JOIN #__groups AS g ON a.group_id=g.group_id
+			WHERE a.user_id>0 AND u.user_type!=2 AND a.user_pending=0 AND g.group_type IN (0,1)
+			GROUP BY user_id, group_id";
 		return $this->getCount($query);
+	}
+
+	/**
+	 * Export user - group map
+	 *
+	 * Returns list of user user-group objects containing database fields
+	 * to #__user_usergroup_map.
+	 *
+	 * @param int $start Pagination start
+	 * @param int $limit Pagination limit
+	 * @return array
+	 */
+	public function &exportUserGroupMap($start = 0, $limit = 0) {
+		// TODO: not used yet
+		$query = "SELECT a.user_id, a.group_id
+			FROM #__user_group AS a
+			INNER JOIN #__users AS u ON a.user_id=u.user_id
+			INNER JOIN #__groups AS g ON a.group_id=g.group_id
+			WHERE a.user_id>0 AND u.user_type!=2 AND a.user_pending=0 AND g.group_type IN (0,1)
+			GROUP BY user_id, group_id
+			ORDER BY user_id, group_id";
+		$result = $this->getExportData($query, $start, $limit);
+		return $result;
 	}
 
 	/**
@@ -396,6 +464,14 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			}
 		}
 		return $mods;
+	}
+
+	/**
+	 * Count total number of user profiles to be exported
+	 */
+	public function countUserProfile() {
+		$query = "SELECT COUNT(*) FROM #__users AS u WHERE user_id > 0 AND u.user_type != 2";
+		return $this->getCount($query);
 	}
 
 	/**
@@ -556,7 +632,7 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			0 AS icon_id,
 			(forum_status=1) AS locked,
 			'joomla.level' AS accesstype,
-			0 AS access,
+			1 AS access,
 			0 AS pub_access,
 			1 AS pub_recurse,
 			0 AS admin_access,
@@ -594,6 +670,44 @@ class KunenaimporterModelExport_phpBB3 extends KunenaimporterModelExport {
 			if ($row->bbcode_header) $this->parseBBCode($row->headerdesc);
 			else $this->parseText($row->headerdesc);
 		}
+		return $result;
+	}
+
+	/**
+	 * Count total number of user group - category map to be exported
+	 */
+	public function countCategoryGroups() {
+		// TODO: not used yet
+		$query = "SELECT COUNT(*)
+			FROM #__acl_groups AS a
+			INNER JOIN #__groups AS g ON a.group_id=g.group_id
+			WHERE g.group_type IN (0,1)
+			GROUP BY a.forum_id, a.group_id";
+		return $this->getCount($query);
+	}
+
+	/**
+	 * Export user group mapping for categories
+	 *
+	 * Returns list of user group - category map objects containing database fields
+	 * to #__kunena_xxx (TBD).
+	 *
+	 * @param int $start Pagination start
+	 * @param int $limit Pagination limit
+	 * @return array
+	 */
+	public function &exportCategoryGroups($start = 0, $limit = 0) {
+		// TODO: not used yet
+		// TODO: make sure that user groups do not overlap (1..9 are reserved by Joomla)
+		$query = "SELECT
+				a.forum_id AS id,
+				g.group_id
+			FROM #__acl_groups AS a
+			INNER JOIN #__groups AS g ON a.group_id=g.group_id
+			WHERE g.group_type IN (0,1)
+			GROUP BY a.forum_id, a.group_id
+			ORDER BY a.forum_id, a.group_id ASC";
+		$result = $this->getExportData($query, $start, $limit, 'id');
 		return $result;
 	}
 

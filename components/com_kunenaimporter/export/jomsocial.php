@@ -9,14 +9,14 @@
  **/
 defined('_JEXEC') or die();
 
-require_once(JPATH_COMPONENT . '/models/export.php');
+require_once __DIR__ . '/base.php';
 
 /**
  * JomSocial Exporter Class
  *
  * Exports avatars from JomSocial.
  */
-class KunenaimporterModelExport_JomSocial extends KunenaimporterModelExport {
+class KunenaimporterExportJomsocial extends KunenaimporterExportBase {
 	/**
 	 * Extension name without prefix
 	 * @var string

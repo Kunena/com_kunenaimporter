@@ -16,8 +16,9 @@ if (!JFactory::getUser()->authorise('core.manage', 'com_kunenaimporter')) {
 
 // Initialize the controller.
 require_once JPATH_COMPONENT . '/controller.php';
-$controller = new KunenaImporterController ();
+$controller = new KunenaImporterController();
+$input = JFactory::getApplication()->input;
 
 // Perform the Request task.
-$controller->execute ( JRequest::getCmd ( 'task' ) );
-$controller->redirect ();
+$controller->execute($input->getCmd('task'));
+$controller->redirect();

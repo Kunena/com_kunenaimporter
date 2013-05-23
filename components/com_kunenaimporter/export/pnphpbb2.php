@@ -10,9 +10,9 @@
 defined('_JEXEC') or die();
 
 // Everything else than user import can be found from here:
-require_once (JPATH_COMPONENT . '/models/export_phpbb2.php');
+require_once __DIR__ . '/phpbb2.php';
 
-class KunenaimporterModelExport_PNphpBB2 extends KunenaimporterModelExport_phpBB2 {
+class KunenaimporterExportPnphpbb2 extends KunenaimporterExportBase {
 	/**
 	 * Extension name
 	 * @var string

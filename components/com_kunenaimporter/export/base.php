@@ -15,7 +15,7 @@ jimport('joomla.application.application');
 jimport('joomla.filesystem.file');
 jimport('joomla.filesystem.folder');
 
-class KunenaimporterModelExport extends JModelLegacy {
+class KunenaimporterExportBase extends JModelLegacy {
 	/**
 	 * Extension name ([a-z0-9_], wihtout 'com_' prefix)
 	 * @var string
@@ -46,11 +46,10 @@ class KunenaimporterModelExport extends JModelLegacy {
 	 * @var string
 	 */
 	protected $version = null;
+
 	/**
-	 * Error message
-	 * @var string or null
+	 * @var JRegistry
 	 */
-	protected $error = null;
 	protected $config = null;
 
 	public $params = null;
@@ -60,17 +59,51 @@ class KunenaimporterModelExport extends JModelLegacy {
 	var $ext_same = false;
 	var $messages = array();
 
-	public function __construct() {
-		parent::__construct();
+	public function __construct($config = array()) {
+		// Guess the option from the class name (Option)Export(View).
+		if (empty($this->option))
+		{
+			$r = null;
+
+			if (!preg_match('/(.*)Export/i', get_class($this), $r))
+			{
+				throw new Exception(JText::_('JLIB_APPLICATION_ERROR_MODEL_GET_NAME'), 500);
+			}
+
+			$this->option = 'com_' . strtolower($r[1]);
+		}
+
+		parent::__construct($config);
 
 		// Get component parameters
-		$this->params = getKunenaImporterParams();
+		$component = JComponentHelper::getComponent('com_kunenaimporter');
+		$this->params = $component->params;
 
 		$this->getPath();
 		if (!$this->detectComponent()) return;
 
 		$this->ext_database = $this->getDatabase();
 		$this->initialize();
+	}
+
+	/**
+	 * Method to get the model name
+	 *
+	 * The model name. By default parsed using the classname or it can be set
+	 * by passing a $config['name'] in the class constructor
+	 *
+	 * @return  string  The name of the model
+	 *
+	 * @throws  Exception
+	 */
+	public function getName()
+	{
+		if (empty($this->name))
+		{
+			$this->name = 'export';
+		}
+
+		return $this->name;
 	}
 
 	/**
@@ -180,14 +213,14 @@ class KunenaimporterModelExport extends JModelLegacy {
 		if (!class_exists('KunenaForum') || !KunenaForum::isCompatible($minKunenaVersion) || !KunenaForum::installed()) {
 			$this->addMessage('<div>Kunena version: <b style="color:red">FAILED</b></div>');
 			$this->addMessage('<br /><div><b>You need to install Kunena '.$minKunenaVersion.'!</b></div>');
-			$this->error = 'Kunena not detected!';
+			$this->setError('Kunena not detected!');
 			return false;
 		}
 		$this->addMessage('<div>Kunena version: <b style="color:green">' . KunenaForum::version() . '</b></div>');
 
 		if (get_class($this) == __CLASS__) {
 			$this->addMessage('<br /><div><b>Please select forum software!</b></div>');
-			$this->error = 'Forum not selected!';
+			$this->setError('Forum not selected!');
 			return false;
 		}
 
@@ -196,29 +229,29 @@ class KunenaimporterModelExport extends JModelLegacy {
 				$this->relpath = JPath::clean($this->relpath);
 				$this->addMessage('<div>Using relative path: <b style="color:green">' . $this->relpath . '</b></div>');
 			} else {
-				$this->error = $this->exttitle." not found from {$this->basepath}";
+				$this->setError($this->exttitle." not found from {$this->basepath}");
 				$this->addMessage('<div>Using relative path: <b style="color:red">' . $this->relpath . '</b></div>');
-				$this->addMessage('<div><b>Error:</b> ' . $this->error . '</div>');
+				$this->addMessage('<div><b>Error:</b> ' . $this->getError() . '</div>');
 				return false;
 			}
 		}
 
 		if (!$this->detectComponent()) {
-			$this->error = $this->exttitle.' has not been installed into your system!';
+			$this->setError($this->exttitle.' has not been installed into your system!');
 			$this->addMessage('<div>Detecting '.$this->exttitle.': <b style="color:red">FAILED</b></div>');
-			$this->addMessage('<br /><div><b>Error:</b> ' . $this->error . '</div>');
+			$this->addMessage('<br /><div><b>Error:</b> ' . $this->getError() . '</div>');
 			return false;
 		}
 		$this->addMessage('<div>Detecting '.$this->exttitle.': <b style="color:green">OK</b></div>');
 
 		if (JError::isError($this->ext_database))
-			$this->error = $this->ext_database->getErrorMsg();
+			$this->setError($this->ext_database->getErrorMsg());
 		elseif (!$this->ext_database) {
-			$this->error = 'Database not configured.';
+			$this->setError('Database not configured.');
 		}
-		if ($this->error) {
+		if ($this->getError()) {
 			$this->addMessage('<div>Database connection: <b style="color:red">FAILED</b></div>');
-			$this->addMessage('<br /><div><b>Please check that your external database settings are correct!</b></div><div><b>Error:</b> ' . $this->error . '</div>');
+			$this->addMessage('<br /><div><b>Please check that your external database settings are correct!</b></div><div><b>Error:</b> ' . $this->getError() . '</div>');
 			return false;
 		}
 		$this->addMessage('<div>Database connection: <b style="color:green">OK</b></div>');
@@ -226,9 +259,9 @@ class KunenaimporterModelExport extends JModelLegacy {
 		// Check if version is compatible with importer
 		$this->version = $this->getVersion();
 		if (!$this->isCompatible($this->version)) {
-			$this->error = "Unsupported forum: {$this->exttitle} {$this->version}";
+			$this->setError("Unsupported forum: {$this->exttitle} {$this->version}");
 			$this->addMessage('<div>'.$this->exttitle.' version: <b style="color:red">' . $this->version . '</b></div>');
-			$this->addMessage('<div><b>Error:</b> ' . $this->error . '</div>');
+			$this->addMessage('<div><b>Error:</b> ' . $this->getError() . '</div>');
 			return false;
 		}
 		$this->addMessage('<div>'.$this->exttitle.' version: <b style="color:green">' . $this->version . '</b></div>');
@@ -255,10 +288,6 @@ class KunenaimporterModelExport extends JModelLegacy {
 
 	public function getMessages() {
 		return implode('', $this->messages);
-	}
-
-	public function getError() {
-		return $this->error;
 	}
 
 	/**
@@ -394,8 +423,8 @@ class KunenaimporterModelExport extends JModelLegacy {
 		$this->ext_database->setQuery($query);
 		$result = $this->ext_database->loadResult();
 		if ($this->ext_database->getErrorNum()) {
-			$this->error = $this->ext_database->getErrorMsg();
-			$this->addMessage('<div><b>Error:</b> ' . $this->error . '</div>');
+			$this->setError($this->ext_database->getErrorMsg());
+			$this->addMessage('<div><b>Error:</b> ' . $this->getError() . '</div>');
 		}
 		return $result;
 	}
@@ -404,8 +433,8 @@ class KunenaimporterModelExport extends JModelLegacy {
 		$this->ext_database->setQuery($query, $start, $limit);
 		$result = $this->ext_database->loadObjectList($key);
 		if ($this->ext_database->getErrorNum()) {
-			$this->error = $this->ext_database->getErrorMsg();
-			JFactory::getApplication()->enqueueMessage('<b>Error:</b> ' . $this->error, 'error');
+			$this->setError($this->ext_database->getErrorMsg());
+			JFactory::getApplication()->enqueueMessage('<b>Error:</b> ' . $this->getError(), 'error');
 		}
 		return $result;
 	}
@@ -450,7 +479,7 @@ class KunenaimporterModelExport extends JModelLegacy {
 				if ($extuser->exists() && !$extuser->id) {
 					$extuser->id = $user->id;
 					if ($extuser->store() === false) {
-						die("ERROR: Saving external data for $user->username failed: " . $extuser->getError() . "<br />");
+						jexit("ERROR: Saving external data for $user->username failed: " . $extuser->getError() . "<br />");
 					}
 				}
 			}

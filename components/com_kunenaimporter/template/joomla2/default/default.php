@@ -101,8 +101,8 @@ endforeach; ?>
 </form>
 		</td>
 		<td width="40%" valign="top">
-			<?php echo $this->pane->startPane( 'stat-pane' ) ?>
-			<?php echo $this->pane->startPanel( JText::_('Instructions'), 'welcome' ) ?>
+			<?php echo JHtml::_('tabs.start', 'tab_group_stats'); ?>
+			<?php echo JHtml::_('tabs.panel', JText::_('Instructions'), 'welcome'); ?>
 			<table class="adminlist">
 				<tr>
 					<td>
@@ -134,8 +134,7 @@ endforeach; ?>
 					</td>
 				</tr>
 			</table>
-			<?php echo $this->pane->endPanel() ?>
-			<?php echo $this->pane->startPanel( JText::_('Importer Status Information'), 'welcome' ) ?>
+			<?php echo JHtml::_('tabs.panel', JText::_('Importer Status Information'), 'status' ) ?>
 			<table class="adminlist">
 				<tr>
 					<td class="info">
@@ -143,8 +142,7 @@ endforeach; ?>
 					</td>
 				</tr>
 			</table>
-			<?php echo $this->pane->endPanel() ?>
-			<?php echo $this->pane->endPane() ?>
+			<?php JHtml::_('tabs.end'); ?>
 		</td>
 	</tr>
 </table>

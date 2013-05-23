@@ -9,13 +9,9 @@
  **/
 defined('_JEXEC') or die();
 
-// Import Joomla! libraries
-jimport('joomla.application.component.model');
-jimport('joomla.application.application');
+require_once __DIR__ . '/base.php';
 
-require_once (JPATH_COMPONENT . '/models/export.php');
-
-class KunenaimporterModelExport_Smf2 extends KunenaimporterModelExport {
+class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 	/**
 	 * Extension name ([a-z0-9_], wihtout 'com_' prefix)
 	 * @var string

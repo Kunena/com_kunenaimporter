@@ -112,7 +112,7 @@
 		<filter token="kunenaversionname" value="${xml.versionname}" />
 		<copy file="${project_dir}/components/com_kunenaimporter/install.script.php" todir="${tmp_dir}" overwrite="true" filtering="false" />
 		<copy file="${project_dir}/components/com_kunenaimporter/kunenaimporter.xml" todir="${tmp_dir}" overwrite="true" filtering="true" />
-		<copy file="${project_dir}/README.md" tofile="${tmp_dir}/README.txt" overwrite="true" filtering="true" />
+		<move file="${tmp_dir}/README.md" tofile="${tmp_dir}/README.txt" overwrite="true" filtering="true" />
 	</target>
 
 	<target name="tar" depends="package" if="do.tar">

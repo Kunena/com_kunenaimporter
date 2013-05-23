@@ -15,9 +15,10 @@ class KunenaimporterViewMapUsers extends JViewLegacy {
 
 	function display($tpl = null) {
 		$app = JFactory::getApplication();
-		$params = getKunenaImporterParams();
+		$component = JComponentHelper::getComponent('com_kunenaimporter');
+		$params = $component->params;
 		$importer = $this->getModel('import');
-		$exporter = $this->getModel('export_' . $params->get('extforum'));
+		$exporter = $this->getModel('export');
 		$success = $exporter->detect();
 		$errormsg = $exporter->getError();
 		$messages = $exporter->getMessages();
