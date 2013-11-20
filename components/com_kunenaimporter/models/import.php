@@ -35,9 +35,19 @@ class KunenaimporterModelImport extends JModelLegacy {
 	protected $timedelta = null;
 	protected $useridmap = null;
 
+	/**
+	 * @var JDatabaseDriver
+	 */
+	protected $db;
+	protected $oldDebug;
+
 	public function __construct() {
 		parent::__construct();
 		$this->db = JFactory::getDBO();
+
+		// Turn off database debug -- all the queries cause PHP to run out of memory.
+		$this->oldDebug = $this->db->setDebug(0);
+
 		$this->usertypes = array('Registered' => 2, 'Author' => 3, 'Editor' => 4, 'Publisher' => 5, 'Manager' => 6, 'Administrator' => 7, 'Super Administrator' => 8, 'Super Users' => 8);
 
 		// Everything else than user import can be found from here:
