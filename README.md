@@ -1,6 +1,4 @@
-
-[![Kunena](http://www.kunena.org/images/kunena.png)](http://www.kunena.org)
-
+[![Kunena](http://www.kunena.org/images/logo.png)](http://www.kunena.org)
 
 ## ABOUT
 
@@ -18,8 +16,8 @@ Kunena Importer lets you import data from other forums like
 
 ## REQUIREMENTS
 
-Requirements: Joomla 2.5 / 3.x, Kunena Forum 2.0 or 3.0
+Requirements: Joomla! 2.5 / 3.x, Kunena Forum 3.1
 
 ## USAGE
 
-Install com_kunenaimporter via the Joomla extension manager.
+Install Importer via the Joomla extension manager.
