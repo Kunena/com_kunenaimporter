@@ -438,7 +438,7 @@ class KunenaImporterController extends JControllerLegacy {
 
 	protected function checkDependencies() {
 		// Test if Kunena is installed and if the minimum version requirement is met
-		$minKunenaVersion = '3.0.92';
+		$minKunenaVersion = '3.0.93';
 		if (!class_exists('KunenaForum') || !KunenaForum::isCompatible($minKunenaVersion)) {
 			JFactory::getApplication()->enqueueMessage( JText::sprintf('COM_KUNENAIMPORTER_DEPENDENCY_FAIL', $minKunenaVersion), 'error');
 			return false;
