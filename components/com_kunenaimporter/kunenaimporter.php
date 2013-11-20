@@ -11,7 +11,7 @@ defined ( '_JEXEC' ) or die ();
 
 // Access check in Joomla! 2.5.
 if (!JFactory::getUser()->authorise('core.manage', 'com_kunenaimporter')) {
-	return JError::raiseError(404, JText::_('JERROR_ALERTNOAUTHOR'));
+	return JError::raiseError(403, JText::_('JERROR_ALERTNOAUTHOR'));
 }
 
 // Initialize the controller.

@@ -225,8 +225,8 @@ class KunenaimporterExportBase extends JModelLegacy {
 		}
 
 		if ($this->external) {
-			if (is_dir($this->basepath)) {
-				$this->relpath = JPath::clean($this->relpath);
+			if (is_dir((string) $this->basepath)) {
+				$this->relpath = JPath::clean((string) $this->relpath);
 				$this->addMessage('<div>Using relative path: <b style="color:green">' . $this->relpath . '</b></div>');
 			} else {
 				$this->setError($this->exttitle." not found from {$this->basepath}");
