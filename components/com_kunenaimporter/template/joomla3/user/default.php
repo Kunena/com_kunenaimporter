@@ -51,7 +51,7 @@ JHTML::_('behavior.tooltip');
 		<tbody>
 			<tr>
 			<?php
-			$dateformat = version_compare(JVERSION, '1.6', '>') ? 'Y-m-d H:i:s' : '%Y-%m-%d %H:%M:%S';
+			$dateformat = 'Y-m-d H:i:s';
 			$img = $this->user->block ? 'publish_x.png' : 'tick.png';
 				$alt = !$this->user->block ? JText::_( 'Enabled' ) : JText::_( 'Blocked' );
 				if ($this->user->lastvisitDate == "0000-00-00 00:00:00") {

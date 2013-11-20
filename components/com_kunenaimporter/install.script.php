@@ -16,18 +16,16 @@ class Com_KunenaImporterInstallerScript {
 	 */
 	protected $versions = array(
 		'PHP' => array (
-			'5.3' => '5.3.1',
-			'0' => '5.4.14' // Preferred version
+			'5.3' => '5.3.10',
+			'0' => '5.4.22' // Preferred version
 		),
 		'MySQL' => array (
 			'5.1' => '5.1',
 			'0' => '5.5' // Preferred version
 		),
 		'Joomla!' => array (
-			'3.1' => '3.1.1',
-			'3.0' => '3.0.3',
-			'2.5' => '2.5.9',
-			'0' => '2.5.11' // Preferred version
+			'3.2' => '3.2.0',
+			'0' => '3.2.0' // Preferred version
 		)
 	);
 	/**

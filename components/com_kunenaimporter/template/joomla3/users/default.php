@@ -70,7 +70,7 @@ JHTML::_('behavior.tooltip');
 		<tbody>
 		<?php
 			$k = 0;
-			$dateformat = version_compare(JVERSION, '1.6', '>') ? 'Y-m-d H:i:s' : '%Y-%m-%d';
+			$dateformat = 'Y-m-d H:i:s';
 			foreach ($this->items as $i=>$row)
 			{
 				$img 	= $row->block ? 'publish_x.png' : 'tick.png';

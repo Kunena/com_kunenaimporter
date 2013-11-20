@@ -209,7 +209,7 @@ class KunenaimporterExportBase extends JModelLegacy {
 
 	public function detect() {
 		// Kunena detection and version check
-		$minKunenaVersion = '3.0.93';
+		$minKunenaVersion = '3.0.94';
 		if (!class_exists('KunenaForum') || !KunenaForum::isCompatible($minKunenaVersion) || !KunenaForum::installed()) {
 			$this->addMessage('<div>Kunena version: <b style="color:red">FAILED</b></div>');
 			$this->addMessage('<br /><div><b>You need to install Kunena '.$minKunenaVersion.'!</b></div>');

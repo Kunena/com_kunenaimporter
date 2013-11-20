@@ -778,7 +778,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		$query = "SELECT
 			user_id AS user_id,
 			forum_id AS category_id,
-			FROM_UNIXTIME(mark_time) AS allreadtime
+			mark_time AS allreadtime
 			FROM #__forums_track";
 		return $this->getExportData($query, $start, $limit);
 	}

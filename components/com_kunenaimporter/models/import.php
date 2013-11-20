@@ -214,7 +214,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 		if ($option == 'usercategories_role') {
 			$query = "UPDATE #__kunena_user_categories SET role=0";
 		} elseif ($option == 'usercategories_allreadtime') {
-			$query = "UPDATE #__kunena_user_categories SET allreadtime=NULL";
+			$query = "UPDATE #__kunena_user_categories SET allreadtime=0";
 		} elseif ($option == 'usercategories_subscribed') {
 			$query = "UPDATE #__kunena_user_categories SET subscribed=0";
 		} elseif ($option == 'usertopics_allreadtime') {
@@ -372,7 +372,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 					break;
 				case 'usercategories_allreadtime':
 					$query = "INSERT INTO #__kunena_user_categories (user_id, category_id, allreadtime)
-						VALUES ({$item->user_id}, {$item->category_id}, {$this->db->quote($item->allreadtime)})
+						VALUES ({$item->user_id}, {$item->category_id}, {$item->allreadtime})
 						ON DUPLICATE KEY UPDATE allreadtime={$this->db->quote($item->allreadtime)}";
 					break;
 				case 'usercategories_subscribed':
