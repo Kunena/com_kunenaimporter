@@ -53,7 +53,7 @@ JHTML::_('behavior.tooltip');
 			<?php
 			$dateformat = version_compare(JVERSION, '1.6', '>') ? 'Y-m-d H:i:s' : '%Y-%m-%d %H:%M:%S';
 			$img = $this->user->block ? 'publish_x.png' : 'tick.png';
-				$alt = $this->user->block ? JText::_( 'Enabled' ) : JText::_( 'Blocked' );
+				$alt = !$this->user->block ? JText::_( 'Enabled' ) : JText::_( 'Blocked' );
 				if ($this->user->lastvisitDate == "0000-00-00 00:00:00") {
 					$lvisit = JText::_( 'Never' );
 				} else {
@@ -97,7 +97,7 @@ JHTML::_('behavior.tooltip');
 			{
 				$img = $row->block ? 'publish_x.png' : 'tick.png';
 				$task = $row->block ? 'unblock' : 'block';
-				$alt = $row->block ? JText::_( 'Enabled' ) : JText::_( 'Blocked' );
+				$alt = !$row->block ? JText::_( 'Enabled' ) : JText::_( 'Blocked' );
 
 				if ($row->lastvisitDate == "0000-00-00 00:00:00") {
 					$lvisit = JText::_( 'Never' );

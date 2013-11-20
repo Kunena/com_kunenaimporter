@@ -157,7 +157,6 @@ class KunenaImporterController extends JControllerLegacy {
 		if (!$this->checkDependencies()) return;
 
 		$limit = 100;
-		$timeout = false;
 
 		$app = JFactory::getApplication();
 
@@ -238,7 +237,7 @@ class KunenaImporterController extends JControllerLegacy {
 	public function importforum() {
 		if (!$this->checkDependencies()) return;
 
-		$limit = 1000;
+		$limit = 500;
 		$timeout = false;
 
 		$app = JFactory::getApplication();
@@ -270,8 +269,8 @@ class KunenaImporterController extends JControllerLegacy {
 
 		foreach($options as $option) {
 			$start = (int) $app->getUserState('com_kunenaimporter.' . $option);
+			$lastkey = $start > 0 ? (int) $app->getUserState('com_kunenaimporter.lastkey' . $option) : 0;
 			if (isset($state [$option])) {
-				$count = 0;
 				// Whether to truncate Joomla users table
 				$truncatejoomla = $exporter->external && $params->get('usermode') == 'external';
 				do {
@@ -279,17 +278,23 @@ class KunenaImporterController extends JControllerLegacy {
 						$importer->truncateData($option, $truncatejoomla);
 						$state [$option] = $start = 0;
 					}
-					$data = $exporter->exportData($option, $start, $limit);
+					$data = $exporter->exportData($option, $start, $limit, $lastkey);
 					$icount = $importer->importData($option, $data);
 					$count = count($data);
 					$start += $count;
+					// Get the last key if it exists. Allows to speed up the queries consisting of primary key.
+					if (end($data) !== false) {
+						$lastkey = key($data);
+					}
+
 					if ($option == 'createusers') {
 						$app->setUserState('com_kunenaimporter.mapusers', $app->getUserState('com_kunenaimporter.mapusers')+$icount);
 					}
 					$app->setUserState('com_kunenaimporter.' . $option, $start);
+					$app->setUserState('com_kunenaimporter.lastkey' . $option, $lastkey);
 					$timeout = $this->checkTimeout();
 					unset($data);
-				} while($count && ! $timeout);
+				} while($count && !$timeout);
 			}
 			if ($timeout)
 				break;
@@ -433,7 +438,7 @@ class KunenaImporterController extends JControllerLegacy {
 
 	protected function checkDependencies() {
 		// Test if Kunena is installed and if the minimum version requirement is met
-		$minKunenaVersion = '2.0.1';
+		$minKunenaVersion = '3.0.92';
 		if (!class_exists('KunenaForum') || !KunenaForum::isCompatible($minKunenaVersion)) {
 			JFactory::getApplication()->enqueueMessage( JText::sprintf('COM_KUNENAIMPORTER_DEPENDENCY_FAIL', $minKunenaVersion), 'error');
 			return false;

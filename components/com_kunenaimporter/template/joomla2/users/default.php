@@ -77,7 +77,7 @@ JHTML::_('behavior.tooltip');
 			{
 				$img 	= $row->block ? 'publish_x.png' : 'tick.png';
 				$task 	= $row->block ? 'unblock' : 'block';
-				$alt 	= $row->block ? JText::_( 'Enabled' ) : JText::_( 'Blocked' );
+				$alt 	= !$row->block ? JText::_( 'Enabled' ) : JText::_( 'Blocked' );
 				$link 	= 'index.php?option=com_kunenaimporter&amp;view=user&amp;task=edit&amp;cid[]='. $row->extid. '';
 
 				if ($row->lastvisitDate == "0000-00-00 00:00:00") {

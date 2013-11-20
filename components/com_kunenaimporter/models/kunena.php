@@ -52,9 +52,10 @@ class KunenaImporterTableExtUser extends KunenaImporterTable {
 	var $password = null;
 	var $usertype = null;
 	var $block = null;
-	var $gid = null;
+	var $sendEmail = null;
 	var $registerDate = null;
 	var $lastvisitDate = null;
+	var $activation = null;
 	var $params = null;
 	var $conflict = null;
 	var $error = null;
@@ -64,7 +65,6 @@ class KunenaImporterTableExtUser extends KunenaImporterTable {
 	}
 
 	public function check() {
-		if (empty($this->gid)) $this->gid = 18;
 		return true;
 	}
 
@@ -95,14 +95,22 @@ class KunenaImporterTableAttachments extends KunenaImporterTable {
 	var $id = null;
 	var $mesid = null;
 	var $userid = null;
+	var $protected = null;
 	var $hash = null;
 	var $size = null;
 	var $folder = null;
 	var $filetype = null;
 	var $filename = null;
+	var $filename_real = null;
+	var $caption = null;
 
 	public function __construct($database) {
 		parent::__construct ( '#__kunena_attachments', 'mesid', $database );
+	}
+
+	public function check() {
+		if (!$this->filename_real) $this->filename_real = $this->filename;
+		return true;
 	}
 }
 

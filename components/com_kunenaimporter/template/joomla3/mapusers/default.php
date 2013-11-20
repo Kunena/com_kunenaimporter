@@ -17,7 +17,7 @@ defined('_JEXEC') or die();
 	<table class="table table-striped">
 		<thead>
 			<tr>
-				<th width="1%"><?php echo "[ X ]"; ?></th>
+				<th width="1%"><?php echo "X"; ?></th>
 				<th width="19%"><?php echo JText::_('Task'); ?></th>
 				<th width="10%"><?php echo JText::_('Progress'); ?></th>
 				<th width="70%"><?php echo JText::_('Description'); ?></th>

@@ -397,14 +397,15 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 			a.filesize AS size,
 			'ccboard' AS folder,
 			a.mimetype AS filetype,
-			a.real_name AS filename,
-			a.ccb_name AS realfile
+			a.real_name AS filename_real,
+			a.ccb_name AS filename
 		FROM #__ccb_attachments AS a
 		INNER JOIN #__ccb_posts AS p ON a.post_id=p.id
 		ORDER BY a.id";
 		$result = $this->getExportData($query, $start, $limit, 'id');
 		foreach($result as &$row) {
-			$row->copypath = JPATH_ROOT . '/components/com_ccboard/assets/uploads/'.$row->realfile;
+			if ($row->filename != $row->filename_real) $row->protected = 1;
+			$row->copypath = JPATH_ROOT . '/components/com_ccboard/assets/uploads/'.$row->filename;
 		}
 		return $result;
 	}

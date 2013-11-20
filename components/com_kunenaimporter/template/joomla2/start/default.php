@@ -22,6 +22,14 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 						<div id="cpanel">
 							<h2>Joomla Components</h2>
 							<div class="icon-container">
+								<div class="icon">
+									<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=joomla15&amp;<?php echo JSession::getFormToken() ?>=1">
+										<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/agora-gray.png', 'Joomla! 1.5' ) ?>
+										<span>Joomla! 1.5 (experimental)</span>
+									</a>
+								</div>
+							</div>
+							<div class="icon-container">
 							<div class="icon">
 								<a href="index.php?option=com_kunenaimporter&amp;task=start&amp;select=agora&amp;<?php echo JSession::getFormToken() ?>=1">
 									<?php echo JHTML::_ ( 'image', 'administrator/components/com_kunenaimporter/assets/agora-gray.png', 'Agora' ) ?>

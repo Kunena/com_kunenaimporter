@@ -447,11 +447,11 @@ class KunenaimporterExportBase extends JModelLegacy {
 		return false;
 	}
 
-	public function &exportData($operation, $start = 0, $limit = 0) {
+	public function &exportData($operation, $start = 0, $limit = 0, $lastkey = 0) {
 		$result = array();
 		$func = "export{$operation}";
 		if (method_exists($this, $func)) {
-			$result = $this->$func($start, $limit);
+			$result = $this->$func($start, $limit, $lastkey);
 		}
 		return $result;
 	}
@@ -464,16 +464,29 @@ class KunenaimporterExportBase extends JModelLegacy {
 		return $db->loadResult();
 	}
 
-	public function &exportMapUsers($start = 0, $limit = 0) {
+	public function &exportMapUsers($start = 0, $limit = 0, $lastkey = 0) {
 		$db = JFactory::getDbo();
-		$query = "SELECT id, username, email FROM #__users";
-		$db->setQuery($query, $start, $limit);
+		$lastkey = (int) $lastkey;
+
+		if (!$start) {
+			// During the first run we want to map all the easy users having the same username & email.
+			$query = "INSERT INTO #__kunenaimporter_users (extid, id)
+				(SELECT i.extid, u.id FROM #__kunenaimporter_users AS i
+				INNER JOIN #__users AS u ON i.username=u.username AND i.email=u.email
+				WHERE i.id IS NULL)
+			ON DUPLICATE KEY UPDATE id=VALUES(id)";
+			$db->setQuery($query);
+			$db->execute();
+		}
+		$query = "SELECT u.id, u.username, u.email, i.extid, i.id AS mapped_id
+			FROM #__users AS u
+			LEFT JOIN #__kunenaimporter_users AS i ON i.id=u.id
+			WHERE u.id>{$lastkey}";
+		$db->setQuery($query, 0, $limit);
 		$users = $db->loadObjectList('id');
-		$count = 0;
 		foreach ($users as $user) {
-			$count++;
-			$extid = $this->mapJoomlaUser($user);
-			if ($extid) {
+			$extid = $user->extid ? $user->extid : $this->mapJoomlaUser($user);
+			if ($extid && $user->id != $user->mapped_id) {
 				$extuser = JTable::getInstance('ExtUser', 'KunenaImporterTable');
 				$extuser->load($extid);
 				if ($extuser->exists() && !$extuser->id) {

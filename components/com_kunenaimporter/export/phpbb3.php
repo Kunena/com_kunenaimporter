@@ -83,7 +83,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @param mixed $path
 	 * @return bool
 	 */
-	public function detectComponent($path=null) {
+	public function detectComponent($path = null) {
 		if ($path === null) $path = $this->basepath;
 		// Make sure that configuration file exist, but check also something else
 		if (!JFile::exists("{$path}/config.php")
@@ -175,8 +175,11 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		$this->addMessage('<div>phpBB authentication method: <b style="color:green">' . $auth_method . '</b></div>');
 
 		// Find out which field is used as username
-		$fields = $this->ext_database->getTableFields('#__users');
-		$this->login_field = isset($fields['#__users']['login_name']);
+		$columns = $this->ext_database->getTableColumns('#__users');
+		$this->login_field = isset($columns['login_name']) ? 'login_name' : 'username_clean';
+
+		$this->addMessage('<div>phpBB login field: <b style="color:green">' . $this->login_field . '</b></div>');
+
 		return true;
 	}
 
@@ -276,16 +279,14 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @return int External user ID
 	 */
 	public function mapJoomlaUser($joomlauser) {
-		if ($this->login_field) {
+		if ($this->login_field == 'login_name') {
 			// Use login_name created by SMF to phpBB3 convertor
-			$field = 'login_name';
 			$username = $joomlauser->username;
 		} else {
-			$field = 'username_clean';
 			$username = utf8_clean_string($joomlauser->username);
 		}
 		$query = "SELECT user_id
-			FROM #__users WHERE {$field}={$this->ext_database->Quote($username)}";
+			FROM #__users WHERE {$this->login_field}={$this->ext_database->Quote($username)}";
 
 		$this->ext_database->setQuery($query);
 		$result = intval($this->ext_database->loadResult());
@@ -313,7 +314,8 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @param int $limit Pagination limit
 	 * @return array
 	 */
-	public function &exportUserGroups($start = 0, $limit = 0) {
+	public function &exportUserGroups($start = 0, $limit = 0, $lastkey = 0) {
+		$lastkey = (int) $lastkey;
 		$query = "SELECT
 				a.group_id AS id,
 				2 AS parent_id,
@@ -322,10 +324,10 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 				g.group_name AS title
 			FROM #__acl_groups AS a
 			INNER JOIN #__groups AS g ON a.group_id=g.group_id
-			WHERE group_type IN ( 0, 1 )
+			WHERE group_type IN ( 0, 1 ) AND a.group_id>{$lastkey}
 			GROUP BY a.group_id
-			ORDER BY a.group_id";
-		$result = $this->getExportData($query, $start, $limit, 'id');
+			ORDER BY a.group_id ASC";
+		$result = $this->getExportData($query, 0, $limit, 'id');
 		foreach($result as &$row) {
 			$this->parseText($row->title);
 		}
@@ -350,15 +352,14 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @param int $limit Pagination limit
 	 * @return array
 	 */
-	public function &exportUsers($start = 0, $limit = 0) {
+	public function &exportUsers($start = 0, $limit = 0, $lastkey = 0) {
 		// phpbb3 user_type: 0=normal, 1=inactive, 2=ignore, 3=founder (super admin)
-
-		$username = $this->login_field ? 'login_name' : 'username';
+		$lastkey = (int) $lastkey;
 		$query = "SELECT
 			u.user_id AS extid,
 			u.username_clean AS extusername,
 			u.username AS name,
-			u.{$username} AS username,
+			u.{$this->login_field} AS username,
 			u.user_email AS email,
 			u.user_password AS password,
 			IF(u.user_type=3, 'Administrator', 'Registered') AS usertype,
@@ -369,10 +370,10 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 			u.user_pass_convert AS password_phpbb2
 		FROM #__users AS u
 		LEFT JOIN #__banlist AS b ON u.user_id = b.ban_userid
-		WHERE user_id > 0 AND u.user_type != 2
+		WHERE user_id > 0 AND u.user_type != 2 AND u.user_id>{$lastkey}
 		GROUP BY u.user_id
-		ORDER BY u.user_id";
-		$result = $this->getExportData($query, $start, $limit, 'extid');
+		ORDER BY u.user_id ASC";
+		$result = $this->getExportData($query, 0, $limit, 'extid');
 		foreach($result as &$row) {
 			$this->parseText($row->name);
 			$this->parseText($row->username);
@@ -383,10 +384,12 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 			// It works for all phpBB3 passwords, but phpBB2 passwords may need some extra work, which is
 			// described in phpBB3/includes/auth/auth_db.php. Basically phpBB2 passwords are encoded by using
 			// md5(utf8_to_cp1252(addslashes($password))).
-			if ($row->password_phpbb2) {
-				$row->password = 'phpbb2::'.$row->password;
-			} else {
-				$row->password = 'phpbb3::'.$row->password;
+			if ($row->password) {
+				if ($row->password_phpbb2) {
+					$row->password = 'phpbb2::'.$row->password;
+				} else {
+					$row->password = 'phpbb3::'.$row->password;
+				}
 			}
 		}
 		return $result;
@@ -484,7 +487,8 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @param int $limit Pagination limit
 	 * @return array
 	 */
-	public function &exportUserProfile($start = 0, $limit = 0) {
+	public function &exportUserProfile($start = 0, $limit = 0, $lastkey = 0) {
+		$lastkey = (int) $lastkey;
 		$query = "SELECT
 			u.user_id AS userid,
 			'flat' AS view,
@@ -524,9 +528,9 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 			u.user_allow_viewonline AS showOnline,
 			u.user_avatar_type AS avatartype
 		FROM #__users AS u
-		WHERE u.user_id > 0 AND u.user_type != 2
-		ORDER BY u.user_id";
-		$result = $this->getExportData($query, $start, $limit, 'userid');
+		WHERE u.user_type != 2 AND u.user_id>{$lastkey}
+		ORDER BY u.user_id ASC";
+		$result = $this->getExportData($query, 0, $limit, 'userid');
 		$moderators = $this->getModerators();
 
 		$config = $this->getConfig();
@@ -623,7 +627,8 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @param int $limit Pagination limit
 	 * @return array
 	 */
-	public function &exportCategories($start = 0, $limit = 0) {
+	public function &exportCategories($start = 0, $limit = 0, $lastkey = 0) {
+		$lastkey = (int) $lastkey;
 		$query = "SELECT
 			forum_id AS id,
 			parent_id AS parent_id,
@@ -659,8 +664,10 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 			(LENGTH(forum_desc_bitfield)>0) AS bbcode_desc,
 			(LENGTH(forum_rules_bitfield)>0) AS bbcode_header,
 			'' AS params
-		FROM #__forums ORDER BY id";
-		$result = $this->getExportData($query, $start, $limit, 'id');
+		FROM #__forums
+		WHERE forum_id>{$lastkey}
+		ORDER BY forum_id ASC";
+		$result = $this->getExportData($query, 0, $limit, 'id');
 		foreach($result as &$row) {
 			$this->parseText($row->name);
 			// FIXME: joomla level in J2.5
@@ -822,7 +829,8 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @param int $limit Pagination limit
 	 * @return array
 	 */
-	public function &exportTopics($start = 0, $limit = 0) {
+	public function &exportTopics($start = 0, $limit = 0, $lastkey = 0) {
+		$lastkey = (int) $lastkey;
 		$query = "SELECT
 		topic_id AS id,
 		forum_id AS category_id,
@@ -847,9 +855,11 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		'' AS last_post_message,
 		topic_last_poster_name AS last_post_guest_name,
 		'' AS params
-		FROM #__topics";
+		FROM #__topics
+		WHERE topic_id>{$lastkey}
+		ORDER BY topic_id ASC";
 		// TODO: add support for announcements and global topics
-		$result = $this->getExportData($query, $start, $limit);
+		$result = $this->getExportData($query, 0, $limit, 'id');
 		foreach($result as $key => &$row) {
 			$this->parseText($row->subject);
 			$this->parseText($row->first_post_guest_name);
@@ -878,7 +888,8 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @param int $limit Pagination limit
 	 * @return array
 	 */
-	public function &exportMessages($start = 0, $limit = 0) {
+	public function &exportMessages($start = 0, $limit = 0, $lastkey = 0) {
+		$lastkey = (int) $lastkey;
 		$query = "SELECT
 			p.post_id AS id,
 			IF(p.post_id=t.topic_first_post_id,0,t.topic_first_post_id) AS parent,
@@ -904,8 +915,9 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		FROM #__posts AS p
 		LEFT JOIN #__topics AS t ON p.topic_id = t.topic_id
 		LEFT JOIN #__users AS u ON p.poster_id = u.user_id
-		ORDER BY p.post_id";
-		$result = $this->getExportData($query, $start, $limit, 'id');
+		WHERE p.post_id>{$lastkey}
+		ORDER BY p.post_id ASC";
+		$result = $this->getExportData($query, 0, $limit, 'id');
 
 		foreach($result as &$row) {
 			$this->parseText($row->name);
@@ -944,16 +956,17 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @param int $limit Pagination limit
 	 * @return array
 	 */
-	public function &exportPolls($start=0, $limit=0) {
+	public function &exportPolls($start=0, $limit=0, $lastkey = 0) {
+		$lastkey = (int) $lastkey;
 		$query="SELECT
 			topic_id AS id,
 			poll_title AS title,
 			topic_id AS threadid,
 			IF(poll_length>0,FROM_UNIXTIME(poll_start+poll_length),'0000-00-00 00:00:00') AS polltimetolive
 		FROM #__topics
-		WHERE poll_title!=''
-		ORDER BY threadid";
-		$result = $this->getExportData($query, $start, $limit, 'id');
+		WHERE poll_title!='' AND topic_id>{$lastkey}
+		ORDER BY topic_id ASC";
+		$result = $this->getExportData($query, 0, $limit, 'id');
 		return $result;
 	}
 
@@ -1096,7 +1109,8 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @param int $limit Pagination limit
 	 * @return array
 	 */
-	public function &exportAttachments($start = 0, $limit = 0) {
+	public function &exportAttachments($start = 0, $limit = 0, $lastkey = 0) {
+		$lastkey = (int) $lastkey;
 		$query = "SELECT
 			attach_id AS id,
 			post_msg_id AS mesid,
@@ -1105,14 +1119,17 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 			filesize AS size,
 			'phpbb3' AS folder,
 			IF(LENGTH(mimetype)>0,mimetype,extension) AS filetype,
-			real_filename AS filename,
-			physical_filename AS realfile
+			physical_filename AS filename,
+			real_filename AS filename_real,
+			attach_comment AS caption
 		FROM `#__attachments`
-		ORDER BY attach_id";
-		$result = $this->getExportData($query, $start, $limit, 'id');
+		WHERE attach_id>{$lastkey}
+		ORDER BY attach_id ASC";
+		$result = $this->getExportData($query, 0, $limit, 'id');
 		foreach($result as &$row) {
-			$row->copypath = "{$this->basepath}/files/{$row->realfile}";
-			$row->copypaththumb = "{$this->basepath}/files/thumb_{$row->realfile}";
+			if ($row->filename != $row->filename_real) $row->protected = 1;
+			$row->copypath = "{$this->basepath}/files/{$row->filename}";
+			$row->copypaththumb = "{$this->basepath}/files/thumb_{$row->filename}";
 		}
 		return $result;
 	}

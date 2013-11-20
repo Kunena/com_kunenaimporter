@@ -2,14 +2,14 @@
 <!DOCTYPE extension>
 <extension version="2.5.0" type="component" method="upgrade">
 	<name>com_kunenaimporter</name>
-	<version>3.0.0-DEV</version>
+	<version>3.1.0-DEV</version>
 	<creationDate>@kunenaversiondate@</creationDate>
 	<author>Kunena Team</author>
 	<authorEmail>admin@kunena.org</authorEmail>
 	<authorUrl>http://www.kunena.org</authorUrl>
 	<copyright>(C) 2008 - 2013 Kunena Team. All rights reserved.</copyright>
 	<license>GNU/GPLv3 or later</license>
-	<description>Imports ccBoard, phpBB2, phpBB3 and SMF2 into Kunena Forum 2.0 / 3.0.</description>
+	<description>Imports ccBoard, phpBB2, phpBB3 and SMF2 into Kunena Forum 3.1.</description>
 
 	<scriptfile>install.script.php</scriptfile>
 	<install>
@@ -32,15 +32,16 @@
 		<menu view="default" img="components/com_kunenaimporter/assets/kunena.png">COM_KUNENAIMPORTER</menu>
 		<files folder="admin">
 			<filename>access.xml</filename>
+            <filename>config.xml</filename>
+            <filename>controller.php</filename>
 			<filename>kunenaimporter.php</filename>
-			<filename>config.xml</filename>
-			<filename>controller.php</filename>
 			<filename>index.html</filename>
 			<folder>assets</folder>
 			<folder>export</folder>
 			<folder>language</folder>
 			<folder>models</folder>
 			<folder>sql</folder>
+            <folder>template</folder>
 			<folder>views</folder>
 		</files>
 	</administration>

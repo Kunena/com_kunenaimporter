@@ -25,14 +25,13 @@ jimport('joomla.plugin.plugin');
 class plgAuthenticationKunenaMigrator extends JPlugin
 {
 	/**
-	 * This method should handle any authentication and report back to the subject for Joomla 1.5
+	 * This method should handle any authentication and report back to the subject
 	 *
 	 * @access	public
 	 * @param   array 	$credentials Array holding the user credentials
 	 * @param 	array   $options     Array of extra options
 	 * @param	object	$response	 Authentication response object
 	 * @return	boolean
-	 * @since 1.5
 	 */
 	function onAuthenticate( $credentials, $options, &$response )
 	{
@@ -52,7 +51,7 @@ class plgAuthenticationKunenaMigrator extends JPlugin
 		// Get a database object
 		$db =& JFactory::getDBO();
 
-		$query = 'SELECT `id`, `password`, `gid`'
+		$query = 'SELECT `id`, `password`'
 			. ' FROM `#__users`'
 			. ' WHERE username=' . $db->Quote( $credentials['username'] )
 			;
@@ -86,14 +85,13 @@ class plgAuthenticationKunenaMigrator extends JPlugin
 	}
 	
 	/**
-	 * This method should handle any authentication and report back to the subject for Joomla 1.6
+	 * This method should handle any authentication and report back to the subject
 	 *
 	 * @access	public
 	 * @param	array	Array holding the user credentials
 	 * @param	array	Array of extra options
 	 * @param	object	Authentication response object
 	 * @return	boolean
-	 * @since 1.6
 	 */
 	function onUserAuthenticate($credentials, $options, &$response)
 	{

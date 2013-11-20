@@ -113,9 +113,9 @@ JFactory::getApplication()->enqueueMessage('WARNING: Using this component may ca
 			<strong>This component allows you to import data from your current forum into Kunena.</strong>
 			</p>
 			<h3>Instructions:</h3>
-			<p>
-			<font color="red"><strong>Please follow the instructions to avoid mistakes that could render your site unusable!</strong></font>
-			</p>
+			<div class="alert">
+			<strong>Please follow the instructions to avoid mistakes that could render your site unusable!</strong>
+			</div>
 			<div>
 			Before you import:
 			<ul>

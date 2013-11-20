@@ -38,7 +38,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 	public function __construct() {
 		parent::__construct();
 		$this->db = JFactory::getDBO();
-		$this->usertypes = array('Registered' => 2, 'Author' => 3, 'Editor' => 4, 'Publisher' => 5, 'Manager' => 6, 'Administrator' => 7);
+		$this->usertypes = array('Registered' => 2, 'Author' => 3, 'Editor' => 4, 'Publisher' => 5, 'Manager' => 6, 'Administrator' => 7, 'Super Administrator' => 8, 'Super Users' => 8);
 
 		// Everything else than user import can be found from here:
 		if (class_exists('KunenaForum')) {
@@ -132,6 +132,19 @@ class KunenaimporterModelImport extends JModelLegacy {
 			$query = "SELECT COUNT(*) FROM `#__kunenaimporter_users` WHERE id IS NULL";
 			$this->db->setQuery($query);
 			$result['total'] = $this->db->loadResult();
+
+			// During the first run we want to map all the easy users having the same username & email.
+			$query = "INSERT INTO #__kunenaimporter_users (extid, id)
+				(SELECT i.extid, u.id FROM #__kunenaimporter_users AS i
+				INNER JOIN #__users AS u ON i.username=u.username AND i.email=u.email
+				WHERE i.id IS NULL)
+			ON DUPLICATE KEY UPDATE id=VALUES(id)";
+			$this->db->setQuery($query);
+			$this->db->execute();
+
+			$result['all'] = $result['new'] = $result['now'] = $this->db->getAffectedRows();
+
+			return $result;
 		}
 		$query = "SELECT * FROM `#__kunenaimporter_users` WHERE id IS NULL AND extid > ".intval($result['start']);
 		$this->db->setQuery($query, 0, $limit);
@@ -170,17 +183,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 	}
 
 	protected function UpdateCatStats() {
-		// Update last message time from all categories.
-		return;
-/*
-		// FIXME: use kunena recount
-		$query = "UPDATE `#__kunena_categories`, `#__kunena_messages`
-			SET `#__kunena_categories`.time_last_msg=`#__kunena_messages`.time
-			WHERE `#__kunena_categories`.id_last_msg=`#__kunena_messages`.id AND `#__kunena_categories`.id_last_msg>0";
-		$this->db->setQuery($query);
-		$result = $this->db->execute() or die("<br />Invalid query:<br />$query<br />" . $this->db->getErrorMsg());
-		unset($query);
-*/
+
 	}
 
 	public function truncateData($option, $truncateusers=false) {
@@ -429,8 +432,13 @@ class KunenaimporterModelImport extends JModelLegacy {
 			// Save row into table
 			$table = JTable::getInstance($option, 'KunenaImporterTable');
 			if ($update) $table->load($item->$update);
-			if ($table->save($item) === false)
-				die("ERROR: " . $table->getError());
+			try {
+				if ($table->save($item) === false)
+					throw new Exception($table->getError());
+			} catch (Exception $e) {
+				JLog::add("Kunena Importer save failed: ".$e->getMessage(), JLog::WARNING, 'kunena');
+				JFactory::getApplication()->enqueueMessage("Error logged: ".$e->getMessage());
+			}
 			$count++;
 		}
 		$this->commitEnd();
@@ -448,6 +456,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 		$this->commitStart();
 		$count = 0;
 		foreach($data as $item) {
+			if ($count % 20 == 0) @set_time_limit(30);
 			$item->folder = 'media/kunena/attachments/'.$item->folder;
 			if (file_exists($item->copypath)) {
 				$path = JPATH_ROOT."/{$item->folder}";
