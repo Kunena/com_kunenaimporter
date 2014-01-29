@@ -256,8 +256,8 @@ class KunenaimporterModelImport extends JModelLegacy {
 		if (empty($data)) return 0;
 
 		$count = 0;
-		// TODO: move timedelta out of session:
-		$this->timedelta = intval(JFactory::getApplication()->getUserState('com_kunenaimporter.timedelta'));
+		$state = KunenaimporterState::getInstance();
+		$this->timedelta = intval($state->get('timedelta'));
 		switch ($option) {
 			case 'config' :
 				$newConfig = end($data);
@@ -266,8 +266,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 				$newConfig['id'] = 1;
 				$this->timedelta = intval(isset($newConfig['timedelta']) ? $newConfig['timedelta'] : 0);
 				unset($newConfig['timedelta']);
-				// TODO: move timedelta out of session:
-				JFactory::getApplication()->setUserState('com_kunenaimporter.timedelta', $this->timedelta);
+				$state->set('timedelta', $this->timedelta);
 				$kunenaConfig = KunenaFactory::getConfig();
 				if ($kunenaConfig->save($newConfig)) $count++;
 				break;

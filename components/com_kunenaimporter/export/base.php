@@ -182,8 +182,6 @@ class KunenaimporterExportBase extends JModelLegacy {
 	}
 
 	public function getExportOptions(KunenaimporterModelImport $importer) {
-		$app = JFactory::getApplication();
-
 		$options = $importer->getImportOptions();
 		$exportOpt = array();
 		foreach($options as $option) {
@@ -193,7 +191,7 @@ class KunenaimporterExportBase extends JModelLegacy {
 				'name' => $option,
 				'task' => 'COM_KUNENAIMPORTER_TASK_' . $option,
 				'desc' => 'COM_KUNENAIMPORTER_DESCRIPTION_' . $option,
-				'status' => (int) $app->getUserState('com_kunenaimporter.' . $option),
+				'status' => (int) KunenaimporterState::getInstance()->get($option),
 				'total' => $count);
 		}
 		return $exportOpt;

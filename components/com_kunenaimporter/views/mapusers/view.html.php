@@ -34,7 +34,7 @@ class KunenaimporterViewMapUsers extends JViewLegacy {
 		}
 
 		if (! $errormsg) {
-			$data = $app->getUserState('com_kunenaimporter.MapUsersRes');
+			$data = KunenaimporterState::getInstance()->get('MapUsersRes');
 			$options[] = array ('name' => 'mapusers', 'task' => 'COM_KUNENAIMPORTER_TASK_MAPUSERS', 'desc' => 'COM_KUNENAIMPORTER_DESCRIPTION_MAPUSERS', 'status' =>(int) $data['all'], 'total' => (int) $data['total']);
 			$this->options = $options;
 		}

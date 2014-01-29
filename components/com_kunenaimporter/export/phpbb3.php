@@ -684,7 +684,6 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * Count total number of user group - category map to be exported
 	 */
 	public function countCategoryGroups() {
-		// TODO: not used yet
 		$query = "SELECT COUNT(*)
 			FROM #__acl_groups AS a
 			INNER JOIN #__groups AS g ON a.group_id=g.group_id
@@ -704,7 +703,6 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @return array
 	 */
 	public function &exportCategoryGroups($start = 0, $limit = 0) {
-		// TODO: not used yet
 		// TODO: make sure that user groups do not overlap (1..9 are reserved by Joomla)
 		$query = "SELECT
 				a.forum_id AS id,

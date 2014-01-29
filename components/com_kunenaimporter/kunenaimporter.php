@@ -22,6 +22,8 @@ $categories = array('kunena-import');
 $levels = JDEBUG ? JLog::ALL : JLog::EMERGENCY | JLog::ALERT | JLog::CRITICAL | JLog::ERROR | JLog::WARNING | JLog::NOTICE | JLog::INFO;
 JLog::addLogger($options, $levels, $categories);
 
+JLoader::register('KunenaimporterState', JPATH_COMPONENT . '/helper/state.php');
+
 // Initialize the controller.
 require_once JPATH_COMPONENT . '/controller.php';
 $controller = new KunenaImporterController();
