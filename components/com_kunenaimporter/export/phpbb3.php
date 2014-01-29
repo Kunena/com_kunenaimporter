@@ -205,47 +205,57 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		$s = html_entity_decode($s);
 	}
 
+	// BBCode patterns can be found from
+	// https://github.com/phpbb/phpbb/blob/master/phpBB/includes/message_parser.php#L114-L128
+	protected static $bbcodes = array(
+		'code'		=> array('#\[code(?:=([a-z]+))?\](.+\[/code\])#uis', '[code\\1]\\2[/code]'),
+		'quote'		=> array('#\[quote(?:=&quot;(.*?)&quot;)?\](.+)\[/quote\]#uis', false),
+		'attachment'=> array('#\[attachment=([0-9]+)\](.*?)\[/attachment\]#uis', '[attachment=\\1]\\2[/attachment]'),
+		'b'			=> array('#\[b\](.*?)\[/b\]#uis', false),
+		'i'			=> array('#\[i\](.*?)\[/i\]#uis', false),
+		'ext'		=> array('#\[ext(=(.*))?\](?(1)((?s).*(?-s))|(.*))\[/ext\]#uiU', '[url\\1]\\2[/url]'),
+		'url'		=> array('#\[url(=(.*))?\](?(1)((?s).*(?-s))|(.*))\[/url\]#uiU', false),
+		'img'		=> array('#\[img\](.*)\[/img\]#uiU', false),
+		'size'		=> array('#\[size=([\-\+]?\d+)\](.*?)\[/size\]#uis', '[size=\\1]\\2[/size]'),
+		'color'		=> array('!\[color=(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z\-]+)\](.*?)\[/color\]!uis', false),
+		'u'			=> array('#\[u\](.*?)\[/u\]#uis', false),
+		'list'		=> array('#\[list(?:=(?:[a-z0-9]|disc|circle|square))?].*\[/list]#uis', false),
+		'email'		=> array('#\[email=?(.*?)?\](.*?)\[/email\]#uis', false),
+		'flash'		=> array('#\[flash=([0-9]+),([0-9]+)\](.*?)\[/flash\]#ui', false)
+	);
+
 	/**
 	 * Convert BBCode to Kunena BBCode
 	 *
 	 * @param string $s String
 	 */
 	protected function parseBBCode(&$s) {
-		$s = html_entity_decode($s);
+		// Remove BBCode UIDs.
+		$list = implode('|', array_keys(self::$bbcodes));
+		$s = preg_replace('#\[(/?(' . $list . ')(=(.*))?):([0-9a-z]{8})]#uiU', '[\\1]', $s);
 
-		$s = preg_replace('/\[b:(.*?)\]/', '[b]', $s);
-		$s = preg_replace('/\[\/b:(.*?)\]/', '[/b]', $s);
+		// Go through all the BBCodes and replace if needed.
+		foreach (self::$bbcodes as $array) {
+			list($regexp, $replace) = $array;
 
-		$s = preg_replace('/\[i:(.*?)\]/', '[i]', $s);
-		$s = preg_replace('/\[\/i:(.*?)\]/', '[/i]', $s);
+			if ($replace === false) continue;
 
-		$s = preg_replace('/\[u:(.*?)\]/', '[u]', $s);
-		$s = preg_replace('/\[\/u:(.*?)\]/', '[/u]', $s);
+			$s = preg_replace($regexp, $replace, $s);
+		}
 
-		$s = preg_replace('/\[quote:(.*?)\]/', '[quote]', $s);
-		$s = preg_replace('/\[quote(:(.*?))?="(.*?)"\]/', '[b]\\3[/b]\n[quote]', $s);
-		$s = preg_replace('/\[\/quote:(.*?)\]/', '[/quote]', $s);
+		// TODO: convert urls
+		$s = preg_replace('/\<a class=\"postlink\" href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
+		$s = preg_replace('/\<a class=\"postlink-local\" href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
+		$s = preg_replace('/\<a href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
+		$s = preg_replace('/\<a href=.*?mailto:.*?>/', '', $s);
+		$s = preg_replace('/\<\/a>/', '', $s);
 
-		$s = preg_replace('/\[img:(.*?)\](.*?)\[\/img:(.*?)\]/si', '[img]\\2[/img]', $s);
-
-		$s = preg_replace('/\[color=(.*?):(.*?)\]/', '[color=\\1]', $s);
-		$s = preg_replace('/\[\/color:(.*?)\]/', '[/color]', $s);
-
-		$s = preg_replace('/\[size=[1234][0-9]:(.*?)\]/', '[size=1]', $s);
-		$s = preg_replace('/\[size=[567][0-9]:(.*?)\]/', '[size=2]', $s);
-		$s = preg_replace('/\[size=(8|9|10|11|12)[0-9]:(.*?)\]/', '[size=3]', $s);
-		$s = preg_replace('/\[size=(13|14|15|16|17)[0-9]:(.*?)\]/', '[size=4]', $s);
-		$s = preg_replace('/\[size=(18|19|20|21|22)[0-9]:(.*?)\]/', '[size=5]', $s);
-		$s = preg_replace('/\[size=(2[3-9])[0-9]:(.*?)\]/', '[size=6]', $s);
-		$s = preg_replace('/\[\/size:(.*?)\]/', '[/size]', $s);
-
-		$s = preg_replace('/\[code:(.*?)]/', '[code]', $s);
-		$s = preg_replace('/\[\/code:(.*?)]/', '[/code]', $s);
-
-		$s = preg_replace('/\[list(:(.*?))?\]/', '[ul]', $s);
-		$s = preg_replace('/\[list=([a1]):(.*?)\]/', '[ol]', $s);
-		$s = preg_replace('/\[\/list:u:(.*?)\]/', '[/ul]', $s);
-		$s = preg_replace('/\[\/list:o:(.*?)\]/', '[/ol]', $s);
+		$s = preg_replace('/\[size=[1234][0-9]\]/', '[size=1]', $s);
+		$s = preg_replace('/\[size=[567][0-9]\]/', '[size=2]', $s);
+		$s = preg_replace('/\[size=(8|9|10|11|12)[0-9]\]/', '[size=3]', $s);
+		$s = preg_replace('/\[size=(13|14|15|16|17)[0-9]\]/', '[size=4]', $s);
+		$s = preg_replace('/\[size=(18|19|20|21|22)[0-9]\]/', '[size=5]', $s);
+		$s = preg_replace('/\[size=(2[3-9])[0-9]\]/', '[size=6]', $s);
 
 		$s = preg_replace('/\[\*:(.*?)\]/', '[li]', $s);
 		$s = preg_replace('/\[\/\*:(.*?)\]/', '[/li]', $s);
@@ -258,18 +268,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		$s = preg_replace('/\<!-- l(.*?) -->/', '', $s); // local url
 		$s = preg_replace('/\<!-- ia(.*?) -->/', '', $s); // attachment
 
-		// TODO: convert urls
-		$s = preg_replace('/\<a class=\"postlink\" href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
-		$s = preg_replace('/\<a class=\"postlink-local\" href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
-		$s = preg_replace('/\<a href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
-
-		$s = preg_replace('/\<a href=.*?mailto:.*?>/', '', $s);
-
-		$s = preg_replace('/\[url:(.*?)]/', '[url]', $s);
-		$s = preg_replace('/\[url=([^:]*):(.*?)]/', '[url]', $s);
-		$s = preg_replace('/\[\/url:(.*?)]/', '[/url]', $s);
-
-		$s = preg_replace('/\<\/a>/', '', $s);
+		$s = html_entity_decode($s);
 	}
 
 	/**
