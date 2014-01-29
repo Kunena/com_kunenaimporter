@@ -14,6 +14,14 @@ if (!JFactory::getUser()->authorise('core.manage', 'com_kunenaimporter')) {
 	return JError::raiseError(403, JText::_('JERROR_ALERTNOAUTHOR'));
 }
 
+// Setup error logging.
+$now = new JDate();
+jimport('joomla.error.log');
+$options = array('logger'=>'w3c', 'text_file'=>"kunenaimport-{$now->format('Ymd')}.php");
+$categories = array('kunena-import');
+$levels = JDEBUG ? JLog::ALL : JLog::EMERGENCY | JLog::ALERT | JLog::CRITICAL | JLog::ERROR | JLog::WARNING | JLog::NOTICE | JLog::INFO;
+JLog::addLogger($options, $levels, $categories);
+
 // Initialize the controller.
 require_once JPATH_COMPONENT . '/controller.php';
 $controller = new KunenaImporterController();

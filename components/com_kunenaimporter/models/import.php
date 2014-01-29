@@ -446,7 +446,7 @@ class KunenaimporterModelImport extends JModelLegacy {
 				if ($table->save($item) === false)
 					throw new Exception($table->getError());
 			} catch (Exception $e) {
-				JLog::add("Kunena Importer save failed: ".$e->getMessage(), JLog::WARNING, 'kunena');
+				JLog::add("Kunena Importer save failed: ".$e->getMessage(), JLog::WARNING, 'kunena-import');
 				JFactory::getApplication()->enqueueMessage("Error logged: ".$e->getMessage());
 			}
 			$count++;
