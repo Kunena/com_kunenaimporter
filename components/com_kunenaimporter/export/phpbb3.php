@@ -208,21 +208,104 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	// BBCode patterns can be found from
 	// https://github.com/phpbb/phpbb/blob/master/phpBB/includes/message_parser.php#L114-L128
 	protected static $bbcodes = array(
-		'code'		=> array('#\[code(?:=([a-z]+))?\](.+\[/code\])#uis', '[code\\1]\\2[/code]'),
+		'code'		=> array('#\[code(?:=([a-z]+))?\](.+)\[/code\]#uis', array('KunenaimporterExportPhpbb3', 'parseTagCode')),
 		'quote'		=> array('#\[quote(?:=&quot;(.*?)&quot;)?\](.+)\[/quote\]#uis', false),
-		'attachment'=> array('#\[attachment=([0-9]+)\](.*?)\[/attachment\]#uis', '[attachment=\\1]\\2[/attachment]'),
+		'attachment'=> array('#\[attachment=([0-9]+)\](.*?)\[/attachment\]#uis', array('KunenaimporterExportPhpbb3', 'parseTagAttachment')),
 		'b'			=> array('#\[b\](.*?)\[/b\]#uis', false),
 		'i'			=> array('#\[i\](.*?)\[/i\]#uis', false),
-		'ext'		=> array('#\[ext(=(.*))?\](?(1)((?s).*(?-s))|(.*))\[/ext\]#uiU', '[url\\1]\\2[/url]'),
-		'url'		=> array('#\[url(=(.*))?\](?(1)((?s).*(?-s))|(.*))\[/url\]#uiU', false),
+		'ext'		=> array('#\[ext(?:=(.*))?\](.*)\[/ext\]#uiU', array('KunenaimporterExportPhpbb3', 'parseTagUrl')),
+		'url'		=> array('#\[url(?:=(.*))?\](.*)\[/url\]#uiU', array('KunenaimporterExportPhpbb3', 'parseTagUrl')),
 		'img'		=> array('#\[img\](.*)\[/img\]#uiU', false),
-		'size'		=> array('#\[size=([\-\+]?\d+)\](.*?)\[/size\]#uis', '[size=\\1]\\2[/size]'),
+		'size'		=> array('#\[size=([\-\+]?\d+)\](.*?)\[/size\]#uis', array('KunenaimporterExportPhpbb3', 'parseTagSize')),
 		'color'		=> array('!\[color=(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z\-]+)\](.*?)\[/color\]!uis', false),
 		'u'			=> array('#\[u\](.*?)\[/u\]#uis', false),
 		'list'		=> array('#\[list(?:=(?:[a-z0-9]|disc|circle|square))?].*\[/list]#uis', false),
+		'li'		=> array('#\[li\](.*?)\[/li\]#uis', false),
+		'\*'		=> array('#\[\*\]#uis', false),
 		'email'		=> array('#\[email=?(.*?)?\](.*?)\[/email\]#uis', false),
 		'flash'		=> array('#\[flash=([0-9]+),([0-9]+)\](.*?)\[/flash\]#ui', false)
 	);
+
+	// HTML patterns can be found from
+	// https://github.com/phpbb/phpbb/blob/master/phpBB/includes/functions.php#L3526-L3535
+	protected static $bbcode_htm = array(
+		array(
+			'#<!\-\- e \-\-><a href="mailto:(.*?)">.*?</a><!\-\- e \-\->#u',
+			'\\1'
+		),
+		array(
+			'#<!\-\- l \-\-><a (?:class="[\w-]+" )?href="(.*?)(?:(&amp;|\?)sid=[0-9a-f]{32})?">.*?</a><!\-\- l \-\->#u',
+			array('KunenaimporterExportPhpbb3', 'convertUrl')
+		),
+		array(
+			'#<!\-\- (?:[mw]) \-\-><a (?:class="[\w-]+" )?href="(.*?)">.*?</a><!\-\- (?:[mw]) \-\->#u',
+			array('KunenaimporterExportPhpbb3', 'convertUrl')
+		),
+		array(
+			'#<!\-\- s(.*?) \-\-><img src="\{SMILIES_PATH\}\/.*? \/><!\-\- s\1 \-\->#u',
+			' \\1 '
+		),
+		array(
+			'#<!\-\- .*? \-\->#us',
+			''
+		),
+		array(
+			'#<.*?>#us',
+			''
+		)
+	);
+
+	public static function parseTagCode(array $matches) {
+		$type = $matches[1];
+		$code = $matches[2];
+
+		$code = str_replace('&nbsp; &nbsp;', "    ", $code);
+		$code = str_replace('&nbsp;', ' ', $code);
+
+		$code =  preg_replace('#</li><li style="" class="li\d">#u', "\n", $code);
+
+		return $type ? "[code={$type}]{$code}[/code]" : "[code]{$code}[/code]";
+	}
+
+	public static function parseTagAttachment(array $matches) {
+		//return "[attachment={$matches[1]}]{$matches[2]}[/attachment]";
+		return "[attachment]{$matches[2]}[/attachment]";
+	}
+
+	public static function parseTagUrl(array $matches) {
+		$url = $matches[1];
+		if (!$url || $url == $matches[2]) {
+			$url = $matches[2];
+			$text = '';
+		} else {
+			$text =$matches[2];
+		}
+
+		$url = self::convertUrl($url);
+
+		return trim($text) ? "[url={$url}]{$text}[/url]" : "[url]{$url}[/url]";
+	}
+
+	public static function convertUrl($url) {
+		if (is_array($url)) {
+			$url = $url[1];
+		}
+
+		return $url;
+	}
+
+	public static function parseTagSize(array $matches) {
+		$oldsize = $matches[1];
+		$size = 1;
+		if ($oldsize >= 50) $size++;
+		if ($oldsize >= 80) $size++;
+		if ($oldsize >= 130) $size++;
+		if ($oldsize >= 180) $size++;
+		if ($oldsize >= 230) $size++;
+		$content = $matches[2];
+
+		return "[size={$size}]{$content}[/size]";
+	}
 
 	/**
 	 * Convert BBCode to Kunena BBCode
@@ -230,45 +313,51 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * @param string $s String
 	 */
 	protected function parseBBCode(&$s) {
-		// Remove BBCode UIDs.
-		$list = implode('|', array_keys(self::$bbcodes));
-		$s = preg_replace('#\[(/?(' . $list . ')(=(.*))?):([0-9a-z]{8})]#uiU', '[\\1]', $s);
+		ob_start();
+//		if (strpos($s, 'rockettheme.com/Products/Ava') && strpos($s, 'Still have a question')) echo $s;
 
-		// Go through all the BBCodes and replace if needed.
-		foreach (self::$bbcodes as $array) {
-			list($regexp, $replace) = $array;
+		if (strpos($s, '[') !== false && strpos($s, ']') !== false) {
+			// Remove BBCode UIDs.
+			$list = implode('|', array_keys(self::$bbcodes));
+			$s = preg_replace('#\[(/?(' . $list . ')(=(.*))?):([0-9a-z]{8,8})]#uiU', '[\\1]', $s);
 
-			if ($replace === false) continue;
+			// Go through all the BBCodes and replace if needed.
+			foreach (self::$bbcodes as $array) {
+				list($regexp, $replace) = $array;
 
-			$s = preg_replace($regexp, $replace, $s);
+				if ($replace === false) continue;
+
+				if (is_array($replace)) {
+					$s = preg_replace_callback($regexp, $replace, $s);
+				} else {
+					$s = preg_replace($regexp, $replace, $s);
+				}
+			}
 		}
 
-		// TODO: convert urls
-		$s = preg_replace('/\<a class=\"postlink\" href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
-		$s = preg_replace('/\<a class=\"postlink-local\" href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
-		$s = preg_replace('/\<a href=\"(.*?)\">(.*?)<\/a>/', '[url=\\1]\\2[/url]', $s);
-		$s = preg_replace('/\<a href=.*?mailto:.*?>/', '', $s);
-		$s = preg_replace('/\<\/a>/', '', $s);
+		// Go through inline links, email addresses and smileys.
+		if (strpos($s, '<') !== false && strpos($s, '>') !== false) {
+			// Convert newlines.
+			$s = str_replace('<br />', "\n", $s);
 
-		$s = preg_replace('/\[size=[1234][0-9]\]/', '[size=1]', $s);
-		$s = preg_replace('/\[size=[567][0-9]\]/', '[size=2]', $s);
-		$s = preg_replace('/\[size=(8|9|10|11|12)[0-9]\]/', '[size=3]', $s);
-		$s = preg_replace('/\[size=(13|14|15|16|17)[0-9]\]/', '[size=4]', $s);
-		$s = preg_replace('/\[size=(18|19|20|21|22)[0-9]\]/', '[size=5]', $s);
-		$s = preg_replace('/\[size=(2[3-9])[0-9]\]/', '[size=6]', $s);
+			// Go through all the HTML and replace or remove it.
+			foreach (self::$bbcode_htm as $array) {
+				list($regexp, $replace) = $array;
 
-		$s = preg_replace('/\[\*:(.*?)\]/', '[li]', $s);
-		$s = preg_replace('/\[\/\*:(.*?)\]/', '[/li]', $s);
+				if (is_array($replace)) {
+					$s = preg_replace_callback($regexp, $replace, $s);
+				} else {
+					$s = preg_replace($regexp, $replace, $s);
+				}
+			}
+		}
 
-		$s = preg_replace('/<!-- s(.*?) --><img src=\"{SMILIES_PATH}.*?\/><!-- s.*? -->/', ' \\1 ', $s);
+		$s = html_entity_decode(str_replace('&nbsp;', ' ', $s), ENT_COMPAT | ENT_HTML401, 'UTF-8');
+//		if (strpos($s, 'rockettheme.com/Products/Ava') && strpos($s, 'Still have a question')) echo $s;
 
-		$s = preg_replace('/\<!-- e(.*?) -->/', '', $s);
-		$s = preg_replace('/\<!-- w(.*?) -->/', '', $s);
-		$s = preg_replace('/\<!-- m(.*?) -->/', '', $s);
-		$s = preg_replace('/\<!-- l(.*?) -->/', '', $s); // local url
-		$s = preg_replace('/\<!-- ia(.*?) -->/', '', $s); // attachment
-
-		$s = html_entity_decode($s);
+		// Die if there's a bug in the code.
+		$output = ob_get_clean();
+		if ($output) die($output);
 	}
 
 	/**
