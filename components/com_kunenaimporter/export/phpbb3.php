@@ -21,6 +21,8 @@ require_once __DIR__ . '/base.php';
  * @todo Ranks not exported
  * @todo Private messages not exported
  * @todo Some emoticons may be missing (images/db are not exported)
+ * @todo Assure that category aliases do not conflict (Announcements / Announcements)
+ * @todo Sections aren’t sections after migration..
  */
 class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	/**
@@ -651,6 +653,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 			}
 
 			$this->parseBBCode($row->signature);
+			$this->parseText($row->personalText);
 			$this->parseText($row->location);
 			$this->parseText($row->AIM);
 			$this->parseText($row->YIM);
