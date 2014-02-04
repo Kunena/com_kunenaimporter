@@ -30,6 +30,7 @@ JText::script('COM_KUNENA_AJAXMODAL_ERROR_UNKNOWN_BODY');
 	<input type="hidden" name="task" value="recount" />
 	<?php echo JHtml::_( 'form.token' ); ?>
 
+	<input type="hidden" name="polls" value="1" />
 	<input type="hidden" name="topics" value="1" />
 	<input type="hidden" name="usertopics" value="1" />
 	<input type="hidden" name="categories" value="1" />
