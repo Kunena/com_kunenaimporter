@@ -289,10 +289,12 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		if ($id == $matches[2]) $id = 'NA';
 		$filename = preg_replace('#<!\-\- .*? \-\->#us', '', $matches[2]);
 
+		$postText = $this->post_id ? "Post {$this->post_id} - {$tag}" : "{$tag}";
+
 		if (!$bbcode_uid)
 		{
-			JLog::add("{$tag}: No bbcode_uid!", JLog::WARNING, 'kunena-import');
-			JFactory::getApplication()->enqueueMessage("{$tag}: No bbcode_uid!");
+			JLog::add("{$postText}: No bbcode_uid!", JLog::WARNING, 'kunena-import');
+			JFactory::getApplication()->enqueueMessage("{$postText}: No bbcode_uid!");
 
 			return htmlentities("[attachment]{$filename}[/attachment]", ENT_COMPAT, 'UTF-8');
 		}
@@ -331,17 +333,20 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 
 		$count = count($results);
 
-		if ($count != 1) {
-			JLog::add('Attachment BBCode issue: ' . $tag .' found: '. json_encode($results), JLog::WARNING, 'kunena-import');
-			JFactory::getApplication()->enqueueMessage($tag .' found: '. json_encode($results));
+		if ($count == 0) {
+			JLog::add("{$postText}: Attachment not found.", JLog::WARNING, 'kunena-import');
+			JFactory::getApplication()->enqueueMessage("{$postText}: Attachment BBCode issue, not found.");
+		} elseif ($count > 1) {
+			JLog::add("{$postText}: Too many attachments found: " . json_encode($results), JLog::WARNING, 'kunena-import');
+			JFactory::getApplication()->enqueueMessage("{$postText}: Too many attachments found: " . json_encode($results));
 		}
 
 		$object = reset($results);
 		$id = $object ? $object->id : 0;
 
 		if ($object && $object->real_filename != $filename) {
-			JLog::add($tag .': Attachment filename does not match: '.$object->real_filename, JLog::WARNING, 'kunena-import');
-			JFactory::getApplication()->enqueueMessage($tag .' found: '. json_encode($results));
+			JLog::add("{$postText}: Attachment filename does not match: {$object->real_filename}", JLog::WARNING, 'kunena-import');
+			JFactory::getApplication()->enqueueMessage("{$postText}: Attachment filename does not match: {$object->real_filename}");
 		};
 
 		return htmlentities($id ? "[attachment={$id}]{$filename}[/attachment]" : "[attachment]{$filename}[/attachment]", ENT_COMPAT, 'UTF-8');
