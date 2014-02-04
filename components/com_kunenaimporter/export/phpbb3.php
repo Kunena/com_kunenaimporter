@@ -19,7 +19,7 @@ require_once __DIR__ . '/base.php';
  * @todo Forum ACL not exported (except for moderators)
  * @todo URL avatars not exported
  * @todo Ranks not exported
- * @todo Private messages not exported
+ * @todo Private messages (including attachments) not exported
  * @todo Some emoticons may be missing (images/db are not exported)
  * @todo Assure that category aliases do not conflict (Announcements / Announcements)
  * @todo Sections aren’t sections after migration..
@@ -67,7 +67,12 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	public function getPath($absolute = false) {
 		// Load rokBridge configuration (if exists)
 		if ($this->rokbridge === null) {
-			$this->rokbridge = JComponentHelper::getParams('com_rokbridge', true);
+			$app = JFactory::getApplication();
+			$this->rokbridge = $app->getUserState('import_config_rokbrigde');
+			if ($this->rokbridge === null) {
+				$this->rokbridge = JComponentHelper::getParams('com_rokbridge', true);
+				$app->setUserState('import_config_rokbrigde', $this->rokbridge);
+			}
 		}
 		$path = $this->rokbridge ? $this->rokbridge->get('phpbb3_path') : '';
 		if (!$this->params->get('path') && $path) {
@@ -210,20 +215,20 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	// BBCode patterns can be found from
 	// https://github.com/phpbb/phpbb/blob/master/phpBB/includes/message_parser.php#L114-L128
 	protected static $bbcodes = array(
-		'code'		=> array('#\[code(?:=([a-z]+))?\](.+)\[/code\]#uis', array('KunenaimporterExportPhpbb3', 'parseTagCode')),
+		'code'		=> array('#\[code(?:=([a-z]+))?\](.+)\[/code\]#uis', array('parseTagCode')),
 		'quote'		=> array('#\[quote(?:=&quot;(.*?)&quot;)?\](.+)\[/quote\]#uis', false),
-		'attachment'=> array('#\[attachment=([0-9]+)\](.*?)\[/attachment\]#uis', array('KunenaimporterExportPhpbb3', 'parseTagAttachment')),
+		'attachment'=> array('#\[attachment(?:=([a-z0-9]+))\](.*?)\[/attachment\]#uis', array('parseTagAttachment')),
 		'b'			=> array('#\[b\](.*?)\[/b\]#uis', false),
 		'i'			=> array('#\[i\](.*?)\[/i\]#uis', false),
-		'ext'		=> array('#\[ext(?:=(.*))?\](.*)\[/ext\]#uiU', array('KunenaimporterExportPhpbb3', 'parseTagUrl')),
-		'url'		=> array('#\[url(?:=(.*))?\](.*)\[/url\]#uiU', array('KunenaimporterExportPhpbb3', 'parseTagUrl')),
+		'ext'		=> array('#\[ext(?:=(.*))?\](.*)\[/ext\]#uiU', array('parseTagUrl')),
+		'url'		=> array('#\[url(?:=(.*))?\](.*)\[/url\]#uiU', array('parseTagUrl')),
 		'img'		=> array('#\[img\](.*)\[/img\]#uiU', false),
-		'size'		=> array('#\[size=([\-\+]?\d+)\](.*?)\[/size\]#uis', array('KunenaimporterExportPhpbb3', 'parseTagSize')),
+		'size'		=> array('#\[size=([\-\+]?\d+)\](.*?)\[/size\]#uis', array('parseTagSize')),
 		'color'		=> array('!\[color=(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z\-]+)\](.*?)\[/color\]!uis', false),
 		'u'			=> array('#\[u\](.*?)\[/u\]#uis', false),
 		'list'		=> array('#\[list(?:=(?:[a-z0-9]|disc|circle|square))?].*\[/list]#uis', false),
+		'\*'		=> array('#\[\*\](.*?)\[/\*\]#uis', '[li]\\1[/li]'),
 		'li'		=> array('#\[li\](.*?)\[/li\]#uis', false),
-		'\*'		=> array('#\[\*\]#uis', false),
 		'email'		=> array('#\[email=?(.*?)?\](.*?)\[/email\]#uis', false),
 		'flash'		=> array('#\[flash=([0-9]+),([0-9]+)\](.*?)\[/flash\]#ui', false)
 	);
@@ -257,7 +262,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		)
 	);
 
-	public static function parseTagCode(array $matches) {
+	public function parseTagCode(array $matches) {
 		$type = $matches[1];
 		$code = $matches[2];
 
@@ -269,12 +274,80 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		return $type ? "[code={$type}]{$code}[/code]" : "[code]{$code}[/code]";
 	}
 
-	public static function parseTagAttachment(array $matches) {
-		//return "[attachment={$matches[1]}]{$matches[2]}[/attachment]";
-		return "[attachment]{$matches[2]}[/attachment]";
+	public function parseTagAttachment(array $matches) {
+		if (strpos($matches[0], '<!--%20') !== false) {
+			$matches[0] = urldecode($matches[0]);
+			$matches[2] = urldecode($matches[2]);
+		}
+		$tag = preg_replace('#<!\-\- .*? \-\->#us', '', html_entity_decode($matches[0], ENT_COMPAT, 'UTF-8'));
+
+		// Use bbcode_uid from the tag if it exists, otherwise assume the current post.
+		$bbcode_uid = $matches[1] ? $matches[1] : $this->bbcode_uid;
+
+		// Find out the id of the attachment defaulting on 'NA'.
+		$id = preg_replace('#^<!\-\- ia(\d+) \-\->.*?<!\-\- ia\\1 \-\->$#us', '\\1', $matches[2]);
+		if ($id == $matches[2]) $id = 'NA';
+		$filename = preg_replace('#<!\-\- .*? \-\->#us', '', $matches[2]);
+
+		if (!$bbcode_uid)
+		{
+			JLog::add("{$tag}: No bbcode_uid!", JLog::WARNING, 'kunena-import');
+			JFactory::getApplication()->enqueueMessage("{$tag}: No bbcode_uid!");
+
+			return htmlentities("[attachment]{$filename}[/attachment]", ENT_COMPAT, 'UTF-8');
+		}
+
+		$db = $this->ext_database;
+		$query = $db->getQuery(true);
+		$query
+			->select('a.attach_id AS id, a.real_filename, p.post_id, p.poster_id, p.bbcode_uid')
+			->from('#__attachments AS a')
+			->innerJoin('#__posts AS p ON p.post_id=a.post_msg_id')
+			->order('a.attach_id DESC');
+
+		if ($this->post_id && $bbcode_uid == $this->bbcode_uid) {
+			// As bbcode_uid matches to the current post, use post_id.
+			$query->where("p.post_id={$db->quote($this->post_id)}");
+		} else {
+			// External bbcode_uid, try to find it.
+			$query->where("p.bbcode_uid={$db->quote($bbcode_uid)}");
+		}
+
+		$db->setQuery($query);
+		$results = (array) $db->loadObjectList();
+
+		if (isset($results[$id])) {
+			// Attachment position exists.
+			$results = array($results[$id]);
+		} elseif (count($results) == 1) {
+			// Post has only 1 attachment -- has to be it.
+			$results = array($results[0]);
+		} else {
+			// By last resort try to find the attachment by name.
+			foreach ($results as $key => $result) {
+				if ($result->real_filename != $filename) unset($results[$key]);
+			}
+		}
+
+		$count = count($results);
+
+		if ($count != 1) {
+			JLog::add('Attachment BBCode issue: ' . $tag .' found: '. json_encode($results), JLog::WARNING, 'kunena-import');
+			JFactory::getApplication()->enqueueMessage($tag .' found: '. json_encode($results));
+		}
+
+		$object = reset($results);
+		$id = $object ? $object->id : 0;
+
+		if ($object && $object->real_filename != $filename) {
+			JLog::add($tag .': Attachment filename does not match: '.$object->real_filename, JLog::WARNING, 'kunena-import');
+			JFactory::getApplication()->enqueueMessage($tag .' found: '. json_encode($results));
+		};
+
+		return htmlentities($id ? "[attachment={$id}]{$filename}[/attachment]" : "[attachment]{$filename}[/attachment]", ENT_COMPAT, 'UTF-8');
 	}
 
-	public static function parseTagUrl(array $matches) {
+	public function parseTagUrl(array $matches) {
 		$url = $matches[1];
 		if (!$url || $url == $matches[2]) {
 			$url = $matches[2];
@@ -288,7 +361,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		return trim($text) ? "[url={$url}]{$text}[/url]" : "[url]{$url}[/url]";
 	}
 
-	public static function convertUrl($url) {
+	public function convertUrl($url) {
 		if (is_array($url)) {
 			$url = $url[1];
 		}
@@ -296,7 +369,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		return $url;
 	}
 
-	public static function parseTagSize(array $matches) {
+	public function parseTagSize(array $matches) {
 		$oldsize = $matches[1];
 		$size = 1;
 		if ($oldsize >= 50) $size++;
@@ -314,14 +387,20 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 *
 	 * @param string $s String
 	 */
-	protected function parseBBCode(&$s) {
+	protected function parseBBCode(&$s, $id = null, $uid = null) {
 		ob_start();
-//		if (strpos($s, 'rockettheme.com/Products/Ava') && strpos($s, 'Still have a question')) echo $s;
+
+		$this->post_id = $id;
+		$this->bbcode_uid = $uid;
 
 		if (strpos($s, '[') !== false && strpos($s, ']') !== false) {
+			// Handle special case for attachments (we need bbcode_uid).
+			$s = preg_replace('#\[attachment(=(?:.*))?:([0-9a-z]{8,8})]#uiU', '[attachment=\\2]', $s);
+			$s = preg_replace('#\[\/attachment:([0-9a-z]{8,8})]#uiU', '[/attachment]', $s);
+
 			// Remove BBCode UIDs.
 			$list = implode('|', array_keys(self::$bbcodes));
-			$s = preg_replace('#\[(/?(' . $list . ')(=(.*))?):([0-9a-z]{8,8})]#uiU', '[\\1]', $s);
+			$s = preg_replace('#\[(/?(' . $list . ')(=(.*))?):(\w:)?([0-9a-z]{8,8})]#uiU', '[\\1]', $s);
 
 			// Go through all the BBCodes and replace if needed.
 			foreach (self::$bbcodes as $array) {
@@ -330,14 +409,14 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 				if ($replace === false) continue;
 
 				if (is_array($replace)) {
-					$s = preg_replace_callback($regexp, $replace, $s);
+					$s = preg_replace_callback($regexp, array($this, $replace[0]), $s);
 				} else {
 					$s = preg_replace($regexp, $replace, $s);
 				}
 			}
 		}
 
-		// Go through inline links, email addresses and smileys.
+		// Go through inline links, email addresses and smileys (must be done before BBCode).
 		if (strpos($s, '<') !== false && strpos($s, '>') !== false) {
 			// Convert newlines.
 			$s = str_replace('<br />', "\n", $s);
@@ -355,11 +434,12 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		}
 
 		$s = html_entity_decode(str_replace('&nbsp;', ' ', $s), ENT_COMPAT | ENT_HTML401, 'UTF-8');
-//		if (strpos($s, 'rockettheme.com/Products/Ava') && strpos($s, 'Still have a question')) echo $s;
 
 		// Die if there's a bug in the code.
 		$output = ob_get_clean();
 		if ($output) die($output);
+
+		$this->bbcode_id = $this->bbcode_uid = null;
 	}
 
 	/**
@@ -1000,7 +1080,8 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 			p.post_edit_time AS modified_time,
 			p.post_edit_reason AS modified_reason,
 			p.post_text AS message,
-			enable_bbcode
+			p.enable_bbcode,
+			p.bbcode_uid
 		FROM #__posts AS p
 		LEFT JOIN #__topics AS t ON p.topic_id = t.topic_id
 		LEFT JOIN #__users AS u ON p.poster_id = u.user_id
@@ -1020,7 +1101,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 				$row->message = "id={$row->moved}";
 				$row->moved = 1;
 			} else {
-				if ($row->enable_bbcode) $this->parseBBcode($row->message);
+				if ($row->enable_bbcode) $this->parseBBcode($row->message, $row->id, $row->bbcode_uid);
 				else $this->parseText($row->message);
 			}
 		}
@@ -1194,8 +1275,11 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 	 * to #__kunena_attachments.
 	 * NOTE: copies all files found in $row->copyfile (full path) to Kunena.
 	 *
-	 * @param int $start Pagination start
-	 * @param int $limit Pagination limit
+	 * @todo Copy also private and unused attachments.
+	 *
+	 * @param int $start    Pagination start
+	 * @param int $limit    Pagination limit
+	 * @param int $lastkey  Last migrated id.
 	 * @return array
 	 */
 	public function &exportAttachments($start = 0, $limit = 0, $lastkey = 0) {
@@ -1212,11 +1296,11 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 			real_filename AS filename_real,
 			attach_comment AS caption
 		FROM `#__attachments`
-		WHERE attach_id>{$lastkey}
+		WHERE in_message=0 AND is_orphan=0 AND attach_id>{$lastkey}
 		ORDER BY attach_id ASC";
 		$result = $this->getExportData($query, 0, $limit, 'id');
 		foreach($result as &$row) {
-			if ($row->filename != $row->filename_real) $row->protected = 1;
+			if ($row->filename != $row->filename_real) $row->protected = 2; // Protection = Category ACL
 			$row->copypath = "{$this->basepath}/files/{$row->filename}";
 			$row->copypaththumb = "{$this->basepath}/files/thumb_{$row->filename}";
 		}
