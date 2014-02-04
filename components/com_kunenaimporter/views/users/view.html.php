@@ -15,8 +15,6 @@ class KunenaImporterViewUsers extends JViewLegacy {
 	function display($tpl = null) {
 		$app = JFactory::getApplication();
 		$db = JFactory::getDBO();
-		$currentUser = JFactory::getUser();
-		$acl = JFactory::getACL();
 
 		$filter_order = $app->getUserStateFromRequest("com_kunenaimporter.filter_order", 'filter_order', 'a.lastVisitDate', 'cmd');
 		$filter_order_Dir = $app->getUserStateFromRequest("com_kunenaimporter.filter_order_Dir", 'filter_order_Dir', 'desc', 'word');

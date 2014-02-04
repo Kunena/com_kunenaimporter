@@ -16,6 +16,13 @@ jimport('joomla.html.pane');
 class KunenaimporterViewDefault extends JViewLegacy {
 
 	function display($tpl = null) {
+		KunenaForum::setup();
+		KunenaFactory::loadLanguage('com_kunena');
+		KunenaFactory::loadLanguage('com_kunena.controllers', 'admin');
+		KunenaFactory::loadLanguage('com_kunena.models', 'admin');
+		KunenaFactory::loadLanguage('com_kunena.views', 'admin');
+		KunenaFactory::loadLanguage('com_kunena.sys', 'admin');
+
 		$component = JComponentHelper::getComponent('com_kunenaimporter');
 		$params = $component->params;
 
@@ -56,6 +63,21 @@ class KunenaimporterViewDefault extends JViewLegacy {
 		$this->errormsg = $errormsg;
 		if (! $errormsg) {
 			JToolBarHelper::custom('import', 'upload', 'upload', JText::_('Import'), false);
+			if (version_compare(JVERSION, '3.0', '>')) {
+				$bar = JToolbar::getInstance('toolbar');
+				$uri = 'index.php?option=com_kunena&view=tools&task=recount&format=json&' . JSession::getFormToken() .'=1';
+
+				$layout = KunenaLayout::factory('Button/AjaxTask')
+					->set('title', JText::_('COM_KUNENA_A_RECOUNT'))
+					->set('uri', $uri)
+					->set('dataTarget', '#recountModal')
+					->set('dataForm', '#hiddenForm')
+					->set('class', '');
+
+				$bar->appendButton('Custom', $layout, 'recount');
+			} else {
+				JToolBarHelper::custom('recount', 'apply.png', 'apply_f2.png', 'COM_KUNENA_A_RECOUNT', false);
+			}
 			JToolBarHelper::custom('truncate', 'delete', 'delete', JText::_('Truncate'), false);
 			JToolBarHelper::divider();
 		}

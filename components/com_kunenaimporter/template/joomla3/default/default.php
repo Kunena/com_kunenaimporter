@@ -1,4 +1,4 @@
-<?php
+recount.php<?php
 /**
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
@@ -117,3 +117,5 @@ if (!empty($this->errormsg)) $disabled = ' disabled="disabled"';
 		<?php JHtml::_('tabs.end'); ?>
 	</div>
 </div>
+
+<?php require 'recount.php';
