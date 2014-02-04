@@ -289,7 +289,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 		if ($id == $matches[2]) $id = 'NA';
 		$filename = preg_replace('#<!\-\- .*? \-\->#us', '', $matches[2]);
 
-		$postText = $this->post_id ? "Post {$this->post_id} - {$tag}" : "{$tag}";
+		$postText = $this->post_id ? "Post {$this->post_id}:{$id} - {$tag}" : "{$tag}:{$id}";
 
 		if (!$bbcode_uid)
 		{
@@ -335,7 +335,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase {
 
 		if ($count == 0) {
 			JLog::add("{$postText}: Attachment not found.", JLog::WARNING, 'kunena-import');
-			JFactory::getApplication()->enqueueMessage("{$postText}: Attachment BBCode issue, not found.");
+			JFactory::getApplication()->enqueueMessage("{$postText}: Attachment not found.");
 		} elseif ($count > 1) {
 			JLog::add("{$postText}: Too many attachments found: " . json_encode($results), JLog::WARNING, 'kunena-import');
 			JFactory::getApplication()->enqueueMessage("{$postText}: Too many attachments found: " . json_encode($results));

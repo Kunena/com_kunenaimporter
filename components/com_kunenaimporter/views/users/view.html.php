@@ -18,8 +18,8 @@ class KunenaImporterViewUsers extends JViewLegacy {
 		$currentUser = JFactory::getUser();
 		$acl = JFactory::getACL();
 
-		$filter_order = $app->getUserStateFromRequest("com_kunenaimporter.filter_order", 'filter_order', 'a.username', 'cmd');
-		$filter_order_Dir = $app->getUserStateFromRequest("com_kunenaimporter.filter_order_Dir", 'filter_order_Dir', 'asc', 'word');
+		$filter_order = $app->getUserStateFromRequest("com_kunenaimporter.filter_order", 'filter_order', 'a.lastVisitDate', 'cmd');
+		$filter_order_Dir = $app->getUserStateFromRequest("com_kunenaimporter.filter_order_Dir", 'filter_order_Dir', 'desc', 'word');
 		$filter_type = $app->getUserStateFromRequest("com_kunenaimporter.filter_type", 'filter_type', 'unmapped', 'string');
 		$search = $app->getUserStateFromRequest("com_kunenaimporter.search", 'search', '', 'string');
 		$search = JString::strtolower($search);
@@ -27,43 +27,42 @@ class KunenaImporterViewUsers extends JViewLegacy {
 		$limit = $app->getUserStateFromRequest('global.list.limit', 'limit', $app->getCfg('list_limit'), 'int');
 		$limitstart = $app->getUserStateFromRequest("com_kunenaimporter.limitstart", 'limitstart', 0, 'int');
 
-		$where = array();
+		$query = $db->getQuery(true)->from('#__kunenaimporter_users AS a');
+
 		if (isset($search) && $search != '') {
 			$searchEscaped = $db->Quote('%' . $db->escape($search) . '%', false);
-			$where[] = 'a.username LIKE ' . $searchEscaped . ' OR a.email LIKE ' . $searchEscaped . ' OR a.name LIKE ' . $searchEscaped;
+			$intEscaped = intval($search);
+			$query->where("a.extid={$intEscaped} OR a.username LIKE {$searchEscaped} OR a.email LIKE {$searchEscaped} OR a.name LIKE {$searchEscaped}");
 		}
 		switch ($filter_type) {
 			case 'unmapped':
-				$where[] = " (a.id IS NULL) ";
+				$query->where('a.id IS NULL');
 				break;
 			case 'mapped':
-				$where[] = " a.id > 0 ";
+				$query->where('a.id > 0');
 				break;
 			case 'ignored':
-				$where[] = " (a.id = 0) ";
+				$query->where('a.id = 0');
 				break;
 			case 'never':
-				$where[] = " (a.lastvisitDate = 0 && a.id IS NULL) ";
+				$query->where('(a.lastvisitDate = 0 && a.id IS NULL)');
 				break;
 			default:
 		}
-		$filter = '';
 
-		$orderby = ' ORDER BY ' . $filter_order . ' ' . $filter_order_Dir;
-		$where = (count($where) ? ' WHERE (' . implode(') AND (', $where) . ')' : '');
+		$query->order("{$filter_order} {$filter_order_Dir}");
 
-		$query = 'SELECT COUNT(*)' . ' FROM #__kunenaimporter_users AS a' . $filter . $where;
-		$db->setQuery($query);
+		$countQuery = clone $query;
+		$countQuery->select('COUNT(*)');
+		$db->setQuery($countQuery);
 		$total = $db->loadResult();
 
 		jimport('joomla.html.pagination');
 		$pagination = new JPagination($total, $limitstart, $limit);
 
-		$query = 'SELECT a.* FROM #__kunenaimporter_users AS a ' . $filter . $where . $orderby;
+		$query->select('a.*');
 		$db->setQuery($query, $pagination->limitstart, $pagination->limit);
 		$rows = $db->loadObjectList();
-
-		$n = count($rows);
 
 		// get list of Groups for dropdown filter
 		$types[] = JHTML::_('select.option', '', 'All users');
