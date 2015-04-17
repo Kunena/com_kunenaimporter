@@ -1,11 +1,12 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die();
 
@@ -15,29 +16,38 @@ require_once __DIR__ . '/base.php';
  * ccBoard Exporter Class
  *
  * Exports almost all data from ccBoard.
+ *
  * @todo Some emoticons are missing
  * @todo Configuration import needs some work
  * @todo Are all topic icons mapped to right images?
  * @todo BBCodes: [LIST=1] and [SIZE=0/7]
  */
-class KunenaimporterExportCcboard extends KunenaimporterExportBase {
+class KunenaimporterExportCcboard extends KunenaimporterExportBase
+{
 	/**
 	 * Extension name
+	 *
 	 * @var string
 	 */
 	public $extname = 'ccboard';
+
 	/**
 	 * Display name
+	 *
 	 * @var string
 	 */
 	public $exttitle = 'ccBoard';
+
 	/**
 	 * Minimum required version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmin = '1.2-RC';
+
 	/**
 	 * Maximum accepted version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmax = null;
@@ -45,34 +55,45 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	/**
 	 * Get ccBoard version
 	 */
-	public function getVersion() {
+	public function getVersion()
+	{
 		// ccBoard version can be found from ccboard.xml file
 		$xml = JPATH_ADMINISTRATOR . "/components/com_{$this->extname}/{$this->extname}.xml";
-		if (!JFile::exists($xml)) {
+
+		if (!JFile::exists($xml))
+		{
 			return false;
 		}
+
 		$parser = simplexml_load_file($xml);
+
 		return (string) $parser->version[0];
 	}
 
 	/**
 	 * Get ccBoard configuration
+	 *
 	 * @return stdClass
 	 */
-	public function &getConfig() {
-		if (empty($this->config)) {
-			require_once (JPATH_ADMINISTRATOR . '/components/com_ccboard/ccboard-config.php');
+	public function &getConfig()
+	{
+		if (empty($this->config))
+		{
+			require_once(JPATH_ADMINISTRATOR . '/components/com_ccboard/ccboard-config.php');
 			$this->config = new ccboardConfig();
 		}
+
 		return $this->config;
 	}
 
 	/**
 	 * Count total number of user profiles to be exported
 	 */
-	public function countUserProfile() {
+	public function countUserProfile()
+	{
 		$query = "SELECT COUNT(*) FROM #__ccb_users";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -85,10 +106,12 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportUserProfile($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportUserProfile($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			user_id AS userid,
 			'flat' AS view,
 			signature AS signature,
@@ -130,31 +153,41 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 		ORDER BY userid";
 		$result = $this->getExportData($query, $start, $limit, 'userid');
 
-		foreach($result as &$row) {
-			if ($row->avatar) {
+		foreach ($result as &$row)
+		{
+			if ($row->avatar)
+			{
 				$avatar = explode('/', $row->avatar);
-				if ($avatar[0] == 'personal') {
+
+				if ($avatar[0] == 'personal')
+				{
 					// Full path to the original file
-					$row->copypath = JPATH_ROOT . '/components/com_ccboard/assets/avatar/'. $row->avatar;
-					$row->avatar = 'users/'.$avatar[1];
-				} else {
-					$row->avatar = 'gallery/'.$row->avatar;
+					$row->copypath = JPATH_ROOT . '/components/com_ccboard/assets/avatar/' . $row->avatar;
+					$row->avatar   = 'users/' . $avatar[1];
+				}
+				else
+				{
+					$row->avatar = 'gallery/' . $row->avatar;
 				}
 			}
+
 			$this->parseBBCode($row->signature);
 			$this->parseText($row->personalText);
 			$row->gender = $row->gender == 'Male' ? '1' : '2';
 			// Parse also all social data
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of ranks to be exported
 	 */
-	public function countRanks() {
+	public function countRanks()
+	{
 		$query = "SELECT COUNT(*) FROM #__ccb_ranks";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -167,10 +200,12 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportRanks($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportRanks($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			id AS rank_id,
 			rank_title AS rank_title,
 			rank_min AS rank_min,
@@ -179,26 +214,40 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 		FROM #__ccb_ranks
 		ORDER BY rank_id";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as $row) {
+
+		foreach ($result as $row)
+		{
 			$this->parseText($row->rank_title);
 			// Full path to the original file
 			$row->copypath = JPATH_ROOT . '/components/com_ccboard/assets/ranks/' . $row->rank_image;
-			if ($row->rank_special) {
-				if ($row->rank_image == 'ccbadmin.png') $row->rank_image = 'rankadmin.png';
-				if ($row->rank_image == 'ccbmoderator.png') $row->rank_image = 'rankmod.png';
+
+			if ($row->rank_special)
+			{
+				if ($row->rank_image == 'ccbadmin.png')
+				{
+					$row->rank_image = 'rankadmin.png';
+				}
+
+				if ($row->rank_image == 'ccbmoderator.png')
+				{
+					$row->rank_image = 'rankmod.png';
+				}
 			}
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of categories to be exported
 	 */
-	public function countCategories() {
-		$query = "SELECT COUNT(*) FROM #__ccb_category";
-		$count = $this->getCount($query);
-		$query = "SELECT COUNT(*) FROM #__ccb_forums";
+	public function countCategories()
+	{
+		$query  = "SELECT COUNT(*) FROM #__ccb_category";
+		$count  = $this->getCount($query);
+		$query  = "SELECT COUNT(*) FROM #__ccb_forums";
 		$count2 = $this->getCount($query);
+
 		return $count + $count2;
 	}
 
@@ -214,15 +263,17 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportCategories($start = 0, $limit = 0) {
+	public function &exportCategories($start = 0, $limit = 0)
+	{
 		$query = "SELECT MAX(id) FROM #__ccb_forums";
 		$this->ext_database->setQuery($query);
 		$maxforum = (int) $this->ext_database->loadResult();
 
 		// Import the categories
-		$query = "(SELECT
+		$query  = "(SELECT
 			id AS id,
 			cat_id+{$maxforum} AS parent_id,
 			forum_name AS name,
@@ -270,21 +321,26 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 		FROM #__ccb_category)
 		ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit, 'id');
-		foreach($result as &$row) {
+
+		foreach ($result as &$row)
+		{
 			$this->parseText($row->name);
 			$this->parseText($row->description);
 			$this->parseText($row->headerdesc);
 			$this->parseText($row->class_sfx);
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of moderator columns to be exported
 	 */
-	public function countModeration() {
+	public function countModeration()
+	{
 		$query = "SELECT COUNT(*) FROM #__ccb_moderators";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -297,23 +353,28 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportModeration($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportModeration($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			user_id AS userid,
 			forum_id AS catid
 		FROM #__ccb_moderators";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of messages to be exported
 	 */
-	public function countMessages() {
+	public function countMessages()
+	{
 		$query = "SELECT COUNT(*) FROM #__ccb_posts";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -325,11 +386,13 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportMessages($start = 0, $limit = 0) {
+	public function &exportMessages($start = 0, $limit = 0)
+	{
 		$config = $this->getConfig();
-		$query = "SELECT
+		$query  = "SELECT
 			p.id AS id,
 			IF(t.start_post_id=p.id,0,t.start_post_id) AS parent,
 			t.start_post_id AS thread,
@@ -354,26 +417,35 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 		INNER JOIN #__ccb_topics AS t ON p.topic_id=t.id
 		ORDER BY p.id";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as $key => &$row) {
+
+		foreach ($result as $key => &$row)
+		{
 			$this->parseText($row->name);
 			$this->parseText($row->email);
 			$this->parseText($row->subject);
 			$this->parseText($row->modified_reason);
-			if ($config->ccbeditor == 'ccboard') {
+
+			if ($config->ccbeditor == 'ccboard')
+			{
 				$this->parseBBCode($row->message);
-			} else {
+			}
+			else
+			{
 				$this->parseHTML($row->message);
 			}
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of attachments to be exported
 	 */
-	public function countAttachments() {
+	public function countAttachments()
+	{
 		$query = "SELECT COUNT(*) FROM #__ccb_attachments";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -386,10 +458,12 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportAttachments($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportAttachments($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			a.id AS id,
 			a.post_id AS mesid,
 			p.post_user AS userid,
@@ -403,25 +477,35 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 		INNER JOIN #__ccb_posts AS p ON a.post_id=p.id
 		ORDER BY a.id";
 		$result = $this->getExportData($query, $start, $limit, 'id');
-		foreach($result as &$row) {
-			if ($row->filename != $row->filename_real) $row->protected = 1;
-			$row->copypath = JPATH_ROOT . '/components/com_ccboard/assets/uploads/'.$row->filename;
+
+		foreach ($result as &$row)
+		{
+			if ($row->filename != $row->filename_real)
+			{
+				$row->protected = 1;
+			}
+
+			$row->copypath = JPATH_ROOT . '/components/com_ccboard/assets/uploads/' . $row->filename;
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count global configurations to be exported
+	 *
 	 * @return int
 	 */
-	public function countConfig() {
+	public function countConfig()
+	{
 		return 1;
 	}
 
 	/**
 	 * Count total number of avatar galleries to be exported
 	 */
-	public function countAvatarGalleries() {
+	public function countAvatarGalleries()
+	{
 		return count($this->getAvatarGalleries());
 	}
 
@@ -433,10 +517,13 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportAvatarGalleries($start = 0, $limit = 0) {
+	public function &exportAvatarGalleries($start = 0, $limit = 0)
+	{
 		$galleries = array_slice($this->getAvatarGalleries(), $start, $limit);
+
 		return $galleries;
 	}
 
@@ -445,16 +532,22 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	 *
 	 * @return array (folder=>full path, ...)
 	 */
-	protected function &getAvatarGalleries() {
+	protected function &getAvatarGalleries()
+	{
 		static $galleries = false;
-		if ($galleries === false) {
-			$copypath = JPATH_ROOT.'/components/com_ccboard/assets/avatar';
+
+		if ($galleries === false)
+		{
+			$copypath  = JPATH_ROOT . '/components/com_ccboard/assets/avatar';
 			$galleries = array();
-			$files = JFolder::files($copypath, '\.(?i)(gif|jpg|jpeg|png)$');
-			foreach ($files as $file) {
+			$files     = JFolder::files($copypath, '\.(?i)(gif|jpg|jpeg|png)$');
+
+			foreach ($files as $file)
+			{
 				$galleries[$file] = "{$copypath}/{$file}";
 			}
 		}
+
 		return $galleries;
 	}
 
@@ -463,12 +556,17 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array (1=>(array(option=>value, ...)))
 	 */
-	public function &exportConfig($start = 0, $limit = 0) {
+	public function &exportConfig($start = 0, $limit = 0)
+	{
 		$config = array();
+
 		if ($start)
+		{
 			return $config;
+		}
 
 		$ccBoardConfig = $this->getConfig();
 
@@ -476,11 +574,11 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 		$ccBoardConfig->ccbeditor;
 
 		// time delta in seconds from UTC (=JFactory::getDate()->toUnix())
-		$config['timedelta'] = JFactory::getDate()->toUnix() - time() - $ccBoardConfig->timeoffset*60*60;
+		$config['timedelta'] = JFactory::getDate()->toUnix() - time() - $ccBoardConfig->timeoffset * 60 * 60;
 
 		$config['board_title'] = $ccBoardConfig->boardname;
 		// $config['email'] = null;
-		$config['board_offline'] = $ccBoardConfig->boardlocked;
+		$config['board_offline']   = $ccBoardConfig->boardlocked;
 		$config['offline_message'] = $ccBoardConfig->lockedmsg;
 		// $config['enablerss'] = null;
 		// $config['enablepdf'] = null;
@@ -498,7 +596,7 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 		// $config['catimagepath'] = null;
 		// $config['showchildcaticon'] = null;
 		// $config['annmodid'] = null;
-		$config['rtewidth'] = $ccBoardConfig->editorwidth;
+		$config['rtewidth']  = $ccBoardConfig->editorwidth;
 		$config['rteheight'] = $ccBoardConfig->editorheight;
 		// $config['enableforumjump'] = null;
 		// $config['reportmsg'] = null;
@@ -509,13 +607,13 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 		$config['showkarma'] = $ccBoardConfig->showkarma;
 		// $config['useredit'] = null;
 		// $config['useredittime'] = null;
-		$config['useredittimegrace'] = $ccBoardConfig->editgracetime;
-		$config['editmarkup'] = $ccBoardConfig->showeditmarkup;
+		$config['useredittimegrace']  = $ccBoardConfig->editgracetime;
+		$config['editmarkup']         = $ccBoardConfig->showeditmarkup;
 		$config['allowsubscriptions'] = $ccBoardConfig->emailsub;
 		// $config['subscriptionschecked'] = null;
 		$config['allowfavorites'] = $ccBoardConfig->showfavourites;
-		$config['maxsubject'] = $ccBoardConfig->subjwidth;
-		$config['maxsig'] = $ccBoardConfig->sigmax;
+		$config['maxsubject']     = $ccBoardConfig->subjwidth;
+		$config['maxsig']         = $ccBoardConfig->sigmax;
 		// $config['regonly'] = null;
 		// $config['changename'] = null;
 		// $config['pubwrite'] = null;
@@ -537,7 +635,7 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 		// $config['allowfileupload'] = null;
 		// $config['allowfileregupload'] = null;
 		// $config['filetypes'] = null;
-		$config['filesize'] = $ccBoardConfig->fileuploadsize;
+		$config['filesize']    = $ccBoardConfig->fileuploadsize;
 		$config['showranking'] = $ccBoardConfig->showrank;
 		// $config['rankimages'] = null;
 		// $config['avatar_src'] = null;
@@ -653,7 +751,8 @@ class KunenaimporterExportCcboard extends KunenaimporterExportBase {
 		// $config['topic_subscriptions'] = null;
 		// $config['pubprofile'] = null;
 		// $config['thankyou_max'] = null;
-		$result = array ('1' => $config);
+		$result = array('1' => $config);
+
 		return $result;
 	}
 }

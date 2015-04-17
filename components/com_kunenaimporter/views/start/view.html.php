@@ -1,11 +1,12 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die();
 
@@ -13,12 +14,16 @@ defined('_JEXEC') or die();
 jimport('joomla.application.component.view');
 jimport('joomla.html.pane');
 
-class KunenaimporterViewStart extends JViewLegacy {
+class KunenaimporterViewStart extends JViewLegacy
+{
 
-	function display($tpl = null) {
-		if (JFactory::getUser()->authorise('core.admin', 'com_kunenaimporter')) {
+	function display($tpl = null)
+	{
+		if (JFactory::getUser()->authorise('core.admin', 'com_kunenaimporter'))
+		{
 			JToolBarHelper::preferences('com_kunenaimporter');
 		}
+
 		parent::display($tpl);
 	}
 }

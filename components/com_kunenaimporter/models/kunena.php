@@ -1,48 +1,69 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
-defined ( '_JEXEC' ) or die ();
+defined('_JEXEC') or die ();
 
 JTable::addIncludePath(KPATH_FRAMEWORK);
 JLoader::register('TableKunenaCategories', KPATH_FRAMEWORK . '/tables/kunenacategories.php');
 JLoader::register('TableKunenaTopics', KPATH_FRAMEWORK . '/tables/kunenatopics.php');
 
-class KunenaImporterTable extends JTable {
+class KunenaImporterTable extends JTable
+{
 	protected $_exists;
 
-	public function store($updateNulls = false) {
-		if (! $this->_exists)
-			$ret = $this->_db->insertObject ( $this->_tbl, $this, $this->_tbl_key );
+	public function store($updateNulls = false)
+	{
+		if (!$this->_exists)
+		{
+			$ret = $this->_db->insertObject($this->_tbl, $this, $this->_tbl_key);
+		}
 		else
-			$ret = $this->_db->updateObject ( $this->_tbl, $this, $this->_tbl_key );
-		if (! $ret) {
-			$this->setError ( get_class ( $this ) . '::store failed - ' . $this->_db->getErrorMsg () );
+		{
+			$ret = $this->_db->updateObject($this->_tbl, $this, $this->_tbl_key);
+		}
+
+		if (!$ret)
+		{
+			$this->setError(get_class($this) . '::store failed - ' . $this->_db->getErrorMsg());
 		}
 
 		return $ret;
 	}
 
-	public function exists($exists = null) {
+	public function exists($exists = null)
+	{
 		$return = $this->_exists;
-		if ($exists !== null) $this->_exists = $exists;
+
+		if ($exists !== null)
+		{
+			$this->_exists = $exists;
+		}
+
 		return $return;
 	}
 
-	public function load($keys = null, $reset = true) {
+	public function load($keys = null, $reset = true)
+	{
 		$ret = parent::load($keys, $reset);
+
 		if ($ret === true)
+		{
 			$this->_exists = true;
+		}
+
 		return $ret;
 	}
 }
 
-class KunenaImporterTableExtUser extends KunenaImporterTable {
+class KunenaImporterTableExtUser extends KunenaImporterTable
+{
 	var $extid = null;
 	var $extusername = null;
 	var $id = null;
@@ -60,23 +81,32 @@ class KunenaImporterTableExtUser extends KunenaImporterTable {
 	var $conflict = null;
 	var $error = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunenaimporter_users', 'extid', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunenaimporter_users', 'extid', $database);
 	}
 
-	public function check() {
+	public function check()
+	{
 		return true;
 	}
 
-	public function loadIdMap($list) {
-		if (empty($list)) return array();
+	public function loadIdMap($list)
+	{
+		if (empty($list))
+		{
+			return array();
+		}
+
 		$list = implode(',', $list);
-		$this->_db->setQuery ( "SELECT id, extid, lastvisitDate FROM #__kunenaimporter_users WHERE extid IN ({$list})" );
+		$this->_db->setQuery("SELECT id, extid, lastvisitDate FROM #__kunenaimporter_users WHERE extid IN ({$list})");
+
 		return $this->_db->loadObjectList('extid');
 	}
 }
 
-class KunenaImporterTableAnnouncements extends KunenaImporterTable {
+class KunenaImporterTableAnnouncements extends KunenaImporterTable
+{
 	var $id = null;
 	var $title = null;
 	var $sdescription = null;
@@ -86,12 +116,14 @@ class KunenaImporterTableAnnouncements extends KunenaImporterTable {
 	var $ordering = null;
 	var $showdate = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_announcement', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_announcement', 'id', $database);
 	}
 }
 
-class KunenaImporterTableAttachments extends KunenaImporterTable {
+class KunenaImporterTableAttachments extends KunenaImporterTable
+{
 	var $id = null;
 	var $mesid = null;
 	var $userid = null;
@@ -104,17 +136,24 @@ class KunenaImporterTableAttachments extends KunenaImporterTable {
 	var $filename_real = null;
 	var $caption = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_attachments', 'mesid', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_attachments', 'mesid', $database);
 	}
 
-	public function check() {
-		if (!$this->filename_real) $this->filename_real = $this->filename;
+	public function check()
+	{
+		if (!$this->filename_real)
+		{
+			$this->filename_real = $this->filename;
+		}
+
 		return true;
 	}
 }
 
-class KunenaImporterTableTopics extends KunenaImporterTable {
+class KunenaImporterTableTopics extends KunenaImporterTable
+{
 	var $id = null;
 	var $category_id = null;
 	var $subject = null;
@@ -139,12 +178,14 @@ class KunenaImporterTableTopics extends KunenaImporterTable {
 	var $last_post_guest_name = null;
 	var $params = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_topics', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_topics', 'id', $database);
 	}
 }
 
-class KunenaImporterTableCategories extends KunenaImporterTable {
+class KunenaImporterTableCategories extends KunenaImporterTable
+{
 	var $id = null;
 	var $parent_id = null;
 	var $name = null;
@@ -176,22 +217,25 @@ class KunenaImporterTableCategories extends KunenaImporterTable {
 	var $accesstype = 'joomla.group';
 	var $params = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_categories', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_categories', 'id', $database);
 	}
 }
 
-
-class KunenaImporterTableFavorites extends KunenaImporterTable {
+class KunenaImporterTableFavorites extends KunenaImporterTable
+{
 	var $thread = null;
 	var $userid = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_favorites', 'thread', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_favorites', 'thread', $database);
 	}
 }
 
-class KunenaImporterTableMessages extends KunenaImporterTable {
+class KunenaImporterTableMessages extends KunenaImporterTable
+{
 	var $id = null;
 	var $parent = null;
 	var $thread = null;
@@ -212,113 +256,133 @@ class KunenaImporterTableMessages extends KunenaImporterTable {
 	var $modified_time = null;
 	var $modified_reason = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_messages', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_messages', 'id', $database);
 	}
 }
 
-class KunenaImporterTableMessages_Text extends KunenaImporterTable {
+class KunenaImporterTableMessages_Text extends KunenaImporterTable
+{
 	var $mesid = null;
 	var $message = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_messages_text', 'mesid', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_messages_text', 'mesid', $database);
 	}
 }
 
-class KunenaImporterTableModeration extends KunenaImporterTable {
+class KunenaImporterTableModeration extends KunenaImporterTable
+{
 	var $catid = null;
 	var $userid = null;
 	var $future1 = null;
 	var $future2 = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_moderation', 'catid', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_moderation', 'catid', $database);
 	}
 }
 
-class KunenaImporterTablePolls extends KunenaImporterTable {
+class KunenaImporterTablePolls extends KunenaImporterTable
+{
 	var $id = null;
 	var $title = null;
 	var $threadid = null;
 	var $polltimetolive = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_polls', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_polls', 'id', $database);
 	}
 }
 
-class KunenaImporterTablePollsOptions extends KunenaImporterTable {
+class KunenaImporterTablePollsOptions extends KunenaImporterTable
+{
 	var $id = null;
 	var $pollid = null;
 	var $text = null;
 	var $votes = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_polls_options', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_polls_options', 'id', $database);
 	}
 }
 
-class KunenaImporterTablePollsUsers extends KunenaImporterTable {
+class KunenaImporterTablePollsUsers extends KunenaImporterTable
+{
 	var $pollid = null;
 	var $userid = null;
 	var $votes = null;
 	var $lasttime = null;
 	var $lastvote = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_polls_users', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_polls_users', 'id', $database);
 	}
 }
 
-class KunenaImporterTableRanks extends KunenaImporterTable {
+class KunenaImporterTableRanks extends KunenaImporterTable
+{
 	var $rank_id = null;
 	var $rank_title = null;
 	var $rank_min = null;
 	var $rank_special = null;
 	var $rank_image = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_ranks', 'rank_id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_ranks', 'rank_id', $database);
 	}
 }
 
-class KunenaImporterTableSessions extends KunenaImporterTable {
+class KunenaImporterTableSessions extends KunenaImporterTable
+{
 	var $userid = null;
 	var $allowed = null;
 	var $lasttime = null;
 	var $readtopics = null;
 	var $currvisit = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_sessions', 'userid', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_sessions', 'userid', $database);
 	}
 }
 
-class KunenaImporterTableSmilies extends KunenaImporterTable {
+class KunenaImporterTableSmilies extends KunenaImporterTable
+{
 	var $id = null;
 	var $code = null;
 	var $location = null;
 	var $greylocation = null;
 	var $emoticonbar = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_smileys', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_smileys', 'id', $database);
 	}
 }
 
-class KunenaImporterTableThankYou extends KunenaImporterTable {
+class KunenaImporterTableThankYou extends KunenaImporterTable
+{
 	var $postid = null;
 	var $userid = null;
 	var $targetuserid = null;
 	var $time = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_thankyou', 'thread', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_thankyou', 'thread', $database);
 	}
 }
 
-class KunenaImporterTableUserProfile extends KunenaImporterTable {
+class KunenaImporterTableUserProfile extends KunenaImporterTable
+{
 	var $userid = null;
 	var $view = null;
 	var $signature = null;
@@ -357,12 +421,14 @@ class KunenaImporterTableUserProfile extends KunenaImporterTable {
 	var $hideEmail = null;
 	var $showOnline = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_users', 'userid', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_users', 'userid', $database);
 	}
 }
 
-class KunenaImporterTableUsersBanned extends KunenaImporterTable {
+class KunenaImporterTableUsersBanned extends KunenaImporterTable
+{
 	var $id = null;
 	var $userid = null;
 	var $ip = null;
@@ -377,12 +443,14 @@ class KunenaImporterTableUsersBanned extends KunenaImporterTable {
 	var $comments = null;
 	var $params = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_users_banned', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_users_banned', 'id', $database);
 	}
 }
 
-class KunenaImporterTableVersion extends KunenaImporterTable {
+class KunenaImporterTableVersion extends KunenaImporterTable
+{
 	var $id = null;
 	var $version = null;
 	var $versiondate = null;
@@ -391,12 +459,14 @@ class KunenaImporterTableVersion extends KunenaImporterTable {
 	var $versionname = null;
 	var $state = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_version', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_version', 'id', $database);
 	}
 }
 
-class KunenaImporterTableWhoIsOnline extends KunenaImporterTable {
+class KunenaImporterTableWhoIsOnline extends KunenaImporterTable
+{
 	var $id = null;
 	var $userid = null;
 	var $time = null;
@@ -409,7 +479,8 @@ class KunenaImporterTableWhoIsOnline extends KunenaImporterTable {
 	var $userip = null;
 	var $user = null;
 
-	public function __construct($database) {
-		parent::__construct ( '#__kunena_whoisonline', 'id', $database );
+	public function __construct($database)
+	{
+		parent::__construct('#__kunena_whoisonline', 'id', $database);
 	}
 }

@@ -1,15 +1,17 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die();
 
-class KunenaimporterState {
+class KunenaimporterState
+{
 	protected static $instance;
 
 	protected $component;
@@ -26,43 +28,60 @@ class KunenaimporterState {
 
 	protected $dirty = false;
 
-	public function __construct() {
+	public function __construct()
+	{
 		$this->component = JTable::getInstance('extension');
-		$success = $this->component->load(array('element'=>'com_kunenaimporter'));
-		if (!$success) {
+		$success         = $this->component->load(array('element' => 'com_kunenaimporter'));
+
+		if (!$success)
+		{
 			throw new RuntimeException('Importer component not found!', 500);
 		}
 
-		$this->state = new JRegistry($this->component->custom_data);
+		$this->state  = new JRegistry($this->component->custom_data);
 		$this->params = new JRegistry($this->component->params);
 	}
 
-	public function __destruct() {
-		if ($this->dirty) $this->save();
+	public function __destruct()
+	{
+		if ($this->dirty)
+		{
+			$this->save();
+		}
 	}
 
-	public function setParam($path, $value) {
+	public function setParam($path, $value)
+	{
 		$this->dirty = true;
+
 		return $this->params->set($path, $value);
 	}
 
-	public function getParam($path, $value = null) {
+	public function getParam($path, $value = null)
+	{
 		return $this->params->get($path, $value);
 	}
 
-	public function set($path, $value) {
+	public function set($path, $value)
+	{
 		$this->dirty = true;
+
 		return $this->state->set($path, $value);
 	}
 
-	public function get($path, $value = null) {
+	public function get($path, $value = null)
+	{
 		return $this->state->get($path, $value);
 	}
 
-	public function save() {
-		if ($this->dirty === false) return true;
+	public function save()
+	{
+		if ($this->dirty === false)
+		{
+			return true;
+		}
 
-		$this->component->params = $this->params->toString();
+		$this->component->params      = $this->params->toString();
 		$this->component->custom_data = $this->state->toString();
 
 		$this->dirty = false;
@@ -82,8 +101,10 @@ class KunenaimporterState {
 	/**
 	 * @return KunenaimporterState
 	 */
-	public static function getInstance() {
-		if (!static::$instance) {
+	public static function getInstance()
+	{
+		if (!static::$instance)
+		{
 			static::$instance = new KunenaimporterState;
 		}
 

@@ -1,34 +1,43 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die();
 
 require_once __DIR__ . '/base.php';
 
-class KunenaimporterExportDiscussions extends KunenaimporterExportBase {
+class KunenaimporterExportDiscussions extends KunenaimporterExportBase
+{
 	/**
 	 * Extension name ([a-z0-9_], wihtout 'com_' prefix)
+	 *
 	 * @var string
 	 */
 	public $extname = 'discussions';
+
 	/**
 	 * Display name
+	 *
 	 * @var string
 	 */
 	public $exttitle = 'Discussions';
+
 	/**
 	 * Minimum required version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmin = '1.3';
+
 	/**
 	 * Maximum accepted version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmax = null;
@@ -36,19 +45,27 @@ class KunenaimporterExportDiscussions extends KunenaimporterExportBase {
 	/**
 	 * Get Discussions version
 	 */
-	public function getVersion() {
+	public function getVersion()
+	{
 		$query = "SELECT version FROM `#__discussions_meta` WHERE id='1'";
 		$this->ext_database->setQuery($query);
+
 		return $this->ext_database->loadResult();
 	}
 
-	public function countConfig() {
+	public function countConfig()
+	{
 		return 1;
 	}
 
-	public function &exportConfig($start=0, $limit=0) {
+	public function &exportConfig($start = 0, $limit = 0)
+	{
 		$config = array();
-		if ($start) return $config;
+
+		if ($start)
+		{
+			return $config;
+		}
 
 		// FIX ME: the default config values are stored in JPATH_ADMINISTRATOR . "/components/com_{$this->extname}/config.xml";
 		// but when you change these value i don't where the data are stored, there is no table in database for that !
@@ -230,14 +247,16 @@ class KunenaimporterExportDiscussions extends KunenaimporterExportBase {
 		// $config['topic_subscriptions'] = null;
 		// $config['pubprofile'] = null;
 		// $config['thankyou_max'] = null;
-		$result = array('1'=>$config);
-		return $result;
+		$result = array('1' => $config);
 
+		return $result;
 	}
 
-	public function countCategories() {
-		$query="SELECT COUNT(*) FROM #__discussions_categories";
+	public function countCategories()
+	{
+		$query = "SELECT COUNT(*) FROM #__discussions_categories";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -253,10 +272,12 @@ class KunenaimporterExportDiscussions extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportCategories($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportCategories($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			id AS id,
 			parent_id AS parent_id,
 			name AS name,
@@ -283,22 +304,28 @@ class KunenaimporterExportDiscussions extends KunenaimporterExportBase {
 			last_entry_date AS time_last_msg
 		FROM #__discussions_categories
 		ORDER BY id";
+
 		$result = $this->getExportData($query, $start, $limit, 'id');
-		foreach($result as &$row) {
+
+		foreach ($result as &$row)
+		{
 			$this->parseText($row->name);
 			$this->parseBBCode($row->description);
 			$this->parseBBCode($row->headerdesc);
 			$this->parseText($row->class_sfx);
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of messages to be exported
 	 */
-	public function countMessages() {
+	public function countMessages()
+	{
 		$query = "SELECT COUNT(*) FROM #__discussions_messages";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -310,10 +337,12 @@ class KunenaimporterExportDiscussions extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportMessages($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportMessages($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			id AS id,
 			parent_id AS parent,
 			thread AS thread,
@@ -336,22 +365,27 @@ class KunenaimporterExportDiscussions extends KunenaimporterExportBase {
 			message AS message
 		FROM #__discussions_messages";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as &$row) {
+
+		foreach ($result as &$row)
+		{
 			$this->parseText($row->name);
 			$this->parseText($row->email);
 			$this->parseText($row->subject);
 			$this->parseText($row->modified_reason);
 			$this->parseBBCode($row->message);
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of user profiles to be exported
 	 */
-	public function countUserProfile() {
+	public function countUserProfile()
+	{
 		$query = "SELECT COUNT(*) FROM #__discussions_users";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -364,10 +398,12 @@ class KunenaimporterExportDiscussions extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportUserProfile($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportUserProfile($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			id AS userid,
 			'flat' AS view,
 			signature AS signature,
@@ -417,6 +453,7 @@ class KunenaimporterExportDiscussions extends KunenaimporterExportBase {
 			$this->parseText($row->personalText);
 			// Parse also all social data
 		}*/
+
 		return $result;
 	}
 }

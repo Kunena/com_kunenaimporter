@@ -1,89 +1,113 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die();
 
 require_once __DIR__ . '/base.php';
 
-class KunenaimporterExportJoobb extends KunenaimporterExportBase {
+class KunenaimporterExportJoobb extends KunenaimporterExportBase
+{
 	/**
 	 * Extension name ([a-z0-9_], wihtout 'com_' prefix)
+	 *
 	 * @var string
 	 */
 	public $extname = 'joobb';
+
 	/**
 	 * Display name
+	 *
 	 * @var string
 	 */
 	public $exttitle = 'Joo!BB';
+
 	/**
 	 * Minimum required version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmin = '1.0.0';
+
 	/**
 	 * Maximum accepted version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmax = null;
 
-	public function countConfig() {
+	public function countConfig()
+	{
 		return 1;
 	}
 
 	/**
 	 * Get component version
 	 */
-	public function getVersion() {
+	public function getVersion()
+	{
 		$query = "SELECT version FROM `#__joobb_updates`";
 		$this->ext_database->setQuery($query);
-		return substr($this->ext_database->loadResult(),0 ,5);
+
+		return substr($this->ext_database->loadResult(), 0, 5);
 	}
 
 	/**
 	 * Get JooBB configuration
 	 */
-	public function &getConfig() {
-		if (empty($this->config)) {
+	public function &getConfig()
+	{
+		if (empty($this->config))
+		{
 			$query = "SELECT board_settings,feed_settings,view_settings,user_settings_defaults,attachment_settings FROM `#__joobb_configs`";
 			$this->ext_database->setQuery($query);
 			$config = $this->ext_database->loadObjectList();
 
 			$config_options = array();
 
-			foreach($config as $opt) {
-				foreach($opt as $value) {
+			foreach ($config as $opt)
+			{
+				foreach ($opt as $value)
+				{
 					$config_options[] = preg_split('/[\r\n]+/', $value, -1, PREG_SPLIT_NO_EMPTY);
 				}
 			}
 
 			$config_settings = new stdClass();
 
-			foreach($config_options as $options) {
-				foreach($options as $value) {
-					$tmp = explode('=',$value);
-					$config_settings->$tmp[0] =$tmp[1];
+			foreach ($config_options as $options)
+			{
+				foreach ($options as $value)
+				{
+					$tmp                      = explode('=', $value);
+					$config_settings->$tmp[0] = $tmp[1];
 				}
 			}
 
 			$this->config = $config;
 		}
+
 		return $this->config;
 	}
 
-	public function &exportConfig($start=0, $limit=0) {
+	public function &exportConfig($start = 0, $limit = 0)
+	{
 		$config = array();
-		if ($start) return $config;
+
+		if ($start)
+		{
+			return $config;
+		}
 
 		$JooBBConfig = $this->getConfig();
 
-		$config['id'] = 1;
+		$config['id']          = 1;
 		$config['board_title'] = $JooBBConfig->board_name;
 		// $config['email'] = null;
 		// $config['board_offline'] = null;
@@ -91,8 +115,8 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 		// $config['offline_message'] = null;
 		$config['enablerss'] = $JooBBConfig->enable_feeds;
 		// $config['enablepdf'] = null;
-		$config['threads_per_page'] = $JooBBConfig->topics_per_page;
-		$config['messages_per_page'] = $JooBBConfig->posts_per_page;
+		$config['threads_per_page']         = $JooBBConfig->topics_per_page;
+		$config['messages_per_page']        = $JooBBConfig->posts_per_page;
 		$config['messages_per_page_search'] = $JooBBConfig->search_results_per_page;
 		// $config['showhistory'] = null;
 		// $config['historylimit'] = null;
@@ -140,7 +164,7 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 		// $config['allowimageregupload'] = null;
 		// $config['imageheight'] = null;
 		// $config['imagewidth'] = null;
-		$config['imagesize'] = $JooBBConfig->attachment_max_file_size;
+		$config['imagesize']       = $JooBBConfig->attachment_max_file_size;
 		$config['allowfileupload'] = $JooBBConfig->enable_attachments;
 		// $config['allowfileregupload'] = null;
 		// $config['filetypes'] = null;
@@ -260,19 +284,20 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 		// $config['topic_subscriptions'] = null;
 		// $config['pubprofile'] = null;
 		// $config['thankyou_max'] = null;
-		$result = array('1'=>$config);
+		$result = array('1' => $config);
 
 		return $result;
-
 	}
 
 	/**
 	 * Count total number of categories to be exported
 	 */
-	public function countCategories() {
+	public function countCategories()
+	{
 		$query = "SELECT COUNT(*) FROM #__joobb_categories";
 		$count = $this->getCount($query);
-		$query="SELECT COUNT(*) FROM #__joobb_forums";
+		$query = "SELECT COUNT(*) FROM #__joobb_forums";
+
 		return $count + $this->getCount($query);
 	}
 
@@ -288,13 +313,15 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportCategories($start = 0, $limit = 0) {
+	public function &exportCategories($start = 0, $limit = 0)
+	{
 		$query = "SELECT MAX(id) FROM #__joobb_forums";
 		$this->ext_database->setQuery($query);
 		$maxboard = (int) $this->ext_database->loadResult();
-		$query = "(SELECT
+		$query    = "(SELECT
 			id+{$maxboard} AS id,
 			name AS name,
 			0 AS parent_id,
@@ -330,26 +357,32 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 		FROM #__joobb_forums AS f
 		LEFT JOIN #__joobb_categories AS cat ON f.id_cat=cat.id)
 		ORDER BY id";
-		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as &$row) {
+		$result   = $this->getExportData($query, $start, $limit);
+
+		foreach ($result as &$row)
+		{
 			$this->parseText($row->name);
 			$this->parseBBCode($row->description);
 			$this->parseBBCode($row->headerdesc);
 			$this->parseText($row->class_sfx);
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of messages to be exported
 	 */
-	public function countMessages() {
+	public function countMessages()
+	{
 		$query = "SELECT COUNT(*) FROM #__joobb_posts";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
-	public function &exportMessages($start = 0, $limit = 0) {
+	public function &exportMessages($start = 0, $limit = 0)
+	{
 		$query = "SELECT
 			p.id AS id,
 			u.username AS name,
@@ -371,16 +404,17 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 
 		$result = $this->getExportData($query, $start, $limit, 'id');
 
-
 		return $result;
 	}
 
 	/**
 	 * Count total number of ranks to be exported
 	 */
-	public function countRanks() {
+	public function countRanks()
+	{
 		$query = "SELECT COUNT(*) FROM #__joobb_ranks";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -393,10 +427,12 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportRanks($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportRanks($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			id AS rank_id,
 			name AS rank_title,
 			min_posts AS rank_min,
@@ -405,20 +441,25 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 		FROM #__joobb_ranks
 		ORDER BY rank_id";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as $rank) {
+
+		foreach ($result as $rank)
+		{
 			$this->parseText($rank->rank_title);
 			// Full path to the original file
 			$rank->copyfile = JPATH_ROOT . "/components/components/com_joobb/assets/templates/joobb/themes/{$rank->rank_image}";
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of attachments to be exported
 	 */
-	public function countAttachments() {
+	public function countAttachments()
+	{
 		$query = "SELECT COUNT(*) FROM #__joobb_attachments";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -431,10 +472,12 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportAttachments($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportAttachments($start = 0, $limit = 0)
+	{
+		$query    = "SELECT
 			id AS id,
 			id_post AS mesid,
 			id_user AS userid,
@@ -445,20 +488,25 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 			file_name AS filename
 		FROM #__joobb_attachments
 		ORDER BY id";
-		$result = $this->getExportData($query, $start, $limit, 'id');
-		$copypath = JPATH_ROOT.'/media/joobb/attachments';
-		foreach($result as &$row) {
+		$result   = $this->getExportData($query, $start, $limit, 'id');
+		$copypath = JPATH_ROOT . '/media/joobb/attachments';
+
+		foreach ($result as &$row)
+		{
 			// Full path to the original file
 			$row->copyfile = "{$copypath}/{$row->filename}";
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of subscription items to be exported
 	 */
-	public function countSubscriptions() {
+	public function countSubscriptions()
+	{
 		$query = "SELECT COUNT(*) FROM #__joobb_topics_subscriptions";
+
 		return $this->getCount($query);
 	}
 
@@ -470,25 +518,30 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportSubscriptions($start = 0, $limit = 0) {
+	public function &exportSubscriptions($start = 0, $limit = 0)
+	{
 		// future1 = notify status (1=message sent)
-		$query = "SELECT
+		$query  = "SELECT
 			id_topic AS thread,
 			id_user AS userid,
 			0 AS future1
 		FROM #__joobb_topics_subscriptions";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of user profiles to be exported
 	 */
-	public function countUserProfile() {
+	public function countUserProfile()
+	{
 		$query = "SELECT COUNT(*) FROM #__joobb_users";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -501,10 +554,12 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportUserProfile($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportUserProfile($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			u.id AS userid,
 			'flat' AS view,
 			ucm.signature AS signature,
@@ -548,16 +603,19 @@ class KunenaimporterExportJoobb extends KunenaimporterExportBase {
 		ORDER BY userid";
 		$result = $this->getExportData($query, $start, $limit, 'userid');
 
-		foreach($result as &$row) {
-			if ($row->avatar) {
+		foreach ($result as &$row)
+		{
+			if ($row->avatar)
+			{
 				// Full path to the original file
 				$row->copyfile = JPATH_ROOT . "/media/joocm/{$row->userid}/{$row->avatar}";
 			}
+
 			$this->parseBBCode($row->signature);
 			$this->parseText($row->personalText);
 			// Parse also all social data
 		}
+
 		return $result;
 	}
-
 }

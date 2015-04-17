@@ -1,39 +1,50 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die();
 
 require_once __DIR__ . '/base.php';
 
-class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
+class KunenaimporterExportSmf2 extends KunenaimporterExportBase
+{
 	/**
 	 * Extension name ([a-z0-9_], wihtout 'com_' prefix)
+	 *
 	 * @var string
 	 */
 	public $extname = 'smf2';
+
 	/**
 	 * Display name
+	 *
 	 * @var string
 	 */
 	public $exttitle = 'SMF2';
+
 	/**
 	 * External application
+	 *
 	 * @var bool
 	 */
 	public $external = true;
+
 	/**
 	 * Minimum required version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmin = '2.0 RC3';
+
 	/**
 	 * Maximum accepted version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmax = '2.0.999';
@@ -45,83 +56,108 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 	 * Detect if component exists
 	 *
 	 * @param mixed $path
+	 *
 	 * @return bool
 	 */
-	public function detectComponent($path = null) {
-		if ($path === null) $path = $this->basepath;
+	public function detectComponent($path = null)
+	{
+		if ($path === null)
+		{
+			$path = $this->basepath;
+		}
+
 		// Make sure that configuration file exist, but check also something else
 		if (!JFile::exists("{$path}/Settings.php")
-			|| !JFile::exists("{$path}/Sources/BoardIndex.php")) {
+			|| !JFile::exists("{$path}/Sources/BoardIndex.php"))
+		{
 			return false;
 		}
+
 		return true;
 	}
 
 	/**
 	 * Get database object
 	 */
-	public function getDatabase() {
-		$config = $this->getDBConfig();
+	public function getDatabase()
+	{
+		$config   = $this->getDBConfig();
 		$database = null;
-		if ($config) {
-			$app = JFactory::getApplication();
-			$option['driver'] = $app->getCfg('dbtype');
-			$option['host'] = $config['db_server'];
-			$option['user'] = $config['db_user'];
+
+		if ($config)
+		{
+			$app                = JFactory::getApplication();
+			$option['driver']   = $app->getCfg('dbtype');
+			$option['host']     = $config['db_server'];
+			$option['user']     = $config['db_user'];
 			$option['password'] = $config['db_passwd'];
 			$option['database'] = $config['db_name'];
-			$option['prefix'] = $config['db_prefix'];
-			$database = JDatabase::getInstance($option);
+			$option['prefix']   = $config['db_prefix'];
+			$database           = JDatabase::getInstance($option);
 		}
+
 		return $database;
 	}
 
 	/**
 	 * Get component version
 	 */
-	public function getVersion() {
-		$config = $this->getConfig();
+	public function getVersion()
+	{
+		$config  = $this->getConfig();
 		$version = isset($config['smfVersion']) ? $config['smfVersion']->value : '';
+
 		return $version;
 	}
 
-	protected function &getDBConfig() {
-		if (!$this->dbconfig) {
+	protected function &getDBConfig()
+	{
+		if (!$this->dbconfig)
+		{
 			require "{$this->basepath}/Settings.php";
 			$this->dbconfig = get_defined_vars();
 		}
+
 		return $this->dbconfig;
 	}
 
-	public function &getConfig() {
-		if (empty($this->config)) {
+	public function &getConfig()
+	{
+		if (empty($this->config))
+		{
 			$query = "SELECT variable, value FROM #__settings";
 			$this->ext_database->setQuery($query);
-			$this->config = $this->ext_database->loadObjectList ('variable');
+			$this->config = $this->ext_database->loadObjectList('variable');
 		}
+
 		return $this->config;
 	}
 
-	public function countConfig() {
+	public function countConfig()
+	{
 		return 1;
 	}
 
-	public function &exportConfig($start = 0, $limit = 0) {
+	public function &exportConfig($start = 0, $limit = 0)
+	{
 		$config = array();
+
 		if ($start)
+		{
 			return $config;
+		}
 
 		$dbconfig = $this->getDBConfig();
-		$query = "SELECT variable, value FROM #__settings";
+		$query    = "SELECT variable, value FROM #__settings";
 		$this->ext_database->setQuery($query);
-		$result = $this->ext_database->loadObjectList ('variable');
+		$result = $this->ext_database->loadObjectList('variable');
 
 		$config['id'] = 1;
 
-		$config['board_title'] = $dbconfig['mbname'];
-		$config['email'] = $dbconfig['webmaster_email'];
-		$config['board_offline'] = (bool)$dbconfig['maintenance'];
-		$config['board_ofset'] = $result['time_offset']->value; // + default_timezone
+		$config['board_title']     = $dbconfig['mbname'];
+		$config['email']           = $dbconfig['webmaster_email'];
+		$config['board_offline']   = (bool) $dbconfig['maintenance'];
+		$config['board_ofset']     = $result['time_offset']->value; // + default_timezone
 		$config['offline_message'] = "<h1>{$dbconfig['mmessage']}</h1><p>{$dbconfig['mmessage']}</p>";
 		// $config['enablerss'] = null;
 		// $config['enablepdf'] = null;
@@ -172,9 +208,9 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 		// $config['avatarsize'] = null;
 		$config['allowimageupload'] = $result['attachmentEnable']->value;
 		// $config['allowimageregupload'] = null;
-		$config['imageheight'] = $result['max_image_height']->value;
-		$config['imagewidth'] = $result['max_image_width']->value;
-		$config['imagesize'] = $result['attachmentSizeLimit']->value;
+		$config['imageheight']     = $result['max_image_height']->value;
+		$config['imagewidth']      = $result['max_image_width']->value;
+		$config['imagesize']       = $result['attachmentSizeLimit']->value;
 		$config['allowfileupload'] = $result['attachmentEnable']->value;
 		// $config['allowfileregupload'] = null;
 		// $config['filetypes'] = null;
@@ -259,7 +295,7 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 		// $config['imagemimetypes'] = null;
 		// $config['imagequality'] = null;
 		$config['thumbheight'] = $result['attachmentThumbHeight']->value;
-		$config['thumbwidth'] = $result['attachmentThumbWidth']->value;
+		$config['thumbwidth']  = $result['attachmentThumbWidth']->value;
 		// $config['hideuserprofileinfo'] = null;
 		// $config['integration_access'] = null;
 		// $config['integration_login'] = null;
@@ -294,26 +330,32 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 		// $config['topic_subscriptions'] = null;
 		// $config['pubprofile'] = null;
 		// $config['thankyou_max'] = null;
-		$result = array ('1' => $config);
+		$result = array('1' => $config);
+
 		return $result;
 	}
 
-	public function countCategories() {
+	public function countCategories()
+	{
 		static $count = false;
-		if ($count === false) {
+
+		if ($count === false)
+		{
 			$query = "SELECT COUNT(*) FROM #__categories";
 			$count = $this->getCount($query);
 			$query = "SELECT COUNT(*) FROM #__boards";
 			$count += $this->getCount($query);
 		}
+
 		return $count;
 	}
 
-	public function &exportCategories($start = 0, $limit = 0) {
+	public function &exportCategories($start = 0, $limit = 0)
+	{
 		$query = "SELECT MAX(id_board) FROM #__boards";
 		$this->ext_database->setQuery($query);
 		$maxboard = (int) $this->ext_database->loadResult();
-		$query = "(SELECT
+		$query    = "(SELECT
 			id_board AS id,
 			IF(id_parent,id_parent,id_cat+{$maxboard}) AS parent_id,
 			name AS name,
@@ -376,21 +418,27 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 			0 AS numTopics,
 			0 AS time_last_msg
 		FROM #__categories ORDER BY id)";
-		$result = $this->getExportData($query, $start, $limit, 'id');
-		foreach($result as &$row) {
-			$row->name = $this->prep($row->name);
+		$result   = $this->getExportData($query, $start, $limit, 'id');
+
+		foreach ($result as &$row)
+		{
+			$row->name        = $this->prep($row->name);
 			$row->description = $this->prep($row->description);
 		}
+
 		return $result;
 	}
 
-	public function countMessages() {
+	public function countMessages()
+	{
 		$query = "SELECT COUNT(*) FROM #__messages";
+
 		return $this->getCount($query);
 	}
 
-	public function &exportMessages($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportMessages($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			m.id_msg AS id,
 			IF(m.id_msg=t.id_first_msg,0,t.id_first_msg) AS parent,
 			t.id_first_msg AS thread,
@@ -416,19 +464,26 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 		LEFT JOIN #__members AS u ON m.id_member = u.id_member
 		ORDER BY m.id_msg";
 		$result = $this->getExportData($query, $start, $limit, 'id');
-		foreach($result as &$row) {
+
+		foreach ($result as &$row)
+		{
 			$row->subject = $this->prep($row->subject);
 			$row->message = $this->prep($row->message);
 		}
+
 		return $result;
 	}
 
-	public function countSessions() {
+	public function countSessions()
+	{
 		$query = "SELECT COUNT(*) FROM #__members WHERE last_login>0";
+
 		return $this->getCount($query);
 	}
-	public function &exportSessions($start = 0, $limit = 0) {
-		$query = "SELECT
+
+	public function &exportSessions($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			id_member AS userid,
 			NULL AS allowed,
 			last_login AS lasttime,
@@ -437,31 +492,40 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 		FROM #__members
 		WHERE last_login>0";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
-	public function countSubscriptions() {
+	public function countSubscriptions()
+	{
 		$query = "SELECT COUNT(*) FROM #__log_notify";
+
 		return $this->getCount($query);
 	}
-	public function &exportSubscriptions($start = 0, $limit = 0) {
-		$query = "SELECT
+
+	public function &exportSubscriptions($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			t.id_first_msg AS thread,
 			s.id_member AS userid,
 			0 AS future1
 		FROM #__log_notify AS s
 		INNER JOIN #__topics AS t ON s.id_topic=t.id_topic";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
-	public function countUserProfile() {
+	public function countUserProfile()
+	{
 		$query = "SELECT COUNT(*) FROM #__members";
+
 		return $this->getCount($query);
 	}
 
-	public function &exportUserProfile($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportUserProfile($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			u.id_member AS userid,
 			'flat' AS view,
 			u.signature AS signature,
@@ -504,17 +568,27 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 		$result = $this->getExportData($query, $start, $limit, 'userid');
 
 		$config = $this->getConfig();
-		if (!empty($config['custom_avatar_enabled']->value)) {
-			$avatar_path = $config['custom_avatar_dir']->value;
-		} elseif (!empty($config['currentAttachmentUploadDir']->value)) {
+
+		if (!empty($config['custom_avatar_enabled']->value))
+		{
 			$avatar_path = $config['custom_avatar_dir']->value;
 		}
-		foreach($result as &$row) {
-			if ($row->avatar) {
-				if (stristr($row->avatar, 'http://')) {
+		elseif (!empty($config['currentAttachmentUploadDir']->value))
+		{
+			$avatar_path = $config['custom_avatar_dir']->value;
+		}
+
+		foreach ($result as &$row)
+		{
+			if ($row->avatar)
+			{
+				if (stristr($row->avatar, 'http://'))
+				{
 					// URLs are not supported
 					$row->avatar = '';
-				} else {
+				}
+				else
+				{
 					// Gallery
 					$row->avatar = "gallery/{$row->avatar}";
 				}
@@ -522,18 +596,22 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 
 			// Convert bbcode in signature
 			$row->signature = $this->prep($row->signature);
-			$row->location = $this->prep($row->location);
+			$row->location  = $this->prep($row->location);
 		}
+
 		return $result;
 	}
 
-	public function countUsers() {
+	public function countUsers()
+	{
 		$query = "SELECT COUNT(*) FROM #__members";
+
 		return $this->getCount($query);
 	}
 
-	public function &exportUsers($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportUsers($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			u.id_member AS extid,
 			u.member_name AS extusername,
 			u.real_name AS name,
@@ -548,10 +626,13 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 		FROM #__members AS u
 		ORDER BY u.id_member";
 		$result = $this->getExportData($query, $start, $limit, 'extid');
-		foreach($result as &$row) {
-			$row->name = html_entity_decode($row->name);
+
+		foreach ($result as &$row)
+		{
+			$row->name     = html_entity_decode($row->name);
 			$row->username = html_entity_decode($row->username);
 		}
+
 		return $result;
 	}
 
@@ -578,43 +659,58 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase {
 	}
 	*/
 
-	public function mapJoomlaUser($joomlauser) {
+	public function mapJoomlaUser($joomlauser)
+	{
 		$query = "SELECT id_member
 			FROM #__members WHERE member_name={$this->ext_database->Quote($joomlauser->username)}";
 
 		$this->ext_database->setQuery($query);
 		$result = intval($this->ext_database->loadResult());
+
 		return $result;
 	}
 
-	protected function &getAvatarGalleries() {
+	protected function &getAvatarGalleries()
+	{
 		static $galleries = false;
-		if ($galleries === false) {
-			$config = $this->getConfig();
-			$path = $config['avatar_directory']->value;
+
+		if ($galleries === false)
+		{
+			$config    = $this->getConfig();
+			$path      = $config['avatar_directory']->value;
 			$galleries = array();
-			$folders = JFolder::folders($path);
-			foreach ($folders as $folder) {
+			$folders   = JFolder::folders($path);
+
+			foreach ($folders as $folder)
+			{
 				$galleries[$folder] = "{$path}/{$folder}";
 			}
 		}
-		return $galleries;
-	}
-	public function countAvatarGalleries() {
-		return count($this->getAvatarGalleries());
-	}
-	public function &exportAvatarGalleries($start = 0, $limit = 0) {
-		$galleries = array_slice($this->getAvatarGalleries(), $start, $limit);
+
 		return $galleries;
 	}
 
-	protected function prep($s) {
+	public function countAvatarGalleries()
+	{
+		return count($this->getAvatarGalleries());
+	}
+
+	public function &exportAvatarGalleries($start = 0, $limit = 0)
+	{
+		$galleries = array_slice($this->getAvatarGalleries(), $start, $limit);
+
+		return $galleries;
+	}
+
+	protected function prep($s)
+	{
 		$s = html_entity_decode($s, ENT_COMPAT, 'UTF-8');
 		$s = preg_replace("/\r/", '', $s);
 		$s = preg_replace("/\n/", '', $s);
 		$s = preg_replace('/<br \/>/', "\n", $s);
 		$s = preg_replace('/\[s\]/', "[strike]", $s);
 		$s = preg_replace('/\[\/s\]/', "[/strike]", $s);
+
 		return $s;
 	}
 }

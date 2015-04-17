@@ -1,14 +1,15 @@
 <?php
 /**
  * Kunena Component
- * @package Kunena.Administrator.Template
- * @subpackage SyncUsers
+ *
+ * @package       Kunena.Administrator.Template
+ * @subpackage    SyncUsers
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
-defined ( '_JEXEC' ) or die ();
+defined('_JEXEC') or die ();
 
 /** @var KunenaAdminViewTools $this */
 
@@ -28,7 +29,7 @@ JText::script('COM_KUNENA_AJAXMODAL_ERROR_UNKNOWN_BODY');
 
 <form action="<?php echo KunenaRoute::_('administrator/index.php?option=com_kunena&view=tools') ?>" method="post" id="hiddenForm" name="hiddenForm">
 	<input type="hidden" name="task" value="recount" />
-	<?php echo JHtml::_( 'form.token' ); ?>
+	<?php echo JHtml::_('form.token'); ?>
 
 	<input type="hidden" name="polls" value="1" />
 	<input type="hidden" name="topics" value="1" />
@@ -45,6 +46,7 @@ JText::script('COM_KUNENA_AJAXMODAL_ERROR_UNKNOWN_BODY');
 	</div>
 	<div class="modal-body">
 		<p></p>
+
 		<div class="progress progress-striped">
 			<div class="bar"></div>
 		</div>
@@ -56,18 +58,18 @@ JText::script('COM_KUNENA_AJAXMODAL_ERROR_UNKNOWN_BODY');
 </div>
 
 <script>
-	(function($) {
-		$.fn.doRecount = function(href, data) {
+	(function ($) {
+		$.fn.doRecount = function (href, data) {
 			var $this = $(this);
 			var kunenaRequest = $.ajax({
-				type: 'POST',
-				url: href,
-				data: data,
+				type    : 'POST',
+				url     : href,
+				data    : data,
 				dataType: 'json',
-				context: this,
-				cache: false,
-				timeout: 180000, // 3 minutes
-				success: function(data, status) {
+				context : this,
+				cache   : false,
+				timeout : 180000, // 3 minutes
+				success : function (data, status) {
 					var $this = $(this);
 
 					if ('header' in data) {
@@ -97,7 +99,7 @@ JText::script('COM_KUNENA_AJAXMODAL_ERROR_UNKNOWN_BODY');
 					}
 					$this.find('.recount-close').removeAttr('disabled');
 				},
-				error: function(xhr, status, error) {
+				error   : function (xhr, status, error) {
 					var $this = $(this);
 					if (status == 'error' && error) {
 						$this.find('.modal-header h3').text(xhr.status + ' ' + error);
@@ -147,7 +149,7 @@ JText::script('COM_KUNENA_AJAXMODAL_ERROR_UNKNOWN_BODY');
 				});
 
 
-			data.format ='json';
+			data.format = 'json';
 			$target.doRecount(href, data);
 		});
 	})(window.jQuery);

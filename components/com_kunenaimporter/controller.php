@@ -1,11 +1,12 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die();
 
@@ -19,7 +20,8 @@ define('COM_KUNENAIMPORTER_BASEURL', JURI::base(true) . '/index.php?option=com_k
 /**
  * Kunena importer Controller
  */
-class KunenaImporterController extends JControllerLegacy {
+class KunenaImporterController extends JControllerLegacy
+{
 	/**
 	 * Hold a JInput object for easier access to the input variables.
 	 *
@@ -28,7 +30,8 @@ class KunenaImporterController extends JControllerLegacy {
 	 */
 	protected $input;
 
-	public function __construct($config = array()) {
+	public function __construct($config = array())
+	{
 		@set_time_limit(120);
 
 		$this->input = JFactory::getApplication()->input;
@@ -50,27 +53,44 @@ class KunenaImporterController extends JControllerLegacy {
 	/**
 	 * This task gets run first time user users component
 	 */
-	public function start() {
+	public function start()
+	{
 		$app = JFactory::getApplication();
-		if (!JSession::checkToken('request')) {
+
+		if (!JSession::checkToken('request'))
+		{
 			$app->enqueueMessage(JText::_('COM_KUNENAIMPORTER_ERROR_TOKEN'), 'error');
 			$this->redirectBack();
 		}
+
 		$state = KunenaimporterState::getInstance();
 		$state->setParam('path', '');
-		$forum = $this->input->getString('select', '');
-		$success = false;
+		$forum    = $this->input->getString('select', '');
+		$success  = false;
 		$exporter = null;
-		if ($forum) {
+
+		if ($forum)
+		{
 			$exporter = $this->getModel($forum, 'KunenaimporterExport');
-			if ($exporter) $success = $exporter->detectComponent();
-		}
-		if (!$success) {
-			$app->enqueueMessage(JText::sprintf("Component '%s' was not detected!", $exporter ? $exporter->exttitle : $forum), 'error');
-			if (!$exporter || !$exporter->external) $this->redirectBack();
+
+			if ($exporter)
+			{
+				$success = $exporter->detectComponent();
+			}
 		}
 
-		if ($state->getParam('extforum') != $forum) {
+		if (!$success)
+		{
+			$app->enqueueMessage(JText::sprintf("Component '%s' was not detected!", $exporter ? $exporter->exttitle : $forum), 'error');
+
+			if (!$exporter || !$exporter->external)
+			{
+				$this->redirectBack();
+			}
+		}
+
+		if ($state->getParam('extforum') != $forum)
+		{
 
 			$state->setParam('extforum', $forum);
 			$state->setParam('path', $exporter->getPath());
@@ -79,11 +99,14 @@ class KunenaImporterController extends JControllerLegacy {
 			$state->set('state', null);
 			$state->set('Users', null);
 			$importer = $this->getModel('import');
-			$options = $importer->getImportOptions();
-			foreach($options as $option) {
+			$options  = $importer->getImportOptions();
+
+			foreach ($options as $option)
+			{
 				$state->set($option, -1);
 			}
 		}
+
 		$state->save();
 
 		$this->setredirect('index.php?option=com_kunenaimporter');
@@ -91,24 +114,34 @@ class KunenaImporterController extends JControllerLegacy {
 		return true;
 	}
 
-	public function stopmapping() {
+	public function stopmapping()
+	{
 		$this->setredirect('index.php?option=com_kunenaimporter&view=users');
 	}
 
-	public function stopimport() {
+	public function stopimport()
+	{
 		$this->setredirect('index.php?option=com_kunenaimporter');
 	}
 
-	public function truncatetable() {
-		if (!$this->checkDependencies()) return;
+	public function truncatetable()
+	{
+		if (!$this->checkDependencies())
+		{
+			return;
+		}
 
 		$app = JFactory::getApplication();
 
-		$state = KunenaimporterState::getInstance();
+		$state     = KunenaimporterState::getInstance();
 		$newparams = $this->input->post->get('params', array(), 'array');
-		if (!empty($newparams)) {
-			foreach ($newparams as $param=>$value) {
-				if ($state->getParam($param) != $value) {
+
+		if (!empty($newparams))
+		{
+			foreach ($newparams as $param => $value)
+			{
+				if ($state->getParam($param) != $value)
+				{
 					$this->save();
 					break;
 				}
@@ -116,11 +149,14 @@ class KunenaImporterController extends JControllerLegacy {
 		}
 
 		$importer = $this->getModel('import');
-		$options = $importer->getImportOptions();
-		$params = $this->getParams();
-		$optlist = array();
-		foreach($options as $option) {
-			if (isset($params[$option])) {
+		$options  = $importer->getImportOptions();
+		$params   = $this->getParams();
+		$optlist  = array();
+
+		foreach ($options as $option)
+		{
+			if (isset($params[$option]))
+			{
 				$state->set($option, -1);
 				$importer->truncateData($option);
 				$optlist[] = $option;
@@ -131,12 +167,16 @@ class KunenaImporterController extends JControllerLegacy {
 		$this->setredirect('index.php?option=com_kunenaimporter');
 	}
 
-	public function truncatemap() {
-		if (!$this->checkDependencies()) return;
+	public function truncatemap()
+	{
+		if (!$this->checkDependencies())
+		{
+			return;
+		}
 
 		$importer = $this->getModel('import');
-		$importer->truncateData ('users');
-		$app = JFactory::getApplication();
+		$importer->truncateData('users');
+		$app   = JFactory::getApplication();
 		$state = KunenimporterState::getInstance();
 		$state->set('Users', -1);
 		$state->set('MapUsers', -1);
@@ -146,59 +186,83 @@ class KunenaImporterController extends JControllerLegacy {
 		$this->setredirect('index.php?option=com_kunenaimporter&view=users');
 	}
 
-	public function mapusers() {
-		if (!$this->checkDependencies()) return;
+	public function mapusers()
+	{
+		if (!$this->checkDependencies())
+		{
+			return;
+		}
 
 		$limit = 100;
 
 		$app = JFactory::getApplication();
 
 		$component = JComponentHelper::getComponent('com_kunenaimporter');
-		$params = $component->params;
-		$extforum = $params->get('extforum');
-		$exporter = $this->getModel($extforum ? $extforum : 'base', 'KunenaimporterExport');
-		$success = $exporter->detect();
-		$errormsg = $exporter->getError();
-		$importer = $this->getModel('import');
-		$state = KunenaimporterState::getInstance();
+		$params    = $component->params;
+		$extforum  = $params->get('extforum');
+		$exporter  = $this->getModel($extforum ? $extforum : 'base', 'KunenaimporterExport');
+		$success   = $exporter->detect();
+		$errormsg  = $exporter->getError();
+		$importer  = $this->getModel('import');
+		$state     = KunenaimporterState::getInstance();
 
 		if (!$success || $errormsg)
+		{
 			return;
+		}
 
-		$empty = array('start'=>0, 'all'=>0, 'new'=>0, 'conflict'=>0, 'failed'=>0, 'total'=>0);
+		$empty  = array('start' => 0, 'all' => 0, 'new' => 0, 'conflict' => 0, 'failed' => 0, 'total' => 0);
 		$result = $app->getUserState('com_kunenaimporter.MapUsersRes', $empty);
-		do {
+
+		do
+		{
 			$result = $importer->mapUsers($result, $limit);
 			$state->set('MapUsers', intval($result['all']));
 			$state->set('MapUsersRes', $result);
 			$timeout = $this->checkTimeout();
-		} while ($result['now'] && ! $timeout);
+		} while ($result['now'] && !$timeout);
 
-		if ($timeout) {
+		if ($timeout)
+		{
 			$view = '&view=mapusers';
-		} else {
+		}
+		else
+		{
 			$view = '&view=users';
 			$app->enqueueMessage("Mapped {$result['new']}/{$result['total']} unmapped users. Conflicts: {$result['conflict']}. Errors: {$result['failed']}.");
 			$state->set('MapUsers', 0);
 			$state->set('MapUsersRes', $empty);
 		}
+
 		$this->setredirect('index.php?option=com_kunenaimporter' . $view);
 	}
 
-	public function selectuser() {
-		if (!$this->checkDependencies()) return;
-
-		$extid = $this->input->getInt('extid', 0);
-		$cid = $this->input->post->get('cid', array(0), 'array');
-		$userdata['id'] = array_shift($cid);
-		if ($userdata['id'] == 'NEW') {
-			$userdata['id'] = 0;
-		} elseif (!intval($userdata['id'])) {
-			$this->setredirect('index.php?option=com_kunenaimporter&view=users');
+	public function selectuser()
+	{
+		if (!$this->checkDependencies())
+		{
 			return;
-		} elseif ($userdata['id'] < 0) {
+		}
+
+		$extid          = $this->input->getInt('extid', 0);
+		$cid            = $this->input->post->get('cid', array(0), 'array');
+		$userdata['id'] = array_shift($cid);
+
+		if ($userdata['id'] == 'NEW')
+		{
+			$userdata['id'] = 0;
+		}
+		elseif (!intval($userdata['id']))
+		{
+			$this->setredirect('index.php?option=com_kunenaimporter&view=users');
+
+			return;
+		}
+		elseif ($userdata['id'] < 0)
+		{
 			$userdata['id'] = $this->input->getInt('userid', 0);
 		}
+
 		$replace = $this->input->getInt('replace', 0);
 
 		require_once __DIR__ . '/models/kunena.php';
@@ -207,40 +271,66 @@ class KunenaImporterController extends JControllerLegacy {
 		$extuser = JTable::getInstance('ExtUser', 'KunenaImporterTable');
 		$extuser->load($extid);
 		$success = true;
-		$oldid = $extuser->id;
-		if ($oldid > 0) $importer->updateUserData($oldid, -$extid);
-		if ($userdata['id'] == 0) {
+		$oldid   = $extuser->id;
+
+		if ($oldid > 0)
+		{
+			$importer->updateUserData($oldid, -$extid);
+		}
+
+		if ($userdata['id'] == 0)
+		{
 			$userdata['id'] = $importer->createUser($extuser);
-			if (!is_numeric($userdata ['id'])) {
+
+			if (!is_numeric($userdata ['id']))
+			{
 				$this->setredirect('index.php?option=com_kunenaimporter&view=users', $userdata['id'], 'notice');
+
 				return;
 			}
 		}
-		if ($userdata['id'] > 0) $success = $importer->updateUserData(-$extid, $userdata['id'], $replace);
-		if ($success && $extuser->save($userdata) === false) {
+
+		if ($userdata['id'] > 0)
+		{
+			$success = $importer->updateUserData(-$extid, $userdata['id'], $replace);
+		}
+
+		if ($success && $extuser->save($userdata) === false)
+		{
 			die("ERROR: Saving external data for {$userdata['username']} failed: " . $extuser->getError() . "<br />");
 			//$importer->updateUserData($userdata['id'], $oldid);
 		}
-		if (!$success) {
+
+		if (!$success)
+		{
 			$importer->updateUserData(-$extid, $oldid);
 		}
 
 		$this->setredirect('index.php?option=com_kunenaimporter&view=users');
 	}
 
-	public function importforum() {
-		if (!$this->checkDependencies()) return;
+	public function importforum()
+	{
+		if (!$this->checkDependencies())
+		{
+			return;
+		}
 
-		$limit = 500;
+		$limit   = 500;
 		$timeout = false;
 
-		$state = KunenaimporterState::getInstance();
+		$state     = KunenaimporterState::getInstance();
 		$newparams = $this->input->post->get('params', array(), 'array');
-		if (!empty($newparams)) {
-			foreach ($newparams as $param=>$value) {
-				if ($state->getParam($param) != $value) {
+
+		if (!empty($newparams))
+		{
+			foreach ($newparams as $param => $value)
+			{
+				if ($state->getParam($param) != $value)
+				{
 					$this->save();
 					$this->setredirect('index.php?option=com_kunenaimporter', 'Configuration saved. Please try again.', 'notice');
+
 					return;
 				}
 			}
@@ -248,100 +338,127 @@ class KunenaImporterController extends JControllerLegacy {
 
 		$extforum = $state->getParam('extforum');
 		$exporter = $this->getModel($extforum ? $extforum : 'base', 'KunenaimporterExport');
-		$success = $exporter->detect();
+		$success  = $exporter->detect();
 		$errormsg = $exporter->getError();
 		$importer = $this->getModel('import');
 
 		$options = $importer->getImportOptions();
-		$params = $this->getParams();
+		$params  = $this->getParams();
 
 		if (!$success || $errormsg)
+		{
 			return;
+		}
 
-		foreach($options as $option) {
-			$start = (int) $state->get($option);
+		foreach ($options as $option)
+		{
+			$start   = (int) $state->get($option);
 			$lastkey = $start > 0 ? (int) $state->get('lastkey' . $option) : 0;
-			if (isset($params[$option])) {
+
+			if (isset($params[$option]))
+			{
 				// Whether to truncate Joomla users table
 				$truncatejoomla = $exporter->external && $state->getParam('usermode') == 'external';
-				do {
-					if ($start < 0 || $params[$option]) {
+
+				do
+				{
+					if ($start < 0 || $params[$option])
+					{
 						$importer->truncateData($option, $truncatejoomla);
 						$params[$option] = $start = 0;
 					}
-					$data = $exporter->exportData($option, $start, $limit, $lastkey);
+
+					$data   = $exporter->exportData($option, $start, $limit, $lastkey);
 					$icount = $importer->importData($option, $data);
-					$count = count($data);
+					$count  = count($data);
 					$start += $count;
+
 					// Get the last key if it exists. Allows to speed up the queries consisting of primary key.
-					if (end($data) !== false) {
+					if (end($data) !== false)
+					{
 						$lastkey = key($data);
 					}
 
-					if ($option == 'createusers') {
-						$state->set('MapUsers', $state->get('MapUsers')+$icount);
+					if ($option == 'createusers')
+					{
+						$state->set('MapUsers', $state->get('MapUsers') + $icount);
 					}
+
 					$state->set($option, $start);
 					$state->set('lastkey' . $option, $lastkey);
 					$timeout = $this->checkTimeout();
+
 					unset($data);
-				} while($count && !$timeout);
+				}
+				while ($count && !$timeout);
 			}
 			if ($timeout)
+			{
 				break;
+			}
 		}
 
 		$message = null;
-		$view = '';
+		$view    = '';
+
 		if ($timeout)
+		{
 			$view = '&view=import';
-		else {
+		}
+		else
+		{
 			$message = "Import done!";
 		}
+
 		$state->set('state', $params);
 		$state->save();
 		$this->setredirect('index.php?option=com_kunenaimporter' . $view, $message);
-
-	/*
-		// Check errors
-		$query = "SELECT * FROM `#__kunenaimporter_users` WHERE userid=0 OR conflict>0 OR error!=''";
-		$db->setQuery($query);
-		$userlist = $db->loadObjectList();
-		if (count($userlist)) {
-			echo "<ul>";
-			foreach ($userlist as $user) {
-				echo "<li>";
-				if ($user->userid == 0) {
-					$error = JText::_($user->error);
-					echo "<b>SAVING USER FAILED:</b> $user->extname ($user->extuserid):  $error<br />";
-				} else {
-					echo "<b>USERNAME CONFLICT:</b> $user->extname ($user->extuserid): $user->userid == $user->conflict<br />";
+		/*
+			// Check errors
+			$query = "SELECT * FROM `#__kunenaimporter_users` WHERE userid=0 OR conflict>0 OR error!=''";
+			$db->setQuery($query);
+			$userlist = $db->loadObjectList();
+			if (count($userlist)) {
+				echo "<ul>";
+				foreach ($userlist as $user) {
+					echo "<li>";
+					if ($user->userid == 0) {
+						$error = JText::_($user->error);
+						echo "<b>SAVING USER FAILED:</b> $user->extname ($user->extuserid):  $error<br />";
+					} else {
+						echo "<b>USERNAME CONFLICT:</b> $user->extname ($user->extuserid): $user->userid == $user->conflict<br />";
+					}
+					echo "</li>";
 				}
-				echo "</li>";
+				echo "</ul>";
 			}
-			echo "</ul>";
-		}
-*/
+	*/
 	}
 
-	public function save() {
+	public function save()
+	{
 		$component = 'com_kunenaimporter';
 
-		$table = JTable::getInstance('extension');
-		$success = $table->load(array('element'=>'com_kunenaimporter'));
-		if (! $success) {
+		$table   = JTable::getInstance('extension');
+		$success = $table->load(array('element' => 'com_kunenaimporter'));
+
+		if (!$success)
+		{
 			throw new RuntimeException('Importer component not found!', 500);
 		}
 
-		$post = JRequest::get('post');
+		$post           = JRequest::get('post');
 		$post['option'] = $component;
 		$table->bind($post);
 
-		if ($table->save($post)) {
-			$msg = JText::_('Configuration Saved');
+		if ($table->save($post))
+		{
+			$msg  = JText::_('Configuration Saved');
 			$type = 'message';
-		} else {
-			$msg = JText::_('Error Saving Configuration');
+		}
+		else
+		{
+			$msg  = JText::_('Error Saving Configuration');
 			$type = 'notice';
 		}
 
@@ -352,7 +469,8 @@ class KunenaImporterController extends JControllerLegacy {
 		return true;
 	}
 
-	public function display($cachable = false, $urlparams = array()) {
+	public function display($cachable = false, $urlparams = array())
+	{
 		$document = JFactory::getDocument();
 		$document->addStyleSheet('components/com_kunenaimporter/assets/importer.css');
 
@@ -361,29 +479,33 @@ class KunenaImporterController extends JControllerLegacy {
 
 		$this->checkDependencies();
 		$component = JComponentHelper::getComponent('com_kunenaimporter');
-		$params = $component->params;
-		$forum = $params->get('extforum');
-		if (!$forum) {
+		$params    = $component->params;
+		$forum     = $params->get('extforum');
+
+		if (!$forum)
+		{
 			$cmd = 'start';
 		}
 
-		$cmd = !empty($cmd) ? $cmd : $this->input->getCmd('view', 'default');
-		$template_path = COM_KUNENAIMPORTER_BASEDIR .'/template/'.
-			(version_compare(JVERSION, '3.0', '>') ? 'joomla3' : 'joomla2') .'/'. $cmd;
+		$cmd           = !empty($cmd) ? $cmd : $this->input->getCmd('view', 'default');
+		$template_path = COM_KUNENAIMPORTER_BASEDIR . '/template/' .
+			(version_compare(JVERSION, '3.0', '>') ? 'joomla3' : 'joomla2') . '/' . $cmd;
 
-		$view = $this->getView($cmd, 'html', '', array('template_path'=>$template_path));
+		$view      = $this->getView($cmd, 'html', '', array('template_path' => $template_path));
 		$component = JComponentHelper::getComponent('com_kunenaimporter');
-		$params = $component->params;
-		$model = $this->getModel('import');
+		$params    = $component->params;
+		$model     = $this->getModel('import');
 		$view->setModel($model, true);
 		$extforum = $params->get('extforum');
-		$export = $this->getModel($extforum ? $extforum : 'base', 'KunenaimporterExport');
+		$export   = $this->getModel($extforum ? $extforum : 'base', 'KunenaimporterExport');
 		$view->setModel($export, false);
 
-		if ($cmd != 'start') {
+		if ($cmd != 'start')
+		{
 			JSubMenuHelper::addEntry(JText::_('Choose Your Software'), 'index.php?option=com_kunenaimporter&view=start', $cmd == 'start');
 			JSubMenuHelper::addEntry(JText::_('Importer Configuration'), 'index.php?option=com_kunenaimporter&view=default', $cmd == 'default');
-			if ($export->external) {
+			if ($export->external)
+			{
 				JSubMenuHelper::addEntry(JText::_('Migrate Users'), 'index.php?option=com_kunenaimporter&view=users', $cmd == 'users');
 			}
 		}
@@ -391,47 +513,66 @@ class KunenaImporterController extends JControllerLegacy {
 		$view->display();
 	}
 
-	protected function checkTimeout() {
+	protected function checkTimeout()
+	{
 		static $start = null;
 
 		list($usec, $sec) = explode(' ', microtime());
 		$time = (( float) $usec + (float) $sec);
 
 		if (empty($start))
+		{
 			$start = $time;
+		}
 
 		if ($time - $start < 5)
+		{
 			return false;
+		}
+
 		return true;
 	}
 
-	protected function getParams() {
+	protected function getParams()
+	{
 		$form = $this->input->getBool('form');
 
 		$state = KunenaimporterState::getInstance();
-		if ($form) {
+
+		if ($form)
+		{
 			$values = $this->input->post->get('cid', array(), 'array');
 			$state->set('state', $values);
-		} else {
+		}
+		else
+		{
 			$values = (array) $state->get('state', array());
 			$this->input->post->set('cid', $values);
 		}
+
 		return $values;
 	}
 
-	protected function redirectBack() {
+	protected function redirectBack()
+	{
 		$httpReferer = $this->input->server->getString('HTTP_REFERER', JURI::base(true));
 		JFactory::getApplication()->redirect($httpReferer);
 	}
 
-	protected function checkDependencies() {
+	protected function checkDependencies()
+	{
 		// Test if Kunena is installed and if the minimum version requirement is met
 		$minKunenaVersion = '3.0.99';
-		if (!class_exists('KunenaForum') || !KunenaForum::isCompatible($minKunenaVersion)) {
-			JFactory::getApplication()->enqueueMessage( JText::sprintf('COM_KUNENAIMPORTER_DEPENDENCY_FAIL', $minKunenaVersion), 'error');
+
+		if (!class_exists('KunenaForum') || !KunenaForum::isCompatible($minKunenaVersion))
+		{
+			JFactory::getApplication()->enqueueMessage(JText::sprintf('COM_KUNENAIMPORTER_DEPENDENCY_FAIL', $minKunenaVersion), 'error');
+
 			return false;
 		}
+
 		KunenaForum::setup();
+
 		return true;
 	}
 }
