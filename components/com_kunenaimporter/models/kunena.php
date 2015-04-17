@@ -3,7 +3,7 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
@@ -114,19 +114,35 @@ class KunenaImporterTableAttachments extends KunenaImporterTable {
 	}
 }
 
-class KunenaImporterTableCategories extends TableKunenaCategories {
-	public function check() {
-		return true;
+class KunenaImporterTableTopics extends KunenaImporterTable {
+	var $id = null;
+	var $category_id = null;
+	var $subject = null;
+	var $icon_id = null;
+	var $locked = null;
+	var $hold = null;
+	var $ordering = null;
+	var $posts = null;
+	var $hits = null;
+	var $attachments = null;
+	var $poll_id = null;
+	var $moved_id = null;
+	var $first_post_id = null;
+	var $first_post_time = null;
+	var $first_post_userid = null;
+	var $first_post_message = null;
+	var $first_post_guest_name = null;
+	var $last_post_id = null;
+	var $last_post_time = null;
+	var $last_post_userid = null;
+	var $last_post_message = null;
+	var $last_post_guest_name = null;
+	var $params = null;
+
+	public function __construct($database) {
+		parent::__construct ( '#__kunena_topics', 'id', $database );
 	}
 }
-
-class KunenaImporterTableTopics extends TableKunenaTopics {
-	public function check() {
-		return true;
-	}
-}
-
-/*
 
 class KunenaImporterTableCategories extends KunenaImporterTable {
 	var $id = null;
@@ -137,12 +153,11 @@ class KunenaImporterTableCategories extends KunenaImporterTable {
 	var $alert_admin = null;
 	var $moderated = null;
 	var $moderators = null;
-	var $pub_access = null;
-	var $pub_recurse = null;
-	var $admin_access = null;
-	var $admin_recurse = null;
+	var $pub_access = '1';
+	var $pub_recurse = '1';
+	var $admin_access = '1';
+	var $admin_recurse = '1';
 	var $ordering = null;
-	var $future2 = null;
 	var $published = null;
 	var $checked_out = null;
 	var $checked_out_time = null;
@@ -158,12 +173,14 @@ class KunenaImporterTableCategories extends KunenaImporterTable {
 	var $numTopics = null;
 	var $numPosts = null;
 	var $time_last_msg = null;
+	var $accesstype = 'joomla.group';
+	var $params = null;
 
 	public function __construct($database) {
 		parent::__construct ( '#__kunena_categories', 'id', $database );
 	}
 }
-*/
+
 
 class KunenaImporterTableFavorites extends KunenaImporterTable {
 	var $thread = null;
@@ -187,7 +204,7 @@ class KunenaImporterTableMessages extends KunenaImporterTable {
 	var $ip = null;
 	var $topic_emoticon = null;
 	var $locked = null;
-	var $hold = null;
+	var $hold = '0';
 	var $ordering = null;
 	var $hits = null;
 	var $moved = null;

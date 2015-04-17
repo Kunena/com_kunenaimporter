@@ -3,7 +3,7 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
@@ -41,21 +41,16 @@ class KunenaimporterExportNinjaboard extends KunenaimporterExportBase {
 	 * Get NinjaBoard version
 	 */
 	public function getVersion() {
-		// NinjaBoard version can be found from manifest.xml file
-		$xml = JPATH_ADMINISTRATOR . "/components/com_{$this->extname}/manifest.xml";
-		if (!JFile::exists($xml)) {
-			return false;
-		}
-		$parser = simplexml_load_file($xml);
-		return (string) $parser->version[0];
+		// Set NinjaBoard version string because NinjaBoard can't install on J3.4
+		return '1.1.7';
 	}
 
 	/**
-	 * Get Ninkaboard configuration
+	 * Get NinjaBoard configuration
 	 */
 	public function &getConfig() {
 		if (empty($this->config)) {
-			$query = "SELECT params FROM `#__ninjaboard_settings` WHERE enabled = '1'";
+			$query = "SELECT params FROM #__ninjaboard_settings WHERE enabled = '1'";
 			$this->ext_database->setQuery($query);
 			$config = $this->ext_database->loadResult();
 
@@ -271,27 +266,26 @@ class KunenaimporterExportNinjaboard extends KunenaimporterExportBase {
 	}
 
 	public function &exportCategories($start=0, $limit=0) {
-		// Import the forums - Ninjaboard does not store separate categories
 		$query="(SELECT
 			ninjaboard_forum_id AS id,
 			enabled AS published,
 			title AS name,
+			alias AS alias,
 			description AS description,
-			/* forum_mdesc AS headerdesc, TODO: extract description ouf of param */
 			topics AS numTopics,
-			ordering,
 			posts AS numPosts,
-			last_post_id AS id_last_msg,
+			last_post_id,
+			locked,
 			ninjaboard_forum_id AS id,
 			path AS parent_id
 		FROM #__ninjaboard_forums)
 		ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach ($result as &$row) {
-			if($row->parent_id=='/') {
-				$row->parent_id='0';
+		foreach ($result as $row) {
+			if($row->parent_id == '/') {
+				$row->parent_id = '0';
 			} else {
-				$row->parent_id=preg_replace('#/?#','',$row->parent_id);
+				$row->parent_id = preg_replace('#/?#', '', $row->parent_id);
 			}
 			$row->name = $this->prep($row->name);
 			$row->description = $this->prep($row->description);
@@ -300,12 +294,11 @@ class KunenaimporterExportNinjaboard extends KunenaimporterExportBase {
 	}
 
 	public function countMessages() {
-		$query = "SELECT COUNT(*) FROM #__ninjaboard_messages";
+		$query = "SELECT COUNT(*) FROM #__ninjaboard_posts";
 		return $this->getCount($query);
 	}
 
 	public function &exportMessages($start = 0, $limit = 0) {
-		// TODO: in replies the subject is empty, need to find a way to fill it
  		$query = "SELECT
  			p.ninjaboard_post_id AS id,
 			IF(p.ninjaboard_post_id=t.ninjaboard_topic_id,0,t.ninjaboard_topic_id) AS parent,
@@ -318,22 +311,23 @@ class KunenaimporterExportNinjaboard extends KunenaimporterExportBase {
 			p.created_user_id AS userid,
 			p.modified_user_id AS modified_by,
 			UNIX_TIMESTAMP(p.modified) AS modified_time,
+			t.hits AS hits,
 			p.edit_reason AS modified_reason,
 			p.user_ip AS ip,
-			p.locked,
-			p.ninjaboard_topic_id AS topic_emoticon
+			p.locked as locked,
+			t.status AS topic_emoticon
 			FROM #__ninjaboard_posts AS p
 			LEFT JOIN #__ninjaboard_topics AS t ON t.ninjaboard_topic_id=p.ninjaboard_topic_id
 			LEFT JOIN #__users AS u ON u.id=p.created_user_id";
 		$result = $this->getExportData($query, $start, $limit, 'id');
-		foreach($result as &$row) {
+		foreach($result as $row) {
 			$row->subject = $this->prep($row->subject);
 			$row->message = $this->prep($row->message);
 		}
 		return $result;
 	}
 
-	/* TODO: CHeck if smilies and ranks are available outside of db
+	/* TODO: Check if smilies and ranks are available outside of db
 	public function countSmilies() {
 		return false;
 
@@ -418,23 +412,24 @@ class KunenaimporterExportNinjaboard extends KunenaimporterExportBase {
 			1 AS showOnline
 		FROM #__ninjaboard_people";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as &$row) {
+		foreach($result as $row) {
 		  if(!empty($row->avatar)) $row->copypath = JPATH_ROOT . $row->avatar;
 		}
 		return $result;
 	}
 
 	public function countSubscriptions() {
-		$query = "SELECT COUNT(*) FROM `#__ninjaboard_subscriptions`
+		$query = "SELECT COUNT(*) FROM #__ninjaboard_subscriptions
 					WHERE subscription_type=3";
 		return $this->getCount($query);
 	}
 
 	public function &exportSubscriptions($start = 0, $limit = 0) {
 		$query = "SELECT
+
 			subscription_type_id AS thread,
 			created_by AS userid
-		FROM `#__ninjaboard_subscriptions`
+		FROM #__ninjaboard_subscriptions
 		WHERE subscription_type=3";
 		$result = $this->getExportData($query, $start, $limit);
 		return $result;
@@ -460,7 +455,7 @@ class KunenaimporterExportNinjaboard extends KunenaimporterExportBase {
 	public function &exportAttachments($start = 0, $limit = 0) {
 		$query = "SELECT
 			ninjaboard_attachment_id AS id,
-			file AS filname,
+			file AS filename,
 			joomla_user_id AS userid,
 			post_id AS mesid,
 			NULL AS hash,

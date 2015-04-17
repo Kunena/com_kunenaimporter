@@ -3,7 +3,7 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
@@ -426,7 +426,7 @@ class KunenaImporterController extends JControllerLegacy {
 
 	protected function checkDependencies() {
 		// Test if Kunena is installed and if the minimum version requirement is met
-		$minKunenaVersion = '3.0.94';
+		$minKunenaVersion = '3.0.99';
 		if (!class_exists('KunenaForum') || !KunenaForum::isCompatible($minKunenaVersion)) {
 			JFactory::getApplication()->enqueueMessage( JText::sprintf('COM_KUNENAIMPORTER_DEPENDENCY_FAIL', $minKunenaVersion), 'error');
 			return false;
