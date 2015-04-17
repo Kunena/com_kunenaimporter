@@ -1,6 +1,6 @@
 <?php
 /**
-()* Kunena Importer component
+ * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
