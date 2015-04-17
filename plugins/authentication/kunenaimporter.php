@@ -4,7 +4,7 @@
  *
  * Imports forum data into Kunena
  *
- * @Copyright (C) 2009 - 2011 Kunena Team All rights reserved
+ * @Copyright (C) 2008 - 2015 Kunena Team All rights reserved
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  *
@@ -83,7 +83,7 @@ class plgAuthenticationKunenaMigrator extends JPlugin
 			$response->error_message = 'User does not exist';
 		}
 	}
-	
+
 	/**
 	 * This method should handle any authentication and report back to the subject
 	 *
