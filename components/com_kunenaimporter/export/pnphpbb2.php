@@ -1,35 +1,44 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die();
 
 // Everything else than user import can be found from here:
 require_once __DIR__ . '/phpbb2.php';
 
-class KunenaimporterExportPnphpbb2 extends KunenaimporterExportBase {
+class KunenaimporterExportPnphpbb2 extends KunenaimporterExportBase
+{
 	/**
 	 * Extension name
+	 *
 	 * @var string
 	 */
 	public $extname = 'pnphpbb2';
+
 	/**
 	 * Display name
+	 *
 	 * @var string
 	 */
 	public $exttitle = 'PNphpBB2';
+
 	/**
 	 * Minimum required version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmin = '2.2i-p3';
+
 	/**
 	 * Maximum accepted version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmax = null;
@@ -37,14 +46,17 @@ class KunenaimporterExportPnphpbb2 extends KunenaimporterExportBase {
 	/**
 	 * Get component version
 	 */
-	public function getVersion() {
+	public function getVersion()
+	{
 		$query = "SELECT config_value FROM #__config WHERE config_name='pnphpbb2_version'";
 		$this->ext_database->setQuery($query);
 		$version = $this->ext_database->loadResult();
+
 		return $version;
 	}
 
-	public function countUsers() {
+	public function countUsers()
+	{
 		$prefix = $this->ext_database->getPrefix();
 		$prefix = substr($prefix, 0, strpos($prefix, '_phpbb_'));
 
@@ -52,10 +64,12 @@ class KunenaimporterExportPnphpbb2 extends KunenaimporterExportBase {
 		FROM #__users AS f
 		LEFT JOIN {$prefix}_users AS u ON u.pn_uid = user_id
 		WHERE user_id > 0 && user_lastvisit>0";
+
 		return $this->getCount($query);
 	}
 
-	public function &exportUsers($start = 0, $limit = 0) {
+	public function &exportUsers($start = 0, $limit = 0)
+	{
 		$prefix = $this->ext_database->getPrefix();
 		$prefix = substr($prefix, 0, strpos($prefix, '_phpbb_'));
 
@@ -78,12 +92,15 @@ class KunenaimporterExportPnphpbb2 extends KunenaimporterExportBase {
 		ORDER BY u.pn_uid";
 
 		$result = $this->getExportData($query, $start, $limit, 'extuserid');
-		foreach($result as &$row) {
+
+		foreach ($result as &$row)
+		{
 			$this->parseText($row->extusername);
 			$this->parseText($row->name);
 			$this->parseText($row->username);
 			$this->parseText($row->email);
 		}
+
 		return $result;
 	}
 }

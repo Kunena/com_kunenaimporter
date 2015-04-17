@@ -1,11 +1,12 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die();
 
@@ -15,6 +16,7 @@ require_once __DIR__ . '/base.php';
  * phpBB2 Exporter Class
  *
  * Exports almost all data from phpBB2.
+ *
  * @todo Configuration import needs some work
  * @todo Forum ACL not exported (except for moderators)
  * @todo URL avatars not exported
@@ -23,29 +25,39 @@ require_once __DIR__ . '/base.php';
  * @todo Some emoticons may be missing (images/db are not exported)
  * @todo Password hashs should work in Joomla
  */
-class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
+class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase
+{
 	/**
 	 * Extension name
+	 *
 	 * @var string
 	 */
 	public $extname = 'phpbb2';
+
 	/**
 	 * Display name
+	 *
 	 * @var string
 	 */
 	public $exttitle = 'phpBB2';
+
 	/**
 	 * External application
+	 *
 	 * @var bool
 	 */
 	public $external = true;
+
 	/**
 	 * Minimum required version (adds MySQL 5 support)
+	 *
 	 * @var string or null
 	 */
 	protected $versionmin = '2.0.19';
+
 	/**
 	 * Maximum accepted version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmax = '2.0.999';
@@ -55,89 +67,115 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 * Detect if component and config.php exists
 	 *
 	 * @param mixed $path
+	 *
 	 * @return bool
 	 */
-	public function detectComponent($path=null) {
-		if ($path === null) $path = $this->basepath;
+	public function detectComponent($path = null)
+	{
+		if ($path === null)
+		{
+			$path = $this->basepath;
+		}
+
 		// Make sure that configuration file exist, but check also something else
 		if (!JFile::exists("{$path}/config.php")
 			|| !JFile::exists("{$path}/admin/admin_board.php")
-			|| !JFile::exists("{$path}/viewtopic.php")) {
+			|| !JFile::exists("{$path}/viewtopic.php"))
+		{
 			return false;
 		}
+
 		return true;
 	}
 
 	/**
 	 * Get database object
 	 */
-	public function getDatabase() {
-		$config = $this->getDBConfig();
+	public function getDatabase()
+	{
+		$config   = $this->getDBConfig();
 		$database = null;
-		if ($config) {
-			$app = JFactory::getApplication();
-			$option['driver'] = $app->getCfg('dbtype');
-			$option['host'] = $config['dbhost'];
-			$option['user'] = $config['dbuser'];
+
+		if ($config)
+		{
+			$app                = JFactory::getApplication();
+			$option['driver']   = $app->getCfg('dbtype');
+			$option['host']     = $config['dbhost'];
+			$option['user']     = $config['dbuser'];
 			$option['password'] = $config['dbpasswd'];
 			$option['database'] = $config['dbname'];
-			$option['prefix'] = $config['table_prefix'];
-			$database = JDatabase::getInstance($option);
+			$option['prefix']   = $config['table_prefix'];
+			$database           = JDatabase::getInstance($option);
 		}
+
 		return $database;
 	}
 
 	/**
 	 * Get database settings
 	 */
-	protected function &getDBConfig() {
-		if (!$this->dbconfig) {
+	protected function &getDBConfig()
+	{
+		if (!$this->dbconfig)
+		{
 			require "{$this->basepath}/config.php";
 			$this->dbconfig = get_defined_vars();
 		}
+
 		return $this->dbconfig;
 	}
 
 	/**
 	 * Initialization needed by exporter
 	 */
-	public function initialize() {
+	public function initialize()
+	{
 		global $phpbb_root_path, $phpEx;
 
-		if(!defined('IN_PHPBB')) {
+		if (!defined('IN_PHPBB'))
+		{
 			define('IN_PHPBB', true);
 		}
 
-		if(!defined('STRIP')) {
+		if (!defined('STRIP'))
+		{
 			define('STRIP', false);
 		}
 
-		$phpbb_root_path = $this->basepath.'/';
-		$phpEx = substr(strrchr(__FILE__, '.'), 1);
+		$phpbb_root_path = $this->basepath . '/';
+		$phpEx           = substr(strrchr(__FILE__, '.'), 1);
 	}
 
 	/**
 	 * Get configuration
 	 */
-	public function &getConfig() {
-		if (empty($this->config)) {
+	public function &getConfig()
+	{
+		if (empty($this->config))
+		{
 			// Check if database settings are correct
 			$query = "SELECT config_name, config_value AS value FROM #__config";
 			$this->ext_database->setQuery($query);
-			$this->config = $this->ext_database->loadObjectList ('config_name');
+			$this->config = $this->ext_database->loadObjectList('config_name');
 		}
+
 		return $this->config;
 	}
 
 	/**
 	 * Get component version
 	 */
-	public function getVersion() {
+	public function getVersion()
+	{
 		$query = "SELECT config_value FROM #__config WHERE config_name='version'";
 		$this->ext_database->setQuery($query);
 		$version = $this->ext_database->loadResult();
+
 		if ($version[0] == '.')
+		{
 			$version = '2' . $version;
+		}
+
 		return $version;
 	}
 
@@ -146,7 +184,8 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param string $s String
 	 */
-	protected function parseText(&$s) {
+	protected function parseText(&$s)
+	{
 		$s = html_entity_decode($s);
 	}
 
@@ -155,7 +194,8 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param string $s String
 	 */
-	protected function parseBBCode(&$s) {
+	protected function parseBBCode(&$s)
+	{
 		$s = preg_replace('/\[b:(.*?)\]/', '[b]', $s);
 		$s = preg_replace('/\[\/b:(.*?)\]/', '[/b]', $s);
 
@@ -213,7 +253,8 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param string $s String
 	 */
-	protected function parseHTML(&$s) {
+	protected function parseHTML(&$s)
+	{
 		$s = preg_replace('/\n/', "<br />", $s);
 		parent::parseHTML($s);
 	}
@@ -222,23 +263,28 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 * Map Joomla user to external user
 	 *
 	 * @param object $joomlauser StdClass(id, username, email)
+	 *
 	 * @return int External user ID
 	 */
-	public function mapJoomlaUser($joomlauser) {
+	public function mapJoomlaUser($joomlauser)
+	{
 		$username = $joomlauser->username;
-		$query = "SELECT user_id
+		$query    = "SELECT user_id
 			FROM #__users WHERE username={$this->ext_database->Quote($username)}";
 
 		$this->ext_database->setQuery($query);
 		$result = intval($this->ext_database->loadResult());
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of users to be exported
 	 */
-	public function countUsers() {
+	public function countUsers()
+	{
 		$query = "SELECT COUNT(*) FROM #__users AS f WHERE user_id > 0";
+
 		return $this->getCount($query);
 	}
 
@@ -250,10 +296,12 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportUsers($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportUsers($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			u.user_id AS extid,
 			u.username AS extusername,
 			u.username AS name,
@@ -271,20 +319,25 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		GROUP BY u.user_id
 		ORDER BY u.user_id";
 		$result = $this->getExportData($query, $start, $limit, 'extid');
-		foreach($result as &$row) {
+
+		foreach ($result as &$row)
+		{
 			$this->parseText($row->extusername);
 			$this->parseText($row->name);
 			$this->parseText($row->username);
 			$this->parseText($row->email);
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of user profiles to be exported
 	 */
-	public function countUserProfile() {
+	public function countUserProfile()
+	{
 		$query = "SELECT COUNT(*) FROM #__users WHERE user_id > 0";
+
 		return $this->getCount($query);
 	}
 
@@ -296,10 +349,12 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportUserProfile($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportUserProfile($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			u.user_id AS userid,
 			'' AS view,
 			u.user_sig AS signature,
@@ -345,14 +400,18 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		$result = $this->getExportData($query, $start, $limit);
 
 		$config = $this->getConfig();
-		$path = $config['avatar_path']->value;
-		foreach($result as &$row) {
+		$path   = $config['avatar_path']->value;
+
+		foreach ($result as &$row)
+		{
 			// Convert bbcode in signature
-			if ($row->avatar) {
-				switch ($row->avatartype) {
+			if ($row->avatar)
+			{
+				switch ($row->avatartype)
+				{
 					case 1:
 						// Uploaded
-						$row->avatar = "users/{$row->avatar}";
+						$row->avatar   = "users/{$row->avatar}";
 						$row->copypath = "{$this->basepath}/{$path}/{$row->avatar}";
 						break;
 					case 2:
@@ -367,24 +426,39 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 						$row->avatar = '';
 				}
 			}
+
 			// Convert bbcode in signature
-			if ($row->user_allowbbcode) $this->parseBBcode($row->signature);
-			if ($row->user_allowhtml) $this->parseHTML($row->signature);
-			else $this->parseText($row->signature);
+			if ($row->user_allowbbcode)
+			{
+				$this->parseBBcode($row->signature);
+			}
+
+			if ($row->user_allowhtml)
+			{
+				$this->parseHTML($row->signature);
+			}
+			else
+			{
+				$this->parseText($row->signature);
+			}
+
 			$this->parseText($row->location);
 			$this->parseText($row->ICQ);
 			$this->parseText($row->AIM);
 			$this->parseText($row->YIM);
 			$this->parseText($row->MSN);
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of sessions to be exported
 	 */
-	public function countSessions() {
+	public function countSessions()
+	{
 		$query = "SELECT COUNT(*) FROM #__users AS u WHERE user_lastvisit>0";
+
 		return $this->getCount($query);
 	}
 
@@ -396,10 +470,12 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportSessions($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportSessions($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			user_id AS userid,
 			user_lastvisit AS lasttime,
 			'' AS readtopics,
@@ -407,16 +483,19 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		FROM #__users
 		WHERE user_lastvisit>0";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of categories to be exported
 	 */
-	public function countCategories() {
+	public function countCategories()
+	{
 		$query = "SELECT COUNT(*) FROM #__categories";
 		$count = $this->getCount($query);
 		$query = "SELECT COUNT(*) FROM #__forums";
+
 		return $count + $this->getCount($query);
 	}
 
@@ -432,14 +511,16 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportCategories($start = 0, $limit = 0) {
+	public function &exportCategories($start = 0, $limit = 0)
+	{
 		$query = "SELECT MAX(forum_id) FROM #__forums";
 		$this->ext_database->setQuery($query);
 		$maxforum = (int) $this->ext_database->loadResult();
 		// Import the categories
-		$query = "(SELECT
+		$query  = "(SELECT
 			cat_id+{$maxforum} AS id,
 			0 AS parent_id,
 			cat_title AS name,
@@ -501,21 +582,26 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 			0 AS time_last_msg
 		FROM #__forums) ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as &$row) {
+
+		foreach ($result as &$row)
+		{
 			$this->parseHTML($row->description);
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of moderator columns to be exported
 	 */
-	public function countModeration() {
+	public function countModeration()
+	{
 		$query = "SELECT COUNT(DISTINCT (CONCAT(g.user_id, '-', a.forum_id)))
 		FROM #__auth_access AS a
 		INNER JOIN #__user_group AS g ON g.group_id = a.group_id
 		WHERE a.auth_mod=1";
 		$count = $this->getCount($query);
+
 		return $count;
 	}
 
@@ -528,10 +614,12 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportModeration($start = 0, $limit = 0) {
-		$query = "SELECT g.user_id AS userid,
+	public function &exportModeration($start = 0, $limit = 0)
+	{
+		$query  = "SELECT g.user_id AS userid,
 			a.forum_id AS catid
 		FROM #__auth_access AS a
 		INNER JOIN #__user_group AS g ON g.group_id = a.group_id
@@ -539,14 +627,17 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		GROUP BY g.user_id, a.forum_id
 		ORDER BY `g`.`user_id` ASC";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of messages to be exported
 	 */
-	public function countMessages() {
+	public function countMessages()
+	{
 		$query = "SELECT count(*) FROM #__posts";
+
 		return $this->getCount($query);
 	}
 
@@ -558,10 +649,12 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportMessages($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportMessages($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			p.post_id AS id,
 			IF(p.post_id=t.topic_first_post_id,0,t.topic_first_post_id) AS parent,
 			t.topic_first_post_id AS thread,
@@ -590,30 +683,49 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		LEFT JOIN #__users AS u ON p.poster_id = u.user_id
 		ORDER BY p.post_id";
 		$result = $this->getExportData($query, $start, $limit);
+
 		// Iterate over all the posts and convert them to Kunena
-		foreach($result as &$row) {
+		foreach ($result as &$row)
+		{
 			$this->parseText($row->name);
 			$this->parseText($row->email);
 			$this->parseText($row->subject);
 			$row->ip = long2ip(hexdec($row->ip));
-			if ($row->moved) {
+
+			if ($row->moved)
+			{
 				// TODO: support moved messages (no txt)
 				$row->message = "id={$row->moved}";
-				$row->moved = 1;
-			} else {
-				if ($row->enable_bbcode) $this->parseBBcode($row->message);
-				if ($row->enable_html) $this->parseHTML($row->message);
-				else $this->parseText($row->message);
+				$row->moved   = 1;
+			}
+			else
+			{
+				if ($row->enable_bbcode)
+				{
+					$this->parseBBcode($row->message);
+				}
+
+				if ($row->enable_html)
+				{
+					$this->parseHTML($row->message);
+				}
+				else
+				{
+					$this->parseText($row->message);
+				}
 			}
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total polls to be exported
 	 */
-	public function countPolls() {
-		$query="SELECT COUNT(*) FROM #__vote_desc";
+	public function countPolls()
+	{
+		$query = "SELECT COUNT(*) FROM #__vote_desc";
+
 		return $this->getCount($query);
 	}
 
@@ -625,10 +737,12 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportPolls($start=0, $limit=0) {
-		$query="SELECT
+	public function &exportPolls($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			v.vote_id AS id,
 			v.vote_text AS title,
 			t.topic_first_post_id AS threadid,
@@ -637,14 +751,17 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		INNER JOIN #__topics AS t ON v.topic_id=t.topic_id
 		ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit, 'id');
+
 		return $result;
 	}
 
 	/**
 	 * Count total poll options to be exported
 	 */
-	public function countPollsOptions() {
-		$query="SELECT COUNT(*) FROM #__vote_results";
+	public function countPollsOptions()
+	{
+		$query = "SELECT COUNT(*) FROM #__vote_results";
+
 		return $this->getCount($query);
 	}
 
@@ -656,11 +773,13 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportPollsOptions($start=0, $limit=0) {
+	public function &exportPollsOptions($start = 0, $limit = 0)
+	{
 		// WARNING: from unknown reason pollid = threadid!!!
-		$query="SELECT
+		$query  = "SELECT
 			0 AS id,
 			t.topic_first_post_id AS pollid,
 			r.vote_option_text AS text,
@@ -670,20 +789,23 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		INNER JOIN #__topics AS t ON v.topic_id=t.topic_id
 		ORDER BY pollid, vote_option_id";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
 	/**
 	 * Count total poll users to be exported
 	 */
-	public function countPollsUsers() {
-		$query="SELECT COUNT(*) FROM (
+	public function countPollsUsers()
+	{
+		$query = "SELECT COUNT(*) FROM (
 			SELECT 1 FROM #__vote_voters AS u
 			INNER JOIN #__vote_desc AS v ON v.vote_id=u.vote_id
 			INNER JOIN #__topics AS t ON v.topic_id=t.topic_id
 			WHERE u.vote_user_id>0
 			GROUP BY v.topic_id, u.vote_user_id
 		) AS s";
+
 		return $this->getCount($query);
 	}
 
@@ -695,11 +817,13 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportPollsUsers($start=0, $limit=0) {
+	public function &exportPollsUsers($start = 0, $limit = 0)
+	{
 		// WARNING: from unknown reason pollid = threadid!!!
-		$query="SELECT
+		$query  = "SELECT
 			t.topic_first_post_id AS pollid,
 			u.vote_user_id AS userid,
 			SUM(1) AS votes,
@@ -711,26 +835,30 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		WHERE u.vote_user_id>0
 		GROUP BY v.topic_id, u.vote_user_id";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
 	/**
 	 * There's no attachments support in phpBB2
 	 */
-	public function countAttachments() {
+	public function countAttachments()
+	{
 		return false;
 	}
 
 	/**
 	 * Count total number of subscription items to be exported
 	 */
-	public function countSubscriptions() {
-		$query="SELECT COUNT(*) FROM (
+	public function countSubscriptions()
+	{
+		$query = "SELECT COUNT(*) FROM (
 			SELECT 1 FROM #__topics_watch AS w
 			INNER JOIN #__topics AS t ON w.topic_id=t.topic_id
 			WHERE w.user_id>0
 			GROUP BY w.user_id, t.topic_first_post_id
 		) AS s";
+
 		return $this->getCount($query);
 	}
 
@@ -742,10 +870,12 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportSubscriptions($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportSubscriptions($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			t.topic_first_post_id AS thread,
 			w.user_id AS userid,
 			w.notify_status AS future1
@@ -754,6 +884,7 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		WHERE w.user_id>0
 		GROUP BY w.user_id, t.topic_first_post_id";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
@@ -780,7 +911,8 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	/**
 	 * Count total number of avatar galleries to be exported
 	 */
-	public function countAvatarGalleries() {
+	public function countAvatarGalleries()
+	{
 		return count($this->getAvatarGalleries());
 	}
 
@@ -792,10 +924,13 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportAvatarGalleries($start = 0, $limit = 0) {
+	public function &exportAvatarGalleries($start = 0, $limit = 0)
+	{
 		$galleries = array_slice($this->getAvatarGalleries(), $start, $limit);
+
 		return $galleries;
 	}
 
@@ -804,27 +939,37 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @return array (folder=>full path, ...)
 	 */
-	protected function &getAvatarGalleries() {
+	protected function &getAvatarGalleries()
+	{
 		$config = $this->getConfig();
 		static $galleries = false;
-		if ($galleries === false) {
+
+		if ($galleries === false)
+		{
 			$galleries = array();
-			if (isset($config['avatar_gallery_path'])) {
-				$path = "{$this->basepath}/{$config['avatar_gallery_path']->value}";
+
+			if (isset($config['avatar_gallery_path']))
+			{
+				$path    = "{$this->basepath}/{$config['avatar_gallery_path']->value}";
 				$folders = JFolder::folders($path);
-				foreach ($folders as $folder) {
+
+				foreach ($folders as $folder)
+				{
 					$galleries[$folder] = "{$path}/{$folder}";
 				}
 			}
 		}
+
 		return $galleries;
 	}
 
 	/**
 	 * Count global configurations to be exported
+	 *
 	 * @return int
 	 */
-	public function countConfig() {
+	public function countConfig()
+	{
 		return 1;
 	}
 
@@ -833,26 +978,31 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array (1=>(array(option=>value, ...)))
 	 */
-	public function &exportConfig($start = 0, $limit = 0) {
+	public function &exportConfig($start = 0, $limit = 0)
+	{
 		$config = array();
+
 		if ($start)
+		{
 			return $config;
+		}
 
 		$result = $this->getConfig();
 
 		// Time delta in seconds from UTC (=JFactory::getDate()->toUnix())
 		$config['timedelta'] = JFactory::getDate()->toUnix() - time();
 
-		$config['board_title'] = $result['sitename']->value;
-		$config['email'] = $result['board_email']->value;
+		$config['board_title']   = $result['sitename']->value;
+		$config['email']         = $result['board_email']->value;
 		$config['board_offline'] = $result['board_disable']->value;
 		// $config['board_ofset'] = $result['board_timezone']->value;
 		// $config['offline_message'] = null;
 		// $config['enablerss'] = null;
 		// $config['enablepdf'] = null;
-		$config['threads_per_page'] = $result['topics_per_page']->value;
+		$config['threads_per_page']  = $result['topics_per_page']->value;
 		$config['messages_per_page'] = $result['posts_per_page']->value;
 		// $config['messages_per_page_search'] = null;
 		// $config['showhistory'] = null;
@@ -892,11 +1042,11 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		// $config['mailadmin'] = null;
 		// $config['captcha'] = null;
 		// $config['mailfull'] = null;
-		$config['allowavatar'] = $result['allow_avatar_upload']->value || $result['allow_avatar_local']->value;
-		$config['allowavatarupload'] = $result['allow_avatar_upload']->value;
+		$config['allowavatar']        = $result['allow_avatar_upload']->value || $result['allow_avatar_local']->value;
+		$config['allowavatarupload']  = $result['allow_avatar_upload']->value;
 		$config['allowavatargallery'] = $result['allow_avatar_local']->value;
 		// $config['avatarquality'] = null;
-		$config['avatarsize'] =(int) ($result['avatar_filesize']->value / 1000);
+		$config['avatarsize'] = (int) ($result['avatar_filesize']->value / 1000);
 		// $config['allowimageupload'] = null;
 		// $config['allowimageregupload'] = null;
 		// $config['imageheight'] = null;
@@ -1021,7 +1171,8 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase {
 		// $config['topic_subscriptions'] = null;
 		// $config['pubprofile'] = null;
 		// $config['thankyou_max'] = null;
-		$result = array ('1' => $config);
+		$result = array('1' => $config);
+
 		return $result;
 	}
 }

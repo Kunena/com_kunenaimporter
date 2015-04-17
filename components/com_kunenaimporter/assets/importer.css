@@ -9,42 +9,55 @@
 **/
 
 table#kunenaimporter {
-	background-color: inherit;
+	background-color : inherit;
 }
+
 table.kunenaimporter {
 }
+
 div.header {
-	padding-left:146px !important;
+	padding-left : 146px !important;
 }
+
 div.pagetitle h2 {
-	padding-left:86px !important;
+	padding-left : 86px !important;
 }
+
 div.icon-48-kunenaimporter {
-	background-image:url(kunena-48.png);
+	background-image : url(kunena-48.png);
 }
+
 td.kleft {
-	padding-right: 10px;
+	padding-right : 10px;
 }
+
 td.config {
-	width: 50%;
+	width : 50%;
 }
+
 td.title {
 }
+
 td.status {
-	text-align: center;
+	text-align : center;
 }
+
 td.action {
-	text-align: center;
+	text-align : center;
 }
+
 td.notes {
 }
+
 .fail {
-	color: red;
+	color : red;
 }
+
 .success {
-	color: green;
+	color : green;
 }
+
 table.adminlist td.info {
-	background:#FFFFDD;
-	color:#333;
+	background : #FFFFDD;
+	color      : #333;
 }

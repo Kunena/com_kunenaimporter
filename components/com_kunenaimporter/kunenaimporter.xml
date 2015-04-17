@@ -13,12 +13,16 @@
 	<scriptfile>install.script.php</scriptfile>
 	<install>
 		<sql>
-			<file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+			<file driver="mysql"
+			      charset="utf8">sql/install.mysql.utf8.sql
+			</file>
 		</sql>
 	</install>
 	<uninstall>
 		<sql>
-			<file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+			<file driver="mysql"
+			      charset="utf8">sql/uninstall.mysql.utf8.sql
+			</file>
 		</sql>
 	</uninstall>
 	<update>
@@ -27,20 +31,22 @@
 		</schemas>
 	</update>
 	<administration>
-		<menu view="default" img="components/com_kunenaimporter/assets/kunena.png">COM_KUNENAIMPORTER</menu>
+		<menu view="default"
+		      img="components/com_kunenaimporter/assets/kunena.png">COM_KUNENAIMPORTER
+		</menu>
 		<files folder="admin">
 			<filename>access.xml</filename>
-            <filename>config.xml</filename>
-            <filename>controller.php</filename>
+			<filename>config.xml</filename>
+			<filename>controller.php</filename>
 			<filename>kunenaimporter.php</filename>
 			<filename>index.html</filename>
 			<folder>assets</folder>
 			<folder>export</folder>
 			<folder>language</folder>
 			<folder>models</folder>
-            <folder>helper</folder>
+			<folder>helper</folder>
 			<folder>sql</folder>
-            <folder>template</folder>
+			<folder>template</folder>
 			<folder>views</folder>
 		</files>
 	</administration>

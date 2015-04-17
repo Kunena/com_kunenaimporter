@@ -1,11 +1,12 @@
 <?php
 /**
  * Kunena Importer component
- * @package Kunena.com_kunenaimporter
+ *
+ * @package       Kunena.com_kunenaimporter
  *
  * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
- * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
- * @link http://www.kunena.org
+ * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
+ * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die();
 
@@ -15,30 +16,39 @@ require_once __DIR__ . '/base.php';
  * Agora Exporter Class
  *
  * Exports data from Agora Forum.
+ *
  * @todo Configuration import needs some work
  * @todo Forum ACL not exported (except for moderators)
  * @todo Uploaded avatars are not supported
  * @todo Ranks not exported
  * @todo Some emoticons may be missing (images/db are not exported)
  */
-class KunenaimporterExportAgora extends KunenaimporterExportBase {
+class KunenaimporterExportAgora extends KunenaimporterExportBase
+{
 	/**
 	 * Extension name without prefix
+	 *
 	 * @var string
 	 */
 	public $extname = 'agora';
+
 	/**
 	 * Display name
+	 *
 	 * @var string
 	 */
 	public $exttitle = 'Agora';
+
 	/**
 	 * Minimum required version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmin = '3.0.137';
+
 	/**
 	 * Maximum accepted version
+	 *
 	 * @var string or null
 	 */
 	protected $versionmax = '3.0.999';
@@ -46,19 +56,24 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 	/**
 	 * Get configuration
 	 */
-	public function &getConfig() {
-		if (empty($this->config)) {
-			$query="SELECT conf_name, conf_value AS value FROM #__agora_config";
+	public function &getConfig()
+	{
+		if (empty($this->config))
+		{
+			$query        = "SELECT conf_name, conf_value AS value FROM #__agora_config";
 			$this->config = $this->getExportData($query, 0, 1000, 'conf_name');
 		}
+
 		return $this->config;
 	}
 
 	/**
 	 * Get component version
 	 */
-	public function getVersion() {
+	public function getVersion()
+	{
 		$config = $this->getConfig();
+
 		return $config['o_cur_version']->value;
 	}
 
@@ -67,7 +82,8 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 	 *
 	 * @param string $s String
 	 */
-	protected function parseBBCode(&$s) {
+	protected function parseBBCode(&$s)
+	{
 		$s = preg_replace('/\[s\]/', '[strike]', $s);
 		$s = preg_replace('/\[\/s\]/', '[/strike]', $s);
 
@@ -85,8 +101,10 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 	/**
 	 * Count total number of user profiles to be exported
 	 */
-	public function countUserprofile() {
+	public function countUserprofile()
+	{
 		$query = "SELECT COUNT(*) FROM #__agora_users";
+
 		return $this->getCount($query);
 	}
 
@@ -99,10 +117,12 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportUserprofile($start=0, $limit=0) {
-		$query = "SELECT
+	public function &exportUserprofile($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			jos_id AS userid,
 			'flat' AS view,
 			signature AS signature,
@@ -143,29 +163,40 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 		FROM #__agora_users
 		ORDER BY userid";
 		$result = $this->getExportData($query, $start, $limit);
-		$path = JPATH_ROOT . '/components/com_agora/img/pre_avatars/';
-		foreach($result as $profile) {
-			if ($profile->use_avatar) {
-				if(JFile::exists("{$path}/{$profile->userid}.png")) {
+		$path   = JPATH_ROOT . '/components/com_agora/img/pre_avatars/';
+
+		foreach ($result as $profile)
+		{
+			if ($profile->use_avatar)
+			{
+				if (JFile::exists("{$path}/{$profile->userid}.png"))
+				{
 					$profile->copypath = "{$path}/{$profile->userid}.png";
-					$profile->avatar = $profile->userid.'.png';
-				} elseif(JFile::exists("{$path}/{$profile->userid}.jpg")) {
+					$profile->avatar   = $profile->userid . '.png';
+				}
+				elseif (JFile::exists("{$path}/{$profile->userid}.jpg"))
+				{
 					$profile->copypath = "{$path}/{$profile->userid}.jpg";
-					$profile->avatar = $profile->userid.'.jpg';
-				} elseif(JFile::exists("{$path}/{$profile->userid}.gif")) {
+					$profile->avatar   = $profile->userid . '.jpg';
+				}
+				elseif (JFile::exists("{$path}/{$profile->userid}.gif"))
+				{
 					$profile->copypath = "{$path}/{$profile->userid}.gif";
-					$profile->avatar = $profile->userid.'.gif';
+					$profile->avatar   = $profile->userid . '.gif';
 				}
 			}
 		}
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of ranks to be exported
 	 */
-	public function countRanks() {
-		$query="SELECT COUNT(*) FROM #__agora_ranks";
+	public function countRanks()
+	{
+		$query = "SELECT COUNT(*) FROM #__agora_ranks";
+
 		return $this->getCount($query);
 	}
 
@@ -178,10 +209,12 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportRanks($start=0, $limit=0) {
-		$query="SELECT
+	public function &exportRanks($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			id AS rank_id,
 			rank AS rank_title,
 			min_posts AS rank_min,
@@ -190,35 +223,50 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 			user_type
 		FROM #__agora_ranks";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as $rank) {
+
+		foreach ($result as $rank)
+		{
 			$this->parseText($rank->rank_title);
-			if ($rank->rank_image) {
+
+			if ($rank->rank_image)
+			{
 				// Full path to the original file
 				$rank->copypath = JPATH_ROOT . "/components/com_agora/img/ranks/{$rank->rank_image}";
 			}
-			if ($rank->user_type == 'admin') {
-				$rank->rank_min = 0;
+
+			if ($rank->user_type == 'admin')
+			{
+				$rank->rank_min     = 0;
 				$rank->rank_special = 1;
-				$rank->rank_image = 'rankadmin.'.JFile::getExt($rank->rank_image);
+				$rank->rank_image   = 'rankadmin.' . JFile::getExt($rank->rank_image);
 			}
-			if ($rank->user_type == 'moderator') {
-				$rank->rank_min = 0;
+
+			if ($rank->user_type == 'moderator')
+			{
+				$rank->rank_min     = 0;
 				$rank->rank_special = 1;
-				$rank->rank_image = 'rankmod.'.JFile::getExt($rank->rank_image);
+				$rank->rank_image   = 'rankmod.' . JFile::getExt($rank->rank_image);
 			}
 		}
+
 		return $result;
 	}
 
-	public function countConfig() {
+	public function countConfig()
+	{
 		return 1;
 	}
 
-	public function &exportConfig($start=0, $limit=0) {
+	public function &exportConfig($start = 0, $limit = 0)
+	{
 		$config = array();
-		if ($start) return $config;
 
-		$config = $this->getConfig();
+		if ($start)
+		{
+			return $config;
+		}
+
+		$config       = $this->getConfig();
 		$config['id'] = 1;
 		// $config['board_title'] = null;
 		// $config['email'] = null;
@@ -396,24 +444,27 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 		// $config['topic_subscriptions'] = null;
 		// $config['pubprofile'] = null;
 		// $config['thankyou_max'] = null;
-		$result = array('1'=>$config);
-		return $result;
+		$result = array('1' => $config);
 
+		return $result;
 	}
 
-	public function countCategories() {
-		$query="SELECT COUNT(*) FROM #__agora_categories";
+	public function countCategories()
+	{
+		$query = "SELECT COUNT(*) FROM #__agora_categories";
 		$count = $this->getCount($query);
-		$query="SELECT COUNT(*) FROM #__agora_forums";
+		$query = "SELECT COUNT(*) FROM #__agora_forums";
+
 		return $count + $this->getCount($query);
 	}
 
-	public function &exportCategories($start=0, $limit=0) {
+	public function &exportCategories($start = 0, $limit = 0)
+	{
 		$query = "SELECT MAX(id) FROM #__agora_forums";
 		$this->ext_database->setQuery($query);
 		$maxboard = $this->ext_database->loadResult();
 		// Import the categories
-		$query="(SELECT
+		$query  = "(SELECT
 			cat_name AS name,
 			disp_position AS ordering,
 			0 AS parent_id,
@@ -448,16 +499,20 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 		LEFT JOIN #__agora_categories AS cat ON f.cat_id=cat.id)
 		ORDER BY id";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
-	public function countMessages() {
-		$query="SELECT COUNT(*) FROM #__agora_posts";
+	public function countMessages()
+	{
+		$query = "SELECT COUNT(*) FROM #__agora_posts";
+
 		return $this->getCount($query);
 	}
 
-	public function &exportMessages($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportMessages($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			p.id AS id,
 			t.poster AS name,
 			IF(t.posted=p.posted,0,p.topic_id) AS parent,
@@ -480,37 +535,46 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 		WHERE t.announcements='0'	";
 		$result = $this->getExportData($query, $start, $limit, 'id');
 
-		foreach($result as &$row) {
+		foreach ($result as &$row)
+		{
 			$this->parseBBCode($row->message);
 		}
+
 		return $result;
 	}
 
-	public function countSmilies() {
+	public function countSmilies()
+	{
 		return false;
 
-//		$query= "SELECT COUNT(*) FROM #__agora_smilies";
-//		return $this->getCount($query);
+		//		$query= "SELECT COUNT(*) FROM #__agora_smilies";
+		//		return $this->getCount($query);
 	}
 
-	public function &exportSmilies($start=0, $limit=0)
+	public function &exportSmilies($start = 0, $limit = 0)
 	{
-		$query="SELECT image AS location, text FROM #__agora_smilies";
+		$query  = "SELECT image AS location, text FROM #__agora_smilies";
 		$result = $this->getExportData($query, $start, $limit);
-		foreach($result as $smiley) {
+
+		foreach ($result as $smiley)
+		{
 			// Full path to the original file
 			$smiley->copyfile = JPATH_ROOT . "/components/components/com_agora/img/smilies/{$smiley->image}";
 		}
+
 		return $result;
 	}
 
-	public function countPolls() {
-		$query="SELECT COUNT(*) FROM #__agora_polls";
+	public function countPolls()
+	{
+		$query = "SELECT COUNT(*) FROM #__agora_polls";
+
 		return $this->getCount($query);
 	}
 
-	public function &exportPolls($start=0, $limit=0) {
-		$query="SELECT
+	public function &exportPolls($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			p.pollid AS id,
 			t.id AS threadid,
 			t.question AS title
@@ -524,8 +588,10 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 	/**
 	 * Count total poll options to be exported
 	 */
-	public function countPollsOptions() {
-		$query="SELECT COUNT(*) FROM #__agora_polls";
+	public function countPollsOptions()
+	{
+		$query = "SELECT COUNT(*) FROM #__agora_polls";
+
 		return $this->getCount($query);
 	}
 
@@ -537,49 +603,62 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportPollsOptions($start=0, $limit=0) {
+	public function &exportPollsOptions($start = 0, $limit = 0)
+	{
 		// WARNING: from unknown reason pollid = threadid!!!
-		$query="SELECT
+		$query = "SELECT
 			p.id,
 			t.id AS pollid,
 			p.votes,
 			p.options
 		FROM #__agora_polls AS p
 		LEFT JOIN #__agora_topics AS t ON p.pollid=t.id";
-		$tlp = $this->getExportData($query, $start, $limit);
+		$tlp   = $this->getExportData($query, $start, $limit);
 
 		$array = array();
-		$y = 0;
+		$y     = 0;
 
-		foreach ($tlp as $item) {
-			$array[$y]['pollid'] = $item->pollid;
+		foreach ($tlp as $item)
+		{
+			$array[$y]['pollid']  = $item->pollid;
 			$array[$y]['options'] = unserialize($item->options);
-			$array[$y]['votes'] = unserialize($item->votes);
+			$array[$y]['votes']   = unserialize($item->votes);
 
 			$y++;
 		}
 
 		$result = array();
 
-		foreach($array as $it) {
+		foreach ($array as $it)
+		{
 			$tmp = array();
-			foreach($it['votes'] as $key=>$value) {
+			foreach ($it['votes'] as $key => $value)
+			{
 				$tmp[$key] = $value;
 			}
 
-			foreach($it['options'] as $key=>$value) {
-				$opt = new stdClass();
+			foreach ($it['options'] as $key => $value)
+			{
+				$opt         = new stdClass();
 				$opt->pollid = $it['pollid'];
-				$opt->text  = $value;
-				if (isset($tmp[$key])) $opt->votes = $tmp[$key];
+				$opt->text   = $value;
+
+				if (isset($tmp[$key]))
+				{
+					$opt->votes = $tmp[$key];
+				}
+
 				$result[] = $opt;
 			}
 		}
 
-		$i =1;
-		foreach($result as $item) {
+		$i = 1;
+
+		foreach ($result as $item)
+		{
 			$item->id = $i;
 			$i++;
 		}
@@ -587,29 +666,36 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 		return $result;
 	}
 
-	public function countSubscriptions() {
+	public function countSubscriptions()
+	{
 		$query = "SELECT COUNT(*) FROM #__agora_subscriptions";
+
 		return $this->getCount($query);
 	}
 
-	public function &exportSubscriptions($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportSubscriptions($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			w.topic_id AS thread,
 			u.jos_id AS userid,
 			w.emailed AS future1
 		FROM #__agora_subscriptions AS w
 		INNER JOIN #__agora_users AS u ON w.user_id=u.id";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
-	public function countBans() {
+	public function countBans()
+	{
 		$query = "SELECT COUNT(*) FROM `#__agora_bans`";
+
 		return $this->getCount($query);
 	}
 
-	public function &exportBans($start = 0, $limit = 0) {
-		$query = "SELECT
+	public function &exportBans($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
 			ban.id AS id,
 			ban.ip AS ip,
 			u.jos_id AS userid,
@@ -618,13 +704,15 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 		FROM `#__agora_bans` AS ban
 		LEFT JOIN `#__agora_users` AS u ON ban.username=u.username";
 		$result = $this->getExportData($query, $start, $limit);
+
 		return $result;
 	}
 
 	/**
 	 * Count total number of avatar galleries to be exported
 	 */
-	public function countAvatarGalleries() {
+	public function countAvatarGalleries()
+	{
 		return count($this->getAvatarGalleries());
 	}
 
@@ -636,10 +724,13 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 	 *
 	 * @param int $start Pagination start
 	 * @param int $limit Pagination limit
+	 *
 	 * @return array
 	 */
-	public function &exportAvatarGalleries($start = 0, $limit = 0) {
+	public function &exportAvatarGalleries($start = 0, $limit = 0)
+	{
 		$galleries = array_slice($this->getAvatarGalleries(), $start, $limit);
+
 		return $galleries;
 	}
 
@@ -648,16 +739,20 @@ class KunenaimporterExportAgora extends KunenaimporterExportBase {
 	 *
 	 * @return array (folder=>full path, ...)
 	 */
-	protected function &getAvatarGalleries() {
+	protected function &getAvatarGalleries()
+	{
 		static $galleries = false;
-		if ($galleries === false) {
-			$path = JPATH_ROOT.'/components/com_agora/img/pre_avatars';
+		if ($galleries === false)
+		{
+			$path      = JPATH_ROOT . '/components/com_agora/img/pre_avatars';
 			$galleries = array();
-			$folders = JFolder::folders($path);
-			foreach ($folders as $folder) {
+			$folders   = JFolder::folders($path);
+			foreach ($folders as $folder)
+			{
 				$galleries[$folder] = "{$path}/{$folder}";
 			}
 		}
+
 		return $galleries;
 	}
 }
