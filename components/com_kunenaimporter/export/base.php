@@ -3,7 +3,7 @@
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
@@ -207,7 +207,7 @@ class KunenaimporterExportBase extends JModelLegacy {
 
 	public function detect() {
 		// Kunena detection and version check
-		$minKunenaVersion = '3.0.94';
+		$minKunenaVersion = '3.0.99';
 		if (!class_exists('KunenaForum') || !KunenaForum::isCompatible($minKunenaVersion) || !KunenaForum::installed()) {
 			$this->addMessage('<div>Kunena version: <b style="color:red">FAILED</b></div>');
 			$this->addMessage('<br /><div><b>You need to install Kunena '.$minKunenaVersion.'!</b></div>');

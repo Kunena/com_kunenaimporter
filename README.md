@@ -16,7 +16,7 @@ Kunena Importer lets you import data from other forums like
 
 ## REQUIREMENTS
 
-Requirements: Joomla! 2.5 / 3.x, Kunena Forum 3.1
+Requirements: Joomla! 3.4, Kunena Forum 4.0
 
 ## USAGE
 

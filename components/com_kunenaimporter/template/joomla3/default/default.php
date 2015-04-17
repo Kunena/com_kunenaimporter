@@ -1,9 +1,9 @@
-recount.php<?php
+<?php
 /**
  * Kunena Importer component
  * @package Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2013 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
  * @license http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link http://www.kunena.org
  **/
@@ -118,4 +118,4 @@ if (!empty($this->errormsg)) $disabled = ' disabled="disabled"';
 	</div>
 </div>
 
-<?php require 'recount.php';
+<?php require 'recount.php'; ?>
