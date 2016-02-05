@@ -4,7 +4,7 @@
  *
  * @package       Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2016 Kunena Team. All rights reserved.
  * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link          http://www.kunena.org
  **/
@@ -359,12 +359,10 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase
 			id_board AS id,
 			IF(id_parent,id_parent,id_cat+{$maxboard}) AS parent_id,
 			name AS name,
-			0 AS cat_emoticon,
 			0 AS locked,
-			0 AS alert_admin,
-			1 AS moderated,
 			NULL AS moderators,
-			0 AS pub_access,
+			1 AS access,
+			1 AS pub_access,
 			1 AS pub_recurse,
 			0 AS admin_access,
 			1 AS admin_recurse,
@@ -381,22 +379,18 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase
 			'' AS headerdesc,
 			'' AS class_sfx,
 			0 AS allow_polls,
-			id_last_msg AS id_last_msg,
 			num_posts AS numPosts,
-			num_topics AS numTopics,
-			0 AS time_last_msg
+			num_topics AS numTopics
 		FROM #__boards ORDER BY id)
 		UNION ALL
 		(SELECT
 			id_cat+{$maxboard} AS id,
 			0 AS parent_id,
 			name AS name,
-			0 AS cat_emoticon,
 			0 AS locked,
-			0 AS alert_admin,
-			1 AS moderated,
 			NULL AS moderators,
-			0 AS pub_access,
+			1 AS access,
+			1 AS pub_access,
 			1 AS pub_recurse,
 			0 AS admin_access,
 			1 AS admin_recurse,
@@ -413,10 +407,8 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase
 			'' AS headerdesc,
 			'' AS class_sfx,
 			0 AS allow_polls,
-			0 AS id_last_msg,
 			0 AS numPosts,
-			0 AS numTopics,
-			0 AS time_last_msg
+			0 AS numTopics
 		FROM #__categories ORDER BY id)";
 		$result   = $this->getExportData($query, $start, $limit, 'id');
 
@@ -427,6 +419,70 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Count total number of topics to be exported
+	 */
+	public function countTopics()
+	{
+		$query = "SELECT COUNT(*) FROM #__topics";
+		$count = $this->getCount($query);
+
+		return $count;
+	}
+
+	/**
+	 * Export topics
+	 *
+	 * Returns list of message objects containing database fields
+	 * to #__kunena_topics.
+	 *
+	 * @param int $start Pagination start
+	 * @param int $limit Pagination limit
+	 *
+	 * @return array
+	 */
+	public function &exportTopics($start = 0, $limit = 0)
+	{
+		$query  = "SELECT
+		t.id_topic AS id,
+		t.id_board AS category_id,
+		m.subject AS subject,
+		0 AS icon_id,
+		0 AS locked,
+		0 AS hold,
+		0 AS ordering,
+		num_replies AS posts,
+		num_views AS hits,
+		0 AS attachments,
+		id_poll AS poll_id,
+		0 AS moved_id,
+		id_first_msg AS first_post_id,
+		m.poster_time AS first_post_time,
+		0 AS first_post_userid,
+		t.id_first_msg AS first_post_message,
+		'' AS first_post_guest_name,
+		id_last_msg AS last_post_id,
+		0 AS last_post_time,
+		0 AS last_post_userid,
+		t.id_last_msg AS last_post_message,
+		'' AS last_post_guest_name,
+		'' AS params
+		FROM #__messages AS m
+		LEFT JOIN #__topics AS t ON m.id_topic = t.id_topic";
+		$result = $this->getExportData($query, $start, $limit);
+		foreach ($result as $key => &$row)
+		{
+			$this->parseText($row->subject);
+			$this->parseText($row->first_post_guest_name);
+			$this->parseText($row->last_post_guest_name);
+			$this->parseBBCode($row->first_post_message);
+			$this->parseBBCode($row->last_post_message);
+		}
+
+		return $result;
+
 	}
 
 	public function countMessages()
@@ -636,8 +692,14 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase
 		return $result;
 	}
 
-	/*
-	public function &exportAttachments($start = 0, $limit = 0) {
+	public function countAttachments()
+	{
+		$query = "SELECT COUNT(*) FROM #__attachments";
+
+		return $this->getCount($query);
+	}
+
+	public function &exportAttachments($start = 0, $limit = 0, $path = null) {
 		$query = "SELECT
 			id_attach AS id,
 			id_msg AS mesid,
@@ -647,17 +709,15 @@ class KunenaimporterExportSmf2 extends KunenaimporterExportBase
 			id_folder AS folder,
 			IF(LENGTH(mime_type)>0,mime_type,fileext) AS filetype,
 			filename AS filename
-		FROM #__attachments
-		WHERE attachment_type=0
-		ORDER BY a.id_attach";
+		FROM #__attachments";
 		$result = $this->getExportData($query, $start, $limit, 'id');
 		foreach($result as &$row) {
 			$row->folder = 'smf2/'.$row->folder;
-			$row->copypath = $config->attachmentUploadDir;
+			$row->copypath = KunenaFactory::getConfig()->attachmentUploadDir;
 		}
 		return $result;
 	}
-	*/
+
 
 	public function mapJoomlaUser($joomlauser)
 	{

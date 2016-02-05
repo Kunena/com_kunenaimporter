@@ -7,33 +7,30 @@
 	<author>Kunena Team</author>
 	<authorEmail>admin@kunena.org</authorEmail>
 	<authorUrl>http://www.kunena.org</authorUrl>
-	<copyright>(C) 2008 - 2015 Kunena Team. All rights reserved.</copyright>
+	<copyright>(C) 2008 - 2016 Kunena Team. All rights reserved.</copyright>
 	<license>GNU/GPLv3 or later</license>
 	<description>Imports ccBoard, phpBB2, phpBB3 and SMF2 into Kunena Forum 4.0</description>
 	<scriptfile>install.script.php</scriptfile>
 	<install>
 		<sql>
-			<file driver="mysql"
-			      charset="utf8">sql/install.mysql.utf8.sql
-			</file>
+			<file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+			<file driver="mysqli" charset="utf8">sql/install.mysql.utf8.sql</file>
 		</sql>
 	</install>
 	<uninstall>
 		<sql>
-			<file driver="mysql"
-			      charset="utf8">sql/uninstall.mysql.utf8.sql
-			</file>
+			<file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+			<file driver="mysqli" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
 		</sql>
 	</uninstall>
 	<update>
 		<schemas>
 			<schemapath type="mysql">sql/updates/mysql</schemapath>
+			<schemapath type="mysqli">sql/updates/mysql</schemapath>
 		</schemas>
 	</update>
 	<administration>
-		<menu view="default"
-		      img="components/com_kunenaimporter/assets/kunena.png">COM_KUNENAIMPORTER
-		</menu>
+		<menu view="default" img="components/com_kunenaimporter/assets/kunena.png">COM_KUNENAIMPORTER</menu>
 		<files folder="admin">
 			<filename>access.xml</filename>
 			<filename>config.xml</filename>

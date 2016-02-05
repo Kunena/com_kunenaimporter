@@ -4,11 +4,12 @@
  *
  * @package       Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2016 Kunena Team. All rights reserved.
  * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die ();
+
 
 JTable::addIncludePath(KPATH_FRAMEWORK);
 JLoader::register('TableKunenaCategories', KPATH_FRAMEWORK . '/tables/kunenacategories.php');
@@ -191,15 +192,17 @@ class KunenaImporterTableCategories extends KunenaImporterTable
 	var $name = null;
 	var $cat_emoticon = null;
 	var $locked = null;
+	var $accesstype = 'joomla.group';
+	var $access = '1';
+	var $pub_access = '1';
+	var $pub_recurse = '1';
+	var $admin_access = '0';
+	var $admin_recurse = '1';
+	var $published = '1';
 	var $alert_admin = null;
 	var $moderated = null;
 	var $moderators = null;
-	var $pub_access = '1';
-	var $pub_recurse = '1';
-	var $admin_access = '1';
-	var $admin_recurse = '1';
 	var $ordering = null;
-	var $published = null;
 	var $checked_out = null;
 	var $checked_out_time = null;
 	var $review = null;
@@ -214,8 +217,7 @@ class KunenaImporterTableCategories extends KunenaImporterTable
 	var $numTopics = null;
 	var $numPosts = null;
 	var $time_last_msg = null;
-	var $accesstype = 'joomla.group';
-	var $params = null;
+	var $params = '{"access_post":["6","2","8"],"access_reply":["6","2","8"],"display":{"index":{"parent":"3","children":"3"}}}';
 
 	public function __construct($database)
 	{

@@ -4,7 +4,7 @@
  *
  * @package       Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2016 Kunena Team. All rights reserved.
  * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link          http://www.kunena.org
  **/
@@ -14,6 +14,18 @@ JHTML::_('behavior.tooltip');
 ?>
 
 <form action="index.php?option=com_kunenaimporter" method="post" name="adminForm" id="adminForm">
+	<div class="row-fluid">
+		<div class="span12">
+			<?php echo JText::_('Filter'); ?>:
+			<input type="text" name="search" id="search" value="<?php echo $this->lists['search']; ?>" class="text_area" onchange="document.adminForm.submit();" />
+			<button onclick="this.form.submit();"><?php echo JText::_('Go'); ?></button>
+			<button onclick="document.getElementById('search').value='';this.form.getElementById('filter_type').value='0';this.form.submit();"><?php echo JText::_('Reset'); ?></button>
+			<div class="pull-right">
+				<?php echo $this->lists['type']; ?>
+			</div>
+		</div>
+	</div>
+
 	<table class="table table-striped adminlist">
 		<thead>
 		<tr>
@@ -21,13 +33,13 @@ JHTML::_('behavior.tooltip');
 				<?php echo JText::_('NUM'); ?>
 			</th>
 			<th width="3%">
-				<input type="checkbox" name="toggle" value="" onclick="checkAll(<?php echo count($this->items); ?>);" />
-			</th>
-			<th width="1%">
-				<?php echo JText::_('X'); ?>
+				<input type="checkbox" name="toggle" value="" onclick="Joomla.checkAll(this);" />
 			</th>
 			<th width="1%">
 				<?php echo JHTML::_('grid.sort', 'ID', 'a.id', @$this->lists['order_Dir'], @$this->lists['order']); ?>
+			</th>
+			<th width="1%">
+				<?php echo JHTML::_('grid.sort', 'ExtID', 'a.extid', @$this->lists['order_Dir'], @$this->lists['order']); ?>
 			</th>
 			<th>
 				<?php echo JHTML::_('grid.sort', 'Name', 'a.name', @$this->lists['order_Dir'], @$this->lists['order']); ?>
@@ -49,61 +61,23 @@ JHTML::_('behavior.tooltip');
 			</th>
 		</tr>
 		</thead>
+		<tfoot>
+		<tr>
+			<td colspan="11">
+				<?php echo $this->pagination->getListFooter(); ?>
+			</td>
+		</tr>
+		</tfoot>
 		<tbody>
-		<tr>
-			<?php
-			$dateformat = 'Y-m-d H:i:s';
-			$img        = $this->user->block ? 'publish_x.png' : 'tick.png';
-			$alt        = !$this->user->block ? JText::_('Enabled') : JText::_('Blocked');
-			if ($this->user->lastvisitDate == "0000-00-00 00:00:00")
-			{
-				$lvisit = JText::_('Never');
-			}
-			else
-			{
-				$lvisit = JHTML::_('date', $this->user->lastvisitDate, $dateformat);
-			}
-			$rdate = JHTML::_('date', $this->user->registerDate, $dateformat);
-			?>
-			<td>
-				#
-			</td>
-			<td>&nbsp;</td>
-			<td>&nbsp;</td>
-			<td>
-				<?php echo $this->user->extid; ?>
-			</td>
-			<td>
-				<?php echo $this->user->name; ?>
-			</td>
-			<td>
-				<?php echo $this->user->username; ?>
-			</td>
-			<td>
-				<img src="images/<?php echo $img; ?>" width="16" height="16" border="0" alt="<?php echo $alt; ?>" />
-			</td>
-			<td>
-				<a href="mailto:<?php echo $this->user->email; ?>">
-					<?php echo $this->user->email; ?></a>
-			</td>
-			<td>
-				<?php echo $rdate; ?>
-			</td>
-			<td>
-				<?php echo $lvisit; ?>
-			</td>
-		</tr>
-		<tr>
-			<th colspan="11">Map to Joomla user:</th>
-		</tr>
 		<?php
-		$k = 0;
-		$i = 0;
-		foreach ($this->items as $row)
+		$k          = 0;
+		$dateformat = 'Y-m-d H:i:s';
+		foreach ($this->items as $i => $row)
 		{
 			$img  = $row->block ? 'publish_x.png' : 'tick.png';
 			$task = $row->block ? 'unblock' : 'block';
 			$alt  = !$row->block ? JText::_('Enabled') : JText::_('Blocked');
+			$link = 'index.php?option=com_kunenaimporter&amp;view=user&amp;task=edit&amp;cid[]=' . $row->extid . '';
 
 			if ($row->lastvisitDate == "0000-00-00 00:00:00")
 			{
@@ -115,32 +89,25 @@ JHTML::_('behavior.tooltip');
 			}
 			$rdate = JHTML::_('date', $row->registerDate, $dateformat);
 			?>
-			<tr>
+			<tr class="<?php echo "row$k"; ?>">
 				<td>
-					<?php echo $i + 1;?>
+					<?php echo $i + 1 + $this->pagination->limitstart;?>
 				</td>
 				<td>
-					<?php echo JHTML::_('grid.id', $i, $row->id); ?>
-				</td>
-				<td>
-					<?php if ($row->id == $this->user->id) : ?>
-						<img src="templates/khepri/images/menu/icon-16-default.png" alt="<?php echo JText::_('Default'); ?>" />
-					<?php else : ?>
-						&nbsp;
-					<?php endif; ?>
+					<?php echo JHTML::_('grid.id', $i, $row->extid); ?>
 				</td>
 				<td>
 					<?php echo $row->id; ?>
 				</td>
 				<td>
-					<a href="javascript:void(0);" onclick="return listItemTask('cb<?php echo $i;?>','select')">
-						<?php echo $row->name; ?>
-					</a>
+					<?php echo $row->extid; ?>
 				</td>
 				<td>
-					<a href="javascript:void(0);" onclick="return listItemTask('cb<?php echo $i;?>','select')">
-						<?php echo $row->username; ?>
-					</a>
+					<a href="<?php echo $link; ?>">
+						<?php echo $row->name; ?></a>
+				</td>
+				<td>
+					<?php echo $row->username; ?>
 				</td>
 				<td align="center">
 					<a href="javascript:void(0);" onclick="return listItemTask('cb<?php echo $i;?>','<?php echo $task;?>')">
@@ -159,42 +126,16 @@ JHTML::_('behavior.tooltip');
 			</tr>
 			<?php
 			$k = 1 - $k;
-			$i++;
 		}
 		?>
-		<?php if (!$i) : ?>
-			<tr>
-				<td>
-					<?php echo $i + 1; ?>
-				</td>
-				<td>
-					<?php echo JHTML::_('grid.id', $i, 'NEW'); ?>
-				</td>
-				<td></td>
-				<td>NEW</td>
-				<td>Create new user</td>
-				<td colspan="5">&nbsp;</td>
-			</tr>
-			<?php $i++; endif ?>
-		<tr>
-			<td>
-				<?php echo $i + 1; ?>
-			</td>
-			<td>
-				<?php echo JHTML::_('grid.id', $i, -1); ?>
-			</td>
-			<td></td>
-			<td><input type="text" name="userid" value="" /></td>
-			<td>Enter Joomla user ID</td>
-			<td colspan="5"><input type="checkbox" name="replace" value="1" /> Replace user profile</td>
-		</tr>
 		</tbody>
 	</table>
 
 	<input type="hidden" name="option" value="com_kunenaimporter" />
 	<input type="hidden" name="task" value="" />
-	<input type="hidden" name="view" value="user" />
-	<input type="hidden" name="extid" value="<?php echo $this->user->extid ?>" />
+	<input type="hidden" name="view" value="users" />
 	<input type="hidden" name="boxchecked" value="0" />
+	<input type="hidden" name="filter_order" value="<?php echo $this->lists['order']; ?>" />
+	<input type="hidden" name="filter_order_Dir" value="<?php echo $this->lists['order_Dir']; ?>" />
 	<?php echo JHTML::_('form.token'); ?>
 </form>

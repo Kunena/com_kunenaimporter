@@ -4,7 +4,7 @@
  *
  * @package       Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2016 Kunena Team. All rights reserved.
  * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link          http://www.kunena.org
  **/
@@ -13,44 +13,44 @@ defined('_JEXEC') or die();
 JHTML::_('behavior.tooltip');
 ?>
 
-<form action="index.php?option=com_kunenaimporter" method="post" name="adminForm">
-	<table class="adminlist" cellpadding="1">
+<form action="index.php?option=com_kunenaimporter" method="post" name="adminForm" id="adminForm">
+	<table class="table table-striped adminlist">
 		<thead>
 		<tr>
-			<th width="2%" class="title">
+			<th width="2%">
 				<?php echo JText::_('NUM'); ?>
 			</th>
-			<th width="3%" class="title">
+			<th width="3%">
 				<input type="checkbox" name="toggle" value="" onclick="checkAll(<?php echo count($this->items); ?>);" />
 			</th>
 			<th width="1%">
 				<?php echo JText::_('X'); ?>
 			</th>
-			<th width="1%" class="title" nowrap="nowrap">
+			<th width="1%">
 				<?php echo JHTML::_('grid.sort', 'ID', 'a.id', @$this->lists['order_Dir'], @$this->lists['order']); ?>
 			</th>
-			<th class="title">
+			<th>
 				<?php echo JHTML::_('grid.sort', 'Name', 'a.name', @$this->lists['order_Dir'], @$this->lists['order']); ?>
 			</th>
-			<th width="15%" class="title">
+			<th width="15%">
 				<?php echo JHTML::_('grid.sort', 'Username', 'a.username', @$this->lists['order_Dir'], @$this->lists['order']); ?>
 			</th>
-			<th width="5%" class="title" nowrap="nowrap">
+			<th width="5%">
 				<?php echo JHTML::_('grid.sort', 'Enabled', 'a.block', @$this->lists['order_Dir'], @$this->lists['order']); ?>
 			</th>
-			<th width="15%" class="title">
+			<th width="15%">
 				<?php echo JHTML::_('grid.sort', 'E-Mail', 'a.email', @$this->lists['order_Dir'], @$this->lists['order']); ?>
 			</th>
-			<th width="10%" class="title">
+			<th width="10%">
 				<?php echo JHTML::_('grid.sort', 'Registered', 'a.registerDate', @$this->lists['order_Dir'], @$this->lists['order']); ?>
 			</th>
-			<th width="10%" class="title">
+			<th width="10%">
 				<?php echo JHTML::_('grid.sort', 'Last Visit', 'a.lastvisitDate', @$this->lists['order_Dir'], @$this->lists['order']); ?>
 			</th>
 		</tr>
 		</thead>
 		<tbody>
-		<tr class="<?php echo "row"; ?>">
+		<tr>
 			<?php
 			$dateformat = 'Y-m-d H:i:s';
 			$img        = $this->user->block ? 'publish_x.png' : 'tick.png';
@@ -66,7 +66,7 @@ JHTML::_('behavior.tooltip');
 			$rdate = JHTML::_('date', $this->user->registerDate, $dateformat);
 			?>
 			<td>
-				<?php echo '#'; ?>
+				#
 			</td>
 			<td>&nbsp;</td>
 			<td>&nbsp;</td>
@@ -79,17 +79,17 @@ JHTML::_('behavior.tooltip');
 			<td>
 				<?php echo $this->user->username; ?>
 			</td>
-			<td align="center">
+			<td>
 				<img src="images/<?php echo $img; ?>" width="16" height="16" border="0" alt="<?php echo $alt; ?>" />
 			</td>
 			<td>
 				<a href="mailto:<?php echo $this->user->email; ?>">
 					<?php echo $this->user->email; ?></a>
 			</td>
-			<td nowrap="nowrap">
+			<td>
 				<?php echo $rdate; ?>
 			</td>
-			<td nowrap="nowrap">
+			<td>
 				<?php echo $lvisit; ?>
 			</td>
 		</tr>
@@ -115,14 +115,14 @@ JHTML::_('behavior.tooltip');
 			}
 			$rdate = JHTML::_('date', $row->registerDate, $dateformat);
 			?>
-			<tr class="<?php echo "row$k"; ?>">
+			<tr>
 				<td>
 					<?php echo $i + 1;?>
 				</td>
 				<td>
 					<?php echo JHTML::_('grid.id', $i, $row->id); ?>
 				</td>
-				<td align="center">
+				<td>
 					<?php if ($row->id == $this->user->id) : ?>
 						<img src="templates/khepri/images/menu/icon-16-default.png" alt="<?php echo JText::_('Default'); ?>" />
 					<?php else : ?>
@@ -196,7 +196,5 @@ JHTML::_('behavior.tooltip');
 	<input type="hidden" name="view" value="user" />
 	<input type="hidden" name="extid" value="<?php echo $this->user->extid ?>" />
 	<input type="hidden" name="boxchecked" value="0" />
-	<input type="hidden" name="filter_order" value="<?php echo $this->lists['order']; ?>" />
-	<input type="hidden" name="filter_order_Dir" value="<?php echo $this->lists['order_Dir']; ?>" />
 	<?php echo JHTML::_('form.token'); ?>
 </form>

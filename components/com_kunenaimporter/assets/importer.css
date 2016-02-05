@@ -61,3 +61,35 @@ table.adminlist td.info {
 	background : #FFFFDD;
 	color      : #333;
 }
+
+.thumbnail {
+	text-align: center;
+	height: 80px;
+	padding-top: 20px !important;
+}
+.thumbnail:hover {
+	border-color: #e5e5e5;
+	background-color: #E5E5E5;
+	cursor: pointer;
+}
+
+.thumbnail p {
+	padding-top: 10px !important;
+}
+
+.icon-kunenaimporter {
+	background-image : url(kunena-48.png);
+	background-size: 100%;
+	background-repeat: no-repeat;
+	width: 32px !important;
+	height: 32px !important;
+	margin-bottom: -10px;
+}
+
+.dl-horizontal dt {
+	text-align: left !important;
+}
+
+h3 {
+	color: #1f496e !important;
+}

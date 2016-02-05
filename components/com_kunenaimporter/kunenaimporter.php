@@ -4,16 +4,15 @@
  *
  * @package       Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2016 Kunena Team. All rights reserved.
  * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link          http://www.kunena.org
  **/
 defined('_JEXEC') or die ();
 
-// Access check in Joomla! 2.5.
 if (!JFactory::getUser()->authorise('core.manage', 'com_kunenaimporter'))
 {
-	return JError::raiseError(403, JText::_('JERROR_ALERTNOAUTHOR'));
+	throw new RuntimeException(JText::_('JERROR_ALERTNOAUTHOR'), 400);
 }
 
 // Setup error logging.
@@ -26,10 +25,10 @@ $levels     = JDEBUG ? JLog::ALL : JLog::EMERGENCY | JLog::ALERT | JLog::CRITICA
 
 JLog::addLogger($options, $levels, $categories);
 
-JLoader::register('KunenaimporterState', JPATH_COMPONENT . '/helper/state.php');
 
 // Initialize the controller.
 require_once JPATH_COMPONENT . '/controller.php';
+JLoader::register('KunenaimporterState', JPATH_COMPONENT . '/helper/state.php');
 
 $controller = new KunenaImporterController();
 $input      = JFactory::getApplication()->input;

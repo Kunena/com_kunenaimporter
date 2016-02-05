@@ -4,7 +4,7 @@
  *
  * @package       Kunena.com_kunenaimporter
  *
- * @copyright (C) 2008 - 2015 Kunena Team. All rights reserved.
+ * @copyright (C) 2008 - 2016 Kunena Team. All rights reserved.
  * @license       http://www.gnu.org/copyleft/gpl.html GNU/GPL
  * @link          http://www.kunena.org
  **/
@@ -25,6 +25,8 @@ class KunenaimporterViewImport extends JViewLegacy
 		$success   = $exporter->detect();
 		$errormsg  = $exporter->getError();
 		$messages  = $exporter->getMessages();
+		KunenaImporterHelper::addSubmenu('import');
+		$this->sidebar = JHtmlSidebar::render();
 
 		if (!$success || $errormsg)
 		{
@@ -63,4 +65,9 @@ class KunenaimporterViewImport extends JViewLegacy
 
 		parent::display($tpl);
 	}
+
+	protected function addToolbar(){
+		require_once JPATH_COMPONENT . '/helpers/importer.php';
+	}
+
 }
