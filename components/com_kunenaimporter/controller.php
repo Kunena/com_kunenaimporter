@@ -516,13 +516,20 @@ class KunenaImporterController extends JControllerLegacy
 		$export   = $this->getModel($extforum ? $extforum : 'base', 'KunenaimporterExport');
 		$view->setModel($export, false);
 
-
-		JSubMenuHelper::addEntry(JText::_('Choose Your Software'), 'index.php?option=com_kunenaimporter&view=start', $cmd == 'start');
-		JSubMenuHelper::addEntry(JText::_('Importer Configuration'), 'index.php?option=com_kunenaimporter&view=default', $cmd == 'default');
-
-		if ($export->external)
+		if ($cmd != 'start')
 		{
-			JSubMenuHelper::addEntry(JText::_('Migrate Users'), 'index.php?option=com_kunenaimporter&view=users', $cmd == 'users');
+			JSubMenuHelper::addEntry(JText::_('Choose Your Software'), 'index.php?option=com_kunenaimporter&view=start', $cmd == 'start');
+			JSubMenuHelper::addEntry(JText::_('Importer Configuration'), 'index.php?option=com_kunenaimporter&view=default', $cmd == 'default');
+
+			if ($export->external)
+			{
+				JSubMenuHelper::addEntry(JText::_('Migrate Users'), 'index.php?option=com_kunenaimporter&view=users', $cmd == 'users');
+			}
+		}
+		else
+		{
+			JSubMenuHelper::addEntry(JText::_('Kunena'), 'index.php?option=com_kunena', $cmd == 'default');
+			JSubMenuHelper::addEntry(JText::_('Uninstall Importer'), 'index.php?option=com_installer&view=manage&filter[type]=component&filter[search]=Kunena%20Forum%20Importer', $cmd == 'default');
 		}
 
 		$view->display();

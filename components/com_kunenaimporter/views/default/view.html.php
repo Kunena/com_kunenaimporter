@@ -78,16 +78,17 @@ class KunenaimporterViewDefault extends JViewLegacy
 		}
 
 		$this->errormsg = $errormsg;
+		JToolBarHelper::link('index.php?option=com_kunenaimporter&view=start', 'back', 'back');
 
 		if (!$errormsg)
 		{
+
 			JToolBarHelper::custom('import', 'upload', 'upload', JText::_('Import'), false);
 
 			if (version_compare(JVERSION, '3.0', '>'))
 			{
-				$bar = JToolbar::getInstance('toolbar');
 				$uri = 'index.php?option=com_kunena&view=tools&task=recount&format=json&' . JSession::getFormToken() . '=1';
-
+				$bar = JToolbar::getInstance('toolbar');
 				$layout = KunenaLayout::factory('Button/AjaxTask')
 					->set('title', JText::_('COM_KUNENA_A_RECOUNT'))
 					->set('uri', $uri)

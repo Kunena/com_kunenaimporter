@@ -60,7 +60,7 @@ class KunenaimporterExportPhpbb2 extends KunenaimporterExportBase
 	 *
 	 * @var string or null
 	 */
-	protected $versionmax = '2.0.999';
+	protected $versionmax = '2.9.999';
 	protected $dbconfig = null;
 
 	/**

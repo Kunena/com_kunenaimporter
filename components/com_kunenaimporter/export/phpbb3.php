@@ -54,14 +54,14 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 	 *
 	 * @var string or null
 	 */
-	protected $versionmin = '3.0.8';
+	protected $versionmin = '3.0.0';
 
 	/**
 	 * Maximum accepted version
 	 *
 	 * @var string or null
 	 */
-	protected $versionmax = '3.0.999';
+	protected $versionmax = '4.0.0';
 
 	/**
 	 * @var JRegistry
@@ -121,9 +121,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 		}
 
 		// Make sure that configuration file exist, but check also something else
-		if (!JFile::exists("{$path}/config.php")
-			|| !JFile::exists("{$path}/adm/swatch.php")
-			|| !JFile::exists("{$path}/viewtopic.php"))
+		if (!JFile::exists("{$path}/config.php"))
 		{
 			return false;
 		}
@@ -142,13 +140,13 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 		if ($config)
 		{
 			$app                = JFactory::getApplication();
-			$option['driver']   = $app->getCfg('dbtype');
+			$option['driver']   = $app->get('dbtype');
 			$option['host']     = $config['dbhost'];
 			$option['user']     = $config['dbuser'];
 			$option['password'] = $config['dbpasswd'];
 			$option['database'] = $config['dbname'];
 			$option['prefix']   = $config['table_prefix'];
-			$database           = JDatabase::getInstance($option);
+			$database           = JDatabaseDriver::getInstance($option);
 		}
 
 		return $database;
@@ -683,8 +681,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 			IF(b.ban_userid>0 OR u.user_type=1, 1, 0) AS block,
 			FROM_UNIXTIME(u.user_regdate) AS registerDate,
 			IF(u.user_lastvisit>0, FROM_UNIXTIME(u.user_lastvisit), '0000-00-00 00:00:00') AS lastvisitDate,
-			NULL AS params,
-			u.user_pass_convert AS password_phpbb2
+			NULL AS params
 		FROM #__users AS u
 		LEFT JOIN #__banlist AS b ON u.user_id = b.ban_userid
 		WHERE user_id > 0 AND u.user_type != 2 AND u.user_id>{$lastkey}
@@ -842,14 +839,8 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 			0 AS karma,
 			0 AS karma_time,
 			0 AS uhits,
-			u.user_occ AS personalText,
 			0 AS gender,
 			STR_TO_DATE(u.user_birthday, '%d-%m-%Y') AS birthdate,
-			u.user_from AS location,
-			u.user_icq AS ICQ,
-			u.user_aim AS AIM,
-			u.user_yim AS YIM,
-			u.user_msnm AS MSN,
 			NULL AS SKYPE,
 			NULL AS TWITTER,
 			NULL AS FACEBOOK,
@@ -862,8 +853,6 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 			NULL AS BLOGSPOT,
 			NULL AS FLICKR,
 			NULL AS BEBO,
-			u.user_website AS websitename,
-			u.user_website AS websiteurl,
 			0 AS rank,
 			(u.user_allow_viewemail=0) AS hideEmail,
 			u.user_allow_viewonline AS showOnline,
@@ -871,7 +860,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 		FROM #__users AS u
 		WHERE u.user_type != 2 AND u.user_id>{$lastkey}
 		ORDER BY u.user_id ASC";
-		$result     = $this->getExportData($query, 0, $limit, 'userid');
+		$result     = $this->getExportData($query, $start, $limit, 'userid');
 		$moderators = $this->getModerators();
 
 		$config = $this->getConfig();
@@ -1016,8 +1005,6 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 			'' AS class_sfx,
 			1 AS allow_polls,
 			'' AS topic_ordering,
-			forum_posts AS numPosts,
-			forum_topics_real AS numTopics,
 			0 AS last_topic_id,
 			forum_last_post_id AS last_post_id,
 			forum_last_post_time AS last_post_time,
@@ -1241,9 +1228,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 		topic_title AS subject,
 		icon_id AS icon_id,
 		(topic_status=1) AS locked,
-		(topic_approved=0) AS hold,
 		(topic_type>0) AS ordering,
-		(topic_replies+1) AS posts,
 		topic_views AS hits,
 		topic_attachment AS attachments,
 		0 AS poll_id,
@@ -1314,7 +1299,6 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 			p.poster_ip AS ip,
 			0 AS topic_emoticon,
 			(t.topic_status=1 AND p.post_id=t.topic_first_post_id) AS locked,
-			(p.post_approved=0) AS hold,
 			(t.topic_type>0 AND p.post_id=t.topic_first_post_id) AS ordering,
 			IF(p.post_id=t.topic_first_post_id,0,t.topic_views) AS hits,
 			t.topic_moved_id AS moved,
@@ -1585,7 +1569,7 @@ class KunenaimporterExportPhpbb3 extends KunenaimporterExportBase
 		FROM `#__attachments`
 		WHERE in_message=0 AND is_orphan=0 AND attach_id>{$lastkey}
 		ORDER BY attach_id ASC";
-		$result  = $this->getExportData($query, 0, $limit, 'id');
+		$result  = $this->getExportData($query, $start, $limit, 'id');
 
 		foreach ($result as &$row)
 		{

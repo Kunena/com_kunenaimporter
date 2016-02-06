@@ -53,8 +53,8 @@ class KunenaimporterExportCB extends KunenaimporterExportBase
 	public function countAvatars()
 	{
 		$query = "SELECT COUNT(*)
-		FROM #__comprofiler_members AS c
-		INNER JOIN #__users AS u ON c.memberid=u.id
+		FROM #__comprofiler AS c
+		INNER JOIN #__users AS u ON c.user_id=u.id
 		WHERE u.block=0";
 
 		return $this->getCount($query);
@@ -75,18 +75,18 @@ class KunenaimporterExportCB extends KunenaimporterExportBase
 	public function &exportAvatars($start = 0, $limit = 0)
 	{
 		$query  = "SELECT
-			memberid AS userid,
+			user_id AS userid,
 			avatar
-		FROM #__comprofiler_members AS c
-		INNER JOIN #__users AS u ON c.memberid=u.id
+		FROM #__comprofiler AS c
+		INNER JOIN #__users AS u ON c.user_id=u.id
 		WHERE u.block=0
 		ORDER BY userid";
 		$result = $this->getExportData($query, $start, $limit);
-		$path   = JPATH_ROOT;
+		$path   = JPATH_ROOT . '/images/comprofiler/';
 
 		foreach ($result as &$profile)
 		{
-			if ($profile->avatar != 'components/com_community/assets/default.jpg')
+			if ($profile->avatar != null)
 			{
 				if (JFile::exists("{$path}/{$profile->avatar}"))
 				{
