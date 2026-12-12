@@ -61,3 +61,8 @@ a.kunenaimporter-forum:focus-visible {
   margin-bottom: .5rem;
   overflow-wrap: anywhere;
 }
+
+/* The check of the forum: under the toolbar of Joomla, which stays at the top, when the page jumps to it. */
+#kunenaimporter-check {
+  scroll-margin-top: 8rem;
+}

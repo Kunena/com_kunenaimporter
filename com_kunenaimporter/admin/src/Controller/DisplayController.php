@@ -22,6 +22,7 @@ use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 use Kunena\Component\Importer\Administrator\Exporter\Exporter;
 use Kunena\Component\Importer\Administrator\Exporter\ExporterFactory;
+use Kunena\Component\Importer\Administrator\Helper\ImportCheck;
 use Kunena\Component\Importer\Administrator\Helper\ImporterState;
 use Kunena\Component\Importer\Administrator\Model\ImportModel;
 use Kunena\Component\Importer\Administrator\Table\ExtUser;
@@ -122,6 +123,34 @@ class DisplayController extends BaseController
         ImporterState::getInstance()->save();
 
         $this->setRedirect($this->url('&view=options'), Text::_('COM_KUNENAIMPORTER_SETTINGS_SAVED'));
+    }
+
+    /**
+     * Check the forum before the import, without writing to Kunena: the findings are shown on the options page.
+     */
+    public function check(): void
+    {
+        $this->checkToken();
+
+        if (!$this->kunenaReady()) {
+            return;
+        }
+
+        $state    = ImporterState::getInstance();
+        $exporter = ExporterFactory::create((string) $state->getParam('extforum'));
+
+        if (!$exporter->detect() || $exporter->getError()) {
+            $this->setRedirect($this->url('&view=options'), $exporter->getError(), 'error');
+
+            return;
+        }
+
+        @set_time_limit(300);
+
+        $state->set('check', json_encode(['time' => Factory::getDate()->toSql(), 'findings' => (new ImportCheck($exporter))->run()]));
+        $state->save();
+
+        $this->setRedirect($this->url('&view=options') . '#kunenaimporter-check');
     }
 
     /**

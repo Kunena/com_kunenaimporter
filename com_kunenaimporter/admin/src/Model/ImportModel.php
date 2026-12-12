@@ -110,6 +110,60 @@ class ImportModel
     }
 
     /**
+     * The tables in Kunena of the options whose rows are one row in Kunena each: the report compares their counts.
+     */
+    private const array REPORTED = ['users' => '#__kunenaimporter_users', 'ranks' => '#__kunena_ranks',
+        'categories' => '#__kunena_categories', 'topics' => '#__kunena_topics', 'messages' => '#__kunena_messages',
+        'polls' => '#__kunena_polls', 'pollsoptions' => '#__kunena_polls_options', 'pollsusers' => '#__kunena_polls_users',
+        'attachments' => '#__kunena_attachments', 'smilies' => '#__kunena_smileys', 'announcements' => '#__kunena_announcement',
+        'thankyou' => '#__kunena_thankyou', 'usersbanned' => '#__kunena_users_banned', 'redirects' => '#__kunenaimporter_redirects'];
+
+    /**
+     * The report of the import: for each option which was imported, its rows in the forum and in Kunena, the rows
+     * which failed (with the first errors) and the attachments whose file was not found.
+     *
+     * @param   array<int, array{name: string, task: string, status: int, total: int}>  $options  Of Exporter::getExportOptions().
+     *
+     * @return  array<int, array{task: string, forum: int, kunena: ?int, failed: int, missing: int, errors: string[]}>
+     */
+    public function getReport(array $options): array
+    {
+        $state  = ImporterState::getInstance();
+        $report = [];
+
+        foreach ($options as $option) {
+            $name = $option['name'];
+
+            if ($option['status'] <= 0) {
+                continue;
+            }
+
+            $kunena = isset(self::REPORTED[$name])
+                ? (int) $this->db->setQuery('SELECT COUNT(*) FROM ' . $this->db->quoteName(self::REPORTED[$name]))->loadResult()
+                : null;
+
+            $report[] = [
+                'name'    => $name,
+                'task'    => $option['task'],
+                'forum'   => (int) $option['total'],
+                'kunena'  => $kunena,
+                'failed'  => (int) $state->get('failed.' . $name),
+                'missing' => (int) $state->get('missingfiles.' . $name),
+                'errors'  => (array) $state->get('failedmsg.' . $name, []),
+            ];
+
+            // The users who have no Joomla account yet: their messages are shown as by guests until they get one.
+            if ($name === 'users') {
+                $report[array_key_last($report)]['unmapped'] = (int) $this->db->setQuery(
+                    'SELECT COUNT(*) FROM #__kunenaimporter_users WHERE id IS NULL OR id <= 0'
+                )->loadResult();
+            }
+        }
+
+        return $report;
+    }
+
+    /**
      * @return  string[]
      */
     public function getImportOptions(): array
@@ -263,6 +317,12 @@ class ImportModel
      */
     public function truncateData(string $option, bool $truncateusers = false): void
     {
+        // The report of the import starts again with the option.
+        $state = ImporterState::getInstance();
+        $state->set('failed.' . $option, 0);
+        $state->set('failedmsg.' . $option, []);
+        $state->set('missingfiles.' . $option, 0);
+
         switch ($option) {
             case 'config':
             case 'avatargalleries':
@@ -744,6 +804,11 @@ class ImportModel
             $item->folder = 'media/kunena/attachments/' . trim((string) $item->folder, '/');
             $filename     = basename((string) $item->filename);
 
+            if (empty($item->copypath) || !is_file($item->copypath)) {
+                $state = ImporterState::getInstance();
+                $state->set('missingfiles.attachments', (int) $state->get('missingfiles.attachments') + 1);
+            }
+
             if (!empty($item->copypath) && is_file($item->copypath) && $filename !== '') {
                 $path = JPATH_ROOT . "/{$item->folder}";
 
@@ -1088,6 +1153,16 @@ class ImportModel
 
     private function logFailure(string $option, \Throwable $e): void
     {
+        // For the report of the import: how many rows failed, and the first errors.
+        $state    = ImporterState::getInstance();
+        $messages = (array) $state->get('failedmsg.' . $option, []);
+        $state->set('failed.' . $option, (int) $state->get('failed.' . $option) + 1);
+
+        if (\count($messages) < 5) {
+            $messages[] = $e->getMessage();
+            $state->set('failedmsg.' . $option, $messages);
+        }
+
         Log::add("Kunena Importer: {$option} failed: " . $e->getMessage(), Log::WARNING, 'kunena-import');
         Factory::getApplication()->enqueueMessage(Text::sprintf('COM_KUNENAIMPORTER_ERROR_LOGGED', $e->getMessage()), 'warning');
     }

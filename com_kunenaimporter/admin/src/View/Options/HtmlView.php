@@ -43,6 +43,12 @@ class HtmlView extends BaseHtmlView
 
     public bool $canAdmin = false;
 
+    /** @var array{time?: string, findings?: array} The last check of the forum before the import. */
+    public array $check = [];
+
+    /** @var array The report of the import (ImportModel::getReport()). */
+    public array $report = [];
+
     public function display($tpl = null): void
     {
         $state          = ImporterState::getInstance();
@@ -56,8 +62,12 @@ class HtmlView extends BaseHtmlView
         }
 
         if ($this->exporter->detect() && !$this->exporter->getError()) {
-            $this->options = $this->exporter->getExportOptions(new ImportModel());
+            $importer      = new ImportModel();
+            $this->options = $this->exporter->getExportOptions($importer);
+            $this->report  = $importer->getReport($this->options);
         }
+
+        $this->check = (array) json_decode((string) $state->get('check', ''), true);
 
         $this->errormsg = $this->exporter->getError();
         $this->messages = $this->exporter->getMessages();
@@ -78,6 +88,7 @@ class HtmlView extends BaseHtmlView
         ToolbarHelper::title(Text::sprintf('COM_KUNENAIMPORTER_TITLE_OPTIONS', $this->exporter->exttitle ?: Text::_('COM_KUNENAIMPORTER')), 'upload');
 
         if (!$this->errormsg) {
+            ToolbarHelper::custom('check', 'search', '', 'COM_KUNENAIMPORTER_TOOLBAR_CHECK', false);
             ToolbarHelper::custom('import', 'upload', '', 'COM_KUNENAIMPORTER_TOOLBAR_IMPORT', false);
             ToolbarHelper::custom('truncate', 'delete', '', 'COM_KUNENAIMPORTER_TOOLBAR_TRUNCATE', false);
         }
