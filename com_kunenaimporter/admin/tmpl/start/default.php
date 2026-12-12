@@ -41,7 +41,11 @@ $token = Session::getFormToken();
 				<p class="text-muted"><?php echo Text::_('COM_KUNENAIMPORTER_GROUP_' . strtoupper($group) . '_DESC'); ?></p>
 				<div class="kunenaimporter-forums">
 					<?php foreach ($forums as $name => $title) : ?>
-						<?php $image = HTMLHelper::_('image', 'com_kunenaimporter/' . $name . '.png', '', ['width' => 48, 'height' => 48, 'loading' => 'lazy'], true); ?>
+						<?php $src = HTMLHelper::_('image', 'com_kunenaimporter/' . $name . '.png', '', null, true, 1); ?>
+						<?php // A forum without a logo shows its first letter. ?>
+						<?php $image = $src
+							? '<img src="' . $this->escape($src) . '" alt="" width="48" height="48" loading="lazy">'
+							: '<span class="kunenaimporter-forum-letter" aria-hidden="true">' . $this->escape(mb_substr($title, 0, 1)) . '</span>'; ?>
 						<?php if ($this->canChoose) : ?>
 							<a class="kunenaimporter-forum<?php echo $name === $this->current ? ' is-current' : ''; ?>"
 								href="<?php echo Route::_('index.php?option=com_kunenaimporter&task=start&select=' . $name . '&' . $token . '=1'); ?>"

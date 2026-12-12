@@ -40,6 +40,19 @@ a.kunenaimporter-forum:focus-visible {
   object-fit: contain;
 }
 
+.kunenaimporter-forum-letter {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #dfe3e7;
+  color: #22262a;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
 .kunenaimporter-detection dt {
   font-weight: 600;
 }
