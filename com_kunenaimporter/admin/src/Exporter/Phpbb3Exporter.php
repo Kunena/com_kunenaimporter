@@ -35,6 +35,21 @@ use Joomla\CMS\Log\Log;
  */
 class Phpbb3Exporter extends Exporter
 {
+	/**
+	 * The addresses of the old forum, for the redirect of its links. phpBB 3: viewtopic.php?p= (a post), ?t= (a topic), viewforum.php?f=, memberlist.php?mode=viewprofile&u=.
+	 *
+	 * @return  string[]
+	 */
+	public static function getRedirects(): array
+	{
+		return [
+			'#/viewtopic\.php\?(?:.*&)?p=(?<message>\d+)#',
+			'#/viewtopic\.php\?(?:.*&)?t=(?<topic>\d+)#',
+			'#/viewforum\.php\?(?:.*&)?f=(?<category>\d+)#',
+			'#/memberlist\.php\?(?=.*\bmode=viewprofile\b)(?:.*&)?u=(?<user>\d+)#',
+		];
+	}
+
 	/** The message whose BBCode is converted, for the log and the uid of phpBB. */
 	protected $post_id = null;
 

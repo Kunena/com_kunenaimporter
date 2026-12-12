@@ -32,6 +32,51 @@ use Joomla\CMS\Language\Text;
 class BbpressExporter extends Exporter
 {
 	/**
+	 * The addresses of the old forum, for the redirect of its links. bbPress: /forums/reply/34/ (a reply) and ?p=34 (any post: Kunena keeps their ids), /forums/topic/slug/, /forums/forum/slug/, /forums/users/nicename/ and their query forms (?topic=slug, ?forum=slug). The slugs are saved by the option redirects.
+	 *
+	 * @return  string[]
+	 */
+	public static function getRedirects(): array
+	{
+		return [
+			'#/reply/(?<message>\d+)/?(?:\?|$|\#)#',
+			'#[?&]p=(?<message>\d+)(?:&|$)#',
+			'#[?&]reply=(?<message>\d+)(?:&|$)#',
+			'#/topic/(?<topicslug>[^/?]+)/?(?:page/\d+/?)?(?:\?|$)#',
+			'#[?&]topic=(?<topicslug>[^&]+)#',
+			'#/forum/(?<categoryslug>[^?]+?)/?(?:page/\d+/?)?(?:\?|$)#',
+			'#[?&]forum=(?<categoryslug>[^&]+)#',
+			'#/users/(?<username>[^/?]+)/?#',
+		];
+	}
+
+	/**
+	 * The slugs of the topics, forums and users, for the redirect of the old links (the plugin finds the id by the slug).
+	 */
+	protected function redirectsQuery(): string
+	{
+		$statuses = self::POST_STATUSES;
+
+		return "SELECT 'topic' AS type, post_name AS slug, ID AS id FROM #__posts
+			WHERE post_type = 'topic' AND post_status IN ({$statuses}) AND post_name <> ''
+			UNION ALL SELECT 'category', post_name, ID FROM #__posts
+			WHERE post_type = 'forum' AND post_status NOT IN ('auto-draft', 'inherit', 'draft') AND post_name <> ''
+			UNION ALL SELECT 'user', user_nicename, ID FROM #__users WHERE user_nicename <> ''";
+	}
+
+	public function countRedirects()
+	{
+		return $this->getCount('SELECT COUNT(*) FROM (' . $this->redirectsQuery() . ') AS r');
+	}
+
+	public function &exportRedirects($start = 0, $limit = 0)
+	{
+		$result = $this->getExportData($this->redirectsQuery() . ' ORDER BY type, id', $start, $limit);
+
+		return $result;
+	}
+
+	/**
 	 * Extension name
 	 *
 	 * @var string

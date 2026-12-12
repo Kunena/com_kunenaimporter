@@ -54,6 +54,7 @@ function makeZip(string $file, callable $fill): void
 
 $component = $dist . '/com_kunenaimporter.zip';
 $plugin    = $dist . '/plg_authentication_kunenaimporter.zip';
+$system    = $dist . '/plg_system_kunenaimporter.zip';
 $package   = $dist . "/pkg_kunenaimporter-{$version}.zip";
 
 makeZip($component, function (ZipArchive $zip) use ($root) {
@@ -68,16 +69,23 @@ makeZip($plugin, function (ZipArchive $zip) use ($root) {
     addFolder($zip, $base, $base);
 });
 
-makeZip($package, function (ZipArchive $zip) use ($root, $component, $plugin) {
+makeZip($system, function (ZipArchive $zip) use ($root) {
+    $base = $root . '/plg_system_kunenaimporter';
+    addFolder($zip, $base, $base);
+});
+
+makeZip($package, function (ZipArchive $zip) use ($root, $component, $plugin, $system) {
     $zip->addFile($root . '/pkg_kunenaimporter.xml', 'pkg_kunenaimporter.xml');
     $zip->addFile($root . '/pkg_script.php', 'pkg_script.php');
     $zip->addFile($root . '/LICENSE', 'LICENSE');
     addFolder($zip, $root, $root . '/language');
     $zip->addFile($component, 'com_kunenaimporter.zip');
     $zip->addFile($plugin, 'plg_authentication_kunenaimporter.zip');
+    $zip->addFile($system, 'plg_system_kunenaimporter.zip');
 });
 
 unlink($component);
 unlink($plugin);
+unlink($system);
 
 echo "Built {$package}\n";

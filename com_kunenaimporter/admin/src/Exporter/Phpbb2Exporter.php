@@ -31,6 +31,21 @@ use Joomla\CMS\Factory;
 class Phpbb2Exporter extends Exporter
 {
 	/**
+	 * The addresses of the old forum, for the redirect of its links. phpBB 2: viewtopic.php?p= (a post), ?t= (a topic), viewforum.php?f=, profile.php?mode=viewprofile&u=.
+	 *
+	 * @return  string[]
+	 */
+	public static function getRedirects(): array
+	{
+		return [
+			'#/viewtopic\.php\?(?:.*&)?p=(?<message>\d+)#',
+			'#/viewtopic\.php\?(?:.*&)?t=(?<topic>\d+)#',
+			'#/viewforum\.php\?(?:.*&)?f=(?<category>\d+)#',
+			'#/profile\.php\?(?=.*\bmode=viewprofile\b)(?:.*&)?u=(?<user>\d+)#',
+		];
+	}
+
+	/**
 	 * Extension name
 	 *
 	 * @var string

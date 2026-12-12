@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>plg_system_kunenaimporter</name>
+	<author>Kunena Team</author>
+	<creationDate>2026-12-12</creationDate>
+	<copyright>(C) 2008 - 2026 Kunena Team. All rights reserved.</copyright>
+	<license>GNU General Public License version 3 or later</license>
+	<authorEmail>admin@kunena.org</authorEmail>
+	<authorUrl>https://www.kunena.org</authorUrl>
+	<version>8.0.0-DEV</version>
+	<description>PLG_SYSTEM_KUNENAIMPORTER_XML_DESCRIPTION</description>
+	<namespace path="src">Kunena\Plugin\System\Kunenaimporter</namespace>
+	<files>
+		<folder plugin="kunenaimporter">services</folder>
+		<folder>src</folder>
+	</files>
+	<languages folder="language">
+		<language tag="en-GB">en-GB/plg_system_kunenaimporter.ini</language>
+		<language tag="en-GB">en-GB/plg_system_kunenaimporter.sys.ini</language>
+	</languages>
+</extension>

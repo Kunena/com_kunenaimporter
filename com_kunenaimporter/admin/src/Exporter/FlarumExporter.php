@@ -41,6 +41,40 @@ use Joomla\CMS\Log\Log;
 class FlarumExporter extends Exporter
 {
 	/**
+	 * The addresses of the old forum, for the redirect of its links. Flarum: /d/12-slug (a discussion; a number after it is the place of a post in it, not its id), /t/tag-slug (a tag, by its slug), /u/username.
+	 *
+	 * @return  string[]
+	 */
+	public static function getRedirects(): array
+	{
+		return [
+			'#/d/(?<topic>\d+)(?:-[^/?]*)?(?:/\d+)?/?(?:\?|$)#',
+			'#/t/(?<categoryslug>[^/?]+)/?(?:\?|$)#',
+			'#/u/(?<username>[^/?]+)(?:/[a-z]+)?/?(?:\?|$)#',
+		];
+	}
+
+	/**
+	 * The slugs of the tags (the categories), for the redirect of the old links /t/<slug>.
+	 */
+	public function countRedirects()
+	{
+		if (!$this->hasTable('#__tags'))
+		{
+			return false;
+		}
+
+		return $this->getCount("SELECT COUNT(*) FROM #__tags WHERE slug <> ''");
+	}
+
+	public function &exportRedirects($start = 0, $limit = 0)
+	{
+		$result = $this->getExportData("SELECT 'category' AS type, slug, id FROM #__tags WHERE slug <> '' ORDER BY id", $start, $limit);
+
+		return $result;
+	}
+
+	/**
 	 * Extension name
 	 *
 	 * @var string

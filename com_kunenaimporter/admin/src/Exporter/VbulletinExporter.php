@@ -31,6 +31,27 @@ use Joomla\Database\DatabaseInterface;
 class VbulletinExporter extends Exporter
 {
 	/**
+	 * The addresses of the old forum, for the redirect of its links. vBulletin 3 and 4: showpost.php?p=, showthread.php?p= (a post), ?t=, forumdisplay.php?f=, member.php?u=, the friendly forms of vBulletin 4 (showthread.php?12-title, showthread.php/12-title) and its advanced ones (threads/12-title, forums/3-title, members/5-name).
+	 *
+	 * @return  string[]
+	 */
+	public static function getRedirects(): array
+	{
+		return [
+			'#/show(?:post|thread)\.php\?(?:.*&)?p=(?<message>\d+)#',
+			'#/showthread\.php\?(?:.*&)?t=(?<topic>\d+)#',
+			'#/showthread\.php[?/](?<topic>\d+)(?:-|$|&|/)#',
+			'#/threads/(?<topic>\d+)(?:-|$|/|\?)#',
+			'#/forumdisplay\.php\?(?:.*&)?f=(?<category>\d+)#',
+			'#/forumdisplay\.php[?/](?<category>\d+)(?:-|$|&|/)#',
+			'#/forums/(?<category>\d+)(?:-|$|/|\?)#',
+			'#/member\.php\?(?:.*&)?u=(?<user>\d+)#',
+			'#/member\.php[?/](?<user>\d+)(?:-|$|&|/)#',
+			'#/members/(?<user>\d+)(?:-|$|/|\?)#',
+		];
+	}
+
+	/**
 	 * Extension name
 	 *
 	 * @var string

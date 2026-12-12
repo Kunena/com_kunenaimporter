@@ -31,6 +31,16 @@ class Pkg_KunenaimporterInstallerScript
     private const string KUNENA_MINIMUM = '8.0.0';
 
     /**
+     * The plugins which the package enables when it installs them for the first time (also by an update which brings
+     * them): without the authentication plugin the users of the forum cannot sign in with their password, without the
+     * system plugin the links of the old forum lead nowhere. Later the administrator decides.
+     */
+    private const array PLUGINS = ['authentication', 'system'];
+
+    /** @var string[] The groups of the plugins of the package which were installed before this install. */
+    private array $installed = [];
+
+    /**
      * @param   string            $type    install, update or discover_install
      * @param   InstallerAdapter  $parent  The adapter of the package
      *
@@ -60,7 +70,8 @@ class Pkg_KunenaimporterInstallerScript
             return false;
         }
 
-        $kunena = $this->kunenaVersion();
+        $this->installed = $this->installedPlugins();
+        $kunena          = $this->kunenaVersion();
 
         if ($kunena === null || version_compare($kunena, self::KUNENA_MINIMUM, '<')) {
             $app->enqueueMessage(Text::sprintf('PKG_KUNENAIMPORTER_REQUIRES_KUNENA', self::KUNENA_MINIMUM, $kunena ?? '-'), 'error');
@@ -72,8 +83,7 @@ class Pkg_KunenaimporterInstallerScript
     }
 
     /**
-     * A new install enables the authentication plugin: without it the users of the forum cannot sign in with their password.
-     * An update leaves it as the administrator set it.
+     * Enables the plugins of the package which were not installed before.
      *
      * @param   string            $type    install, update or discover_install
      * @param   InstallerAdapter  $parent  The adapter of the package
@@ -84,7 +94,13 @@ class Pkg_KunenaimporterInstallerScript
      */
     public function postflight(string $type, InstallerAdapter $parent): void
     {
-        if ($type !== 'install' && $type !== 'discover_install') {
+        if ($type === 'uninstall') {
+            return;
+        }
+
+        $new = array_diff(self::PLUGINS, $this->installed);
+
+        if (!$new) {
             return;
         }
 
@@ -93,9 +109,24 @@ class Pkg_KunenaimporterInstallerScript
             ->update($db->quoteName('#__extensions'))
             ->set($db->quoteName('enabled') . ' = 1')
             ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
-            ->where($db->quoteName('folder') . ' = ' . $db->quote('authentication'))
+            ->whereIn($db->quoteName('folder'), $new, \Joomla\Database\ParameterType::STRING)
             ->where($db->quoteName('element') . ' = ' . $db->quote('kunenaimporter'));
         $db->setQuery($query)->execute();
+    }
+
+    /**
+     * @return  string[]  The groups of the plugins of the package which are installed.
+     */
+    private function installedPlugins(): array
+    {
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName('folder'))
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+            ->where($db->quoteName('element') . ' = ' . $db->quote('kunenaimporter'));
+
+        return $db->setQuery($query)->loadColumn();
     }
 
     /**

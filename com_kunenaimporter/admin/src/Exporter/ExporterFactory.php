@@ -65,6 +65,28 @@ final class ExporterFactory
     }
 
     /**
+     * The addresses of the old forum, for the redirect of its links (see Exporter::getRedirects()).
+     *
+     * @return  string[]
+     */
+    public static function redirects(string $name): array
+    {
+        $class = self::className($name);
+
+        return $class ? $class::getRedirects() : [];
+    }
+
+    /**
+     * Whether the forum is a standalone one (not a component of this Joomla site).
+     */
+    public static function isExternal(string $name): bool
+    {
+        $class = self::className($name);
+
+        return $class && (bool) ((new \ReflectionClass($class))->getDefaultProperties()['external'] ?? false);
+    }
+
+    /**
      * The exporter of a forum, or the base exporter (which asks to choose a forum) for an unknown name.
      */
     public static function create(string $name): Exporter

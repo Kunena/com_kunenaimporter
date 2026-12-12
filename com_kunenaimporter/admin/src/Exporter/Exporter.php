@@ -277,6 +277,20 @@ class Exporter
      *
      * @return  array<int, array{name: string, task: string, desc: string, status: int, total: int}>
      */
+    /**
+     * The addresses of the old forum, for the redirect of its old links by the system plugin: regular expressions
+     * matched against the path and query of a request (as "/forum/viewtopic.php?f=2&t=12"), with named groups. topic,
+     * message, category and user are ids of the forum (Kunena keeps the ids; the users go through the user map);
+     * username, topicslug and categoryslug are looked up (the slugs in the rows of the option redirects).
+     * The more specific patterns first: the first which matches decides.
+     *
+     * @return  string[]
+     */
+    public static function getRedirects(): array
+    {
+        return [];
+    }
+
     public function getExportOptions(ImportModel $importer): array
     {
         $exportOpt = [];

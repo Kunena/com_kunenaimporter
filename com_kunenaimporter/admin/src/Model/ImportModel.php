@@ -42,7 +42,7 @@ class ImportModel
     private const array OPTIONS = ['config', 'usergroups', 'users', 'mapusers', 'createusers', 'userprofile', 'avatars', 'ranks',
         'sessions', 'categories', 'usercategories_role', 'usercategories_allreadtime', 'usercategories_subscribed', 'topics',
         'messages', 'polls', 'pollsoptions', 'pollsusers', 'usertopics_allreadtime', 'usertopics_subscribed', 'attachments',
-        'favorites', 'thankyou', 'usersbanned', 'smilies', 'announcements', 'avatargalleries'];
+        'favorites', 'thankyou', 'usersbanned', 'smilies', 'announcements', 'avatargalleries', 'redirects'];
 
     /**
      * The tables of Kunena 8 which an option fills with its rows.
@@ -63,6 +63,7 @@ class ImportModel
         'announcements' => '#__kunena_announcement',
         'thankyou'      => '#__kunena_thankyou',
         'usersbanned'   => '#__kunena_users_banned',
+        'redirects'     => '#__kunenaimporter_redirects',
     ];
 
     /**
@@ -369,6 +370,11 @@ class ImportModel
 
         $state           = ImporterState::getInstance();
         $this->timedelta = (int) $state->get('timedelta');
+
+        // The old links of the forum whose topics are in Kunena now go to Kunena (the redirect plugin).
+        if ($option === 'topics' && $state->getParam('redirectforum') !== $state->getParam('extforum')) {
+            $state->setParam('redirectforum', (string) $state->getParam('extforum'));
+        }
 
         switch ($option) {
             case 'config':

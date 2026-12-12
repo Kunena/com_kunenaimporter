@@ -17,6 +17,7 @@
 	<files>
 		<file type="component" id="com_kunenaimporter">com_kunenaimporter.zip</file>
 		<file type="plugin" id="kunenaimporter" group="authentication">plg_authentication_kunenaimporter.zip</file>
+		<file type="plugin" id="kunenaimporter" group="system">plg_system_kunenaimporter.zip</file>
 	</files>
 	<languages folder="language">
 		<language tag="en-GB">en-GB/pkg_kunenaimporter.sys.ini</language>

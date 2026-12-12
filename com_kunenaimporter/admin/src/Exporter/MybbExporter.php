@@ -30,6 +30,26 @@ use Joomla\CMS\Log\Log;
 class MybbExporter extends Exporter
 {
 	/**
+	 * The addresses of the old forum, for the redirect of its links. MyBB: showthread.php?pid= (a post, also with tid), ?tid=, forumdisplay.php?fid=, member.php?action=profile&uid=, and the SEO forms post-34.html, thread-12-post-34.html, thread-12.html, forum-3.html, user-5.html.
+	 *
+	 * @return  string[]
+	 */
+	public static function getRedirects(): array
+	{
+		return [
+			'#/showthread\.php\?(?:.*&)?pid=(?<message>\d+)#',
+			'#/thread-\d+-post-(?<message>\d+)\.html#',
+			'#/post-(?<message>\d+)\.html#',
+			'#/(?:show|print)thread\.php\?(?:.*&)?tid=(?<topic>\d+)#',
+			'#/thread-(?<topic>\d+)(?:-[^/]*)?\.html#',
+			'#/forumdisplay\.php\?(?:.*&)?fid=(?<category>\d+)#',
+			'#/forum-(?<category>\d+)(?:-[^/]*)?\.html#',
+			'#/member\.php\?(?=.*\baction=profile\b)(?:.*&)?uid=(?<user>\d+)#',
+			'#/user-(?<user>\d+)(?:-[^/]*)?\.html#',
+		];
+	}
+
+	/**
 	 * Extension name
 	 *
 	 * @var string

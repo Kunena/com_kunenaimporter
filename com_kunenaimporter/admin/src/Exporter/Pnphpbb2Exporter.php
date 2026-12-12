@@ -19,6 +19,21 @@ namespace Kunena\Component\Importer\Administrator\Exporter;
 class Pnphpbb2Exporter extends Phpbb2Exporter
 {
 	/**
+	 * The addresses of the old forum, for the redirect of its links. PNphpBB2, a module of PostNuke: index.php?name=PNphpBB2&file=viewtopic&p= (or modules.php?op=modload&...).
+	 *
+	 * @return  string[]
+	 */
+	public static function getRedirects(): array
+	{
+		return [
+			'#\?(?=.*\bname=PNphpBB2\b)(?=.*\bfile=viewtopic\b)(?:.*&)?p=(?<message>\d+)#i',
+			'#\?(?=.*\bname=PNphpBB2\b)(?=.*\bfile=viewtopic\b)(?:.*&)?t=(?<topic>\d+)#i',
+			'#\?(?=.*\bname=PNphpBB2\b)(?=.*\bfile=viewforum\b)(?:.*&)?f=(?<category>\d+)#i',
+			'#\?(?=.*\bname=PNphpBB2\b)(?=.*\bfile=profile\b)(?:.*&)?u=(?<user>\d+)#i',
+		];
+	}
+
+	/**
 	 * Extension name
 	 *
 	 * @var string

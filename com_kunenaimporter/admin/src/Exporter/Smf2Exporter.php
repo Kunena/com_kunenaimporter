@@ -18,6 +18,22 @@ use Joomla\CMS\Log\Log;
 
 class Smf2Exporter extends Exporter
 {
+	/**
+	 * The addresses of the old forum, for the redirect of its links. SMF: index.php?topic=12.msg34 (a post), ?topic=12.0, ?board=3.0, ?msg=34, ?action=profile;u=5, and the queryless index.php/topic,12.0.html.
+	 *
+	 * @return  string[]
+	 */
+	public static function getRedirects(): array
+	{
+		return [
+			'#/index\.php[?/](?:.*[&;,])?topic[=,]\d+\.msg(?<message>\d+)#',
+			'#/index\.php\?(?:.*[&;])?msg=(?<message>\d+)#',
+			'#/index\.php[?/](?:.*[&;])?topic[=,](?<topic>\d+)#',
+			'#/index\.php[?/](?:.*[&;])?board[=,](?<category>\d+)#',
+			'#/index\.php[?/](?=.*\baction[=,]profile\b)(?:.*[&;,])?u[=,](?<user>\d+)#',
+		];
+	}
+
 	/** The message whose BBCode is converted, for the log and the uid of phpBB. */
 	protected $post_id = null;
 
