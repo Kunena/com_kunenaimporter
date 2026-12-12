@@ -1,0 +1,202 @@
+<?php
+
+/**
+ * Kunena Importer authentication plugin
+ *
+ * @package     Kunena.plg_authentication_kunenaimporter
+ * @copyright   (C) 2008 - 2026 Kunena Team. All rights reserved.
+ * @license     GNU General Public License version 3 or later
+ * @link        https://www.kunena.org
+ */
+
+namespace Kunena\Plugin\Authentication\Kunenaimporter;
+
+\defined('_JEXEC') or die;
+
+/**
+ * Checks a password against the hash which the importer kept from the forum.
+ *
+ * The importer stores the hash with the forum in front: phpbb3::<hash>, phpbb2::<md5>, smf2::<salt>:<hash>, postnuke::<hash>.
+ *
+ * @since  8.0.0
+ */
+final class PasswordVerifier
+{
+    private const string ITOA64 = './0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+    /**
+     * @param   string  $password  The password which the user typed.
+     * @param   string  $stored    The hash of the forum, with the forum in front.
+     * @param   string  $username  The username in the forum (SMF salts its hash with it).
+     */
+    public static function verify(string $password, string $stored, string $username = ''): bool
+    {
+        if ($password === '' || !str_contains($stored, '::')) {
+            return false;
+        }
+
+        [$forum, $hash] = explode('::', $stored, 2);
+
+        if ($hash === '') {
+            return false;
+        }
+
+        return match ($forum) {
+            'phpbb3'   => self::phpbb3($password, $hash),
+            'phpbb2'   => self::phpbb2($password, $hash),
+            'smf2'     => self::smf2($password, $hash, $username),
+            'postnuke' => self::postnuke($password, $hash),
+            default    => false,
+        };
+    }
+
+    /**
+     * phpBB 3.0 has phpass ($H$), phpBB 3.1 and later bcrypt or argon2, and $CP$ for a password of phpBB2 which was not
+     * converted yet.
+     */
+    private static function phpbb3(string $password, string $hash): bool
+    {
+        if (str_starts_with($hash, '$CP$')) {
+            return self::phpbb2($password, substr($hash, 4));
+        }
+
+        if (str_starts_with($hash, '$H$') || str_starts_with($hash, '$P$')) {
+            return self::phpass($password, $hash);
+        }
+
+        if (str_starts_with($hash, '$2') || str_starts_with($hash, '$argon2')) {
+            return password_verify($password, $hash);
+        }
+
+        // phpBB 3.0 before its phpass: md5.
+        return self::md5($password, $hash);
+    }
+
+    /**
+     * phpBB2 used md5. A converted password of phpBB2 is the md5 of its text in Windows-1252 with addslashes.
+     */
+    private static function phpbb2(string $password, string $hash): bool
+    {
+        if (str_starts_with($hash, '$H$') || str_starts_with($hash, '$P$')) {
+            return self::phpass($password, $hash);
+        }
+
+        $candidates = [$password, addslashes($password)];
+        $cp1252     = @mb_convert_encoding($password, 'Windows-1252', 'UTF-8');
+
+        if (\is_string($cp1252)) {
+            $candidates[] = $cp1252;
+            $candidates[] = addslashes($cp1252);
+        }
+
+        foreach (array_unique($candidates) as $candidate) {
+            if (self::md5($candidate, $hash)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * SMF 2.0 stores sha1(lowercase username . password), SMF 2.1 bcrypt of the same text.
+     */
+    private static function smf2(string $password, string $hash, string $username): bool
+    {
+        // The salt of SMF is in front, it is not part of the hash.
+        $pos  = strpos($hash, ':');
+        $hash = $pos === false ? $hash : substr($hash, $pos + 1);
+        $text = mb_strtolower($username, 'UTF-8') . $password;
+
+        if (str_starts_with($hash, '$2') || str_starts_with($hash, '$argon2')) {
+            return password_verify($text, $hash);
+        }
+
+        return \strlen($hash) === 40 && hash_equals(strtolower($hash), sha1($text));
+    }
+
+    /**
+     * PostNuke stored md5 (0.7) or sha1, sha256 (0.8: method$salt$hash) of the password.
+     */
+    private static function postnuke(string $password, string $hash): bool
+    {
+        if (preg_match('/^(\d+)\$([^$]*)\$([0-9a-f]+)$/i', $hash, $parts)) {
+            $algo = ['1' => 'md5', '5' => 'sha1', '8' => 'sha256'][$parts[1]] ?? null;
+
+            return $algo !== null && hash_equals(strtolower($parts[3]), hash($algo, $parts[2] . $password));
+        }
+
+        return match (\strlen($hash)) {
+            32      => self::md5($password, $hash),
+            40      => hash_equals(strtolower($hash), sha1($password)),
+            64      => hash_equals(strtolower($hash), hash('sha256', $password)),
+            default => false,
+        };
+    }
+
+    private static function md5(string $password, string $hash): bool
+    {
+        return \strlen($hash) === 32 && hash_equals(strtolower($hash), md5($password));
+    }
+
+    /**
+     * The portable hash of phpass, which phpBB 3.0 writes as $H$ and WordPress as $P$.
+     */
+    private static function phpass(string $password, string $hash): bool
+    {
+        if (\strlen($hash) !== 34) {
+            return false;
+        }
+
+        $countLog2 = strpos(self::ITOA64, $hash[3]);
+
+        if ($countLog2 === false || $countLog2 < 7 || $countLog2 > 30) {
+            return false;
+        }
+
+        $count = 1 << $countLog2;
+        $salt  = substr($hash, 4, 8);
+        $value = md5($salt . $password, true);
+
+        do {
+            $value = md5($value . $password, true);
+        } while (--$count);
+
+        return hash_equals($hash, substr($hash, 0, 12) . self::encode64($value, 16));
+    }
+
+    private static function encode64(string $input, int $count): string
+    {
+        $output = '';
+        $i      = 0;
+
+        do {
+            $value = \ord($input[$i++]);
+            $output .= self::ITOA64[$value & 0x3f];
+
+            if ($i < $count) {
+                $value |= \ord($input[$i]) << 8;
+            }
+
+            $output .= self::ITOA64[($value >> 6) & 0x3f];
+
+            if ($i++ >= $count) {
+                break;
+            }
+
+            if ($i < $count) {
+                $value |= \ord($input[$i]) << 16;
+            }
+
+            $output .= self::ITOA64[($value >> 12) & 0x3f];
+
+            if ($i++ >= $count) {
+                break;
+            }
+
+            $output .= self::ITOA64[($value >> 18) & 0x3f];
+        } while ($i < $count);
+
+        return $output;
+    }
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+	<name>pkg_kunenaimporter</name>
+	<packagename>kunenaimporter</packagename>
+	<version>8.0.0-DEV</version>
+	<creationDate>2026-12-12</creationDate>
+	<author>Kunena Team</author>
+	<authorEmail>admin@kunena.org</authorEmail>
+	<authorUrl>https://www.kunena.org</authorUrl>
+	<copyright>(C) 2008 - 2026 Kunena Team. All rights reserved.</copyright>
+	<license>GNU General Public License version 3 or later</license>
+	<packager>Kunena Team</packager>
+	<packagerurl>https://www.kunena.org</packagerurl>
+	<description>PKG_KUNENAIMPORTER_XML_DESCRIPTION</description>
+	<scriptfile>pkg_script.php</scriptfile>
+	<blockChildUninstall>true</blockChildUninstall>
+	<files>
+		<file type="component" id="com_kunenaimporter">com_kunenaimporter.zip</file>
+		<file type="plugin" id="kunenaimporter" group="authentication">plg_authentication_kunenaimporter.zip</file>
+	</files>
+	<languages folder="language">
+		<language tag="en-GB">en-GB/pkg_kunenaimporter.sys.ini</language>
+	</languages>
+</extension>

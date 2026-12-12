@@ -1,0 +1,50 @@
+/**
+ * Kunena Importer
+ *
+ * @copyright   (C) 2008 - 2026 Kunena Team. All rights reserved.
+ * @license     GNU General Public License version 3 or later
+ */
+.kunenaimporter-forums {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: .75rem;
+}
+
+.kunenaimporter-forum {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: 1rem .5rem;
+  border: 1px solid var(--template-bg-dark-10, #dfe3e7);
+  border-radius: .5rem;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+a.kunenaimporter-forum:hover,
+a.kunenaimporter-forum:focus-visible {
+  border-color: var(--template-link-color, #2a69b8);
+  text-decoration: none;
+}
+
+.kunenaimporter-forum.is-current {
+  border-width: 2px;
+  border-color: var(--template-link-color, #2a69b8);
+}
+
+.kunenaimporter-forum img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.kunenaimporter-detection dt {
+  font-weight: 600;
+}
+
+.kunenaimporter-detection dd {
+  margin-bottom: .5rem;
+  overflow-wrap: anywhere;
+}

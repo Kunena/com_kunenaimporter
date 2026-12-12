@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * Kunena Importer component
+ *
+ * @package     Kunena.com_kunenaimporter
+ * @copyright   (C) 2008 - 2026 Kunena Team. All rights reserved.
+ * @license     GNU General Public License version 3 or later
+ * @link        https://www.kunena.org
+ */
+
+namespace Kunena\Component\Importer\Administrator\Exporter;
+
+\defined('_JEXEC') or die;
+
+/**
+ * The exporters which can be chosen.
+ *
+ * @since  8.0.0
+ */
+final class ExporterFactory
+{
+    /**
+     * The exporters by their name, in the groups of the start page.
+     *
+     * @var array<string, array<string, class-string<Exporter>>>
+     */
+    public const array GROUPS = [
+        'external' => [
+            'phpbb3'   => Phpbb3Exporter::class,
+            'phpbb2'   => Phpbb2Exporter::class,
+            'smf2'     => Smf2Exporter::class,
+            'pnphpbb2' => Pnphpbb2Exporter::class,
+        ],
+        'joomla' => [
+            'agora'       => AgoraExporter::class,
+            'ccboard'     => CcboardExporter::class,
+            'discussions' => DiscussionsExporter::class,
+            'joobb'       => JoobbExporter::class,
+            'ninjaboard'  => NinjaboardExporter::class,
+        ],
+        'profiles' => [
+            'cb'        => CbExporter::class,
+            'jomsocial' => JomsocialExporter::class,
+        ],
+    ];
+
+    /**
+     * Whether an exporter of this name exists.
+     */
+    public static function exists(string $name): bool
+    {
+        return self::className($name) !== null;
+    }
+
+    /**
+     * The exporter of a forum, or the base exporter (which asks to choose a forum) for an unknown name.
+     */
+    public static function create(string $name): Exporter
+    {
+        $class = self::className($name) ?? Exporter::class;
+
+        return new $class();
+    }
+
+    /**
+     * @return  class-string<Exporter>|null
+     */
+    private static function className(string $name): ?string
+    {
+        foreach (self::GROUPS as $exporters) {
+            if (isset($exporters[$name])) {
+                return $exporters[$name];
+            }
+        }
+
+        return null;
+    }
+}

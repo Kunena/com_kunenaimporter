@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+	<fieldset name="settings">
+		<field name="path" type="text" label="COM_KUNENAIMPORTER_SETTINGS_PATH_LABEL" description="COM_KUNENAIMPORTER_SETTINGS_PATH_DESC" filter="path" />
+		<field name="usermode" type="list" default="joomla" label="COM_KUNENAIMPORTER_SETTINGS_USERMODE_LABEL" description="COM_KUNENAIMPORTER_SETTINGS_USERMODE_DESC" validate="options">
+			<option value="joomla">COM_KUNENAIMPORTER_SETTINGS_USERMODE_JOOMLA</option>
+			<option value="external">COM_KUNENAIMPORTER_SETTINGS_USERMODE_EXTERNAL</option>
+		</field>
+		<field name="useradd" type="list" default="no" label="COM_KUNENAIMPORTER_SETTINGS_USERADD_LABEL" description="COM_KUNENAIMPORTER_SETTINGS_USERADD_DESC" validate="options">
+			<option value="no">COM_KUNENAIMPORTER_SETTINGS_USERADD_NO</option>
+			<option value="yes">COM_KUNENAIMPORTER_SETTINGS_USERADD_YES</option>
+		</field>
+	</fieldset>
+</form>

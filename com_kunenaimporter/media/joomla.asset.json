@@ -1,0 +1,22 @@
+{
+	"$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+	"name": "com_kunenaimporter",
+	"version": "8.0.0",
+	"description": "Kunena Importer",
+	"license": "GPL-3.0-or-later",
+	"assets": [
+		{
+			"name": "com_kunenaimporter.importer",
+			"type": "style",
+			"uri": "com_kunenaimporter/importer.css"
+		},
+		{
+			"name": "com_kunenaimporter.continue",
+			"type": "script",
+			"uri": "com_kunenaimporter/continue.js",
+			"attributes": {
+				"defer": true
+			}
+		}
+	]
+}
