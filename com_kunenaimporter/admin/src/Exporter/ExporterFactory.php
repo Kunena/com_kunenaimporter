@@ -44,6 +44,8 @@ final class ExporterFactory
             'fireboard'   => FireboardExporter::class,
             'joobb'       => JoobbExporter::class,
             'joomlaboard' => JoomlaboardExporter::class,
+            // The forum of a Joomla 3 site, read from the folder of that site (an external exporter).
+            'meela'       => MeelaExporter::class,
             'modernforum' => ModernforumExporter::class,
             'ninjaboard'  => NinjaboardExporter::class,
             'tfforum'     => TfforumExporter::class,

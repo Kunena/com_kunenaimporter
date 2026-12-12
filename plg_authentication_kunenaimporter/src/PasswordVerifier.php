@@ -16,7 +16,9 @@ namespace Kunena\Plugin\Authentication\Kunenaimporter;
 /**
  * Checks a password against the hash which the importer kept from the forum.
  *
- * The importer stores the hash with the forum in front: phpbb3::<hash>, phpbb2::<md5>, smf2::<salt>:<hash>, postnuke::<hash>.
+ * The importer stores the hash with the forum in front: phpbb3::<hash>, phpbb2::<md5>, smf2::<salt>:<hash>, mybb::<salt>:<hash>,
+ * bbpress::<hash>, flarum::<hash>, vbulletin::<salt>:<md5>, meela::<hash>,
+ * postnuke::<hash>.
  *
  * @since  8.0.0
  */
@@ -49,6 +51,7 @@ final class PasswordVerifier
             'bbpress'  => self::bbpress($password, $hash),
             'flarum'   => self::flarum($password, $hash),
             'vbulletin' => self::vbulletin($password, $hash),
+            'meela'    => self::meela($password, $hash),
             'postnuke' => self::postnuke($password, $hash),
             default    => false,
         };
@@ -222,6 +225,34 @@ final class PasswordVerifier
     }
 
     /**
+     * Joomla 3 (Meela, Kunena 4 and 5 sites), as Joomla 3.10's UserHelper::verifyPassword(): bcrypt ($2y$) and argon2
+     * ($argon2i$, $argon2id$) with password_verify(), phpass ($P$), {SHA256}<sha256(password . salt)>:<salt>, and
+     * md5(password . salt):salt (also md5 without salt, and md5 followed by a lone colon).
+     */
+    private static function meela(string $password, string $hash): bool
+    {
+        if (str_starts_with($hash, '$P$')) {
+            return self::phpass($password, $hash);
+        }
+
+        if (str_starts_with($hash, '$2') || str_starts_with($hash, '$argon2')) {
+            return password_verify($password, $hash);
+        }
+
+        // The salt is what follows the first colon (Joomla: explode(':', $hash)[1]).
+        $parts = explode(':', $hash);
+        $salt  = $parts[1] ?? '';
+
+        if (str_starts_with($hash, '{SHA256}')) {
+            $test = '{SHA256}' . ($salt ? hash('sha256', $password . $salt) . ':' . $salt : hash('sha256', $password));
+
+            return hash_equals($hash, $test);
+        }
+
+        // Without a salt, a colon at the end of the hash stays (Joomla compares the whole text).
+        $test = md5($password . $salt) . ($salt ? ':' . $salt : (str_contains($hash, ':') ? ':' : ''));
+
+        return hash_equals($hash, $test);
     }
 
     /**
