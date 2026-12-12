@@ -13,18 +13,24 @@ namespace Kunena\Plugin\System\Kunenaimporter\Extension;
 
 \defined('_JEXEC') or die;
 
+use Joomla\Application\ApplicationEvents;
+use Joomla\Application\Event\ApplicationEvent;
+use Joomla\CMS\Application\ConsoleApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
+use Kunena\Component\Importer\Administrator\Console\ImportCommand;
 use Kunena\Component\Importer\Administrator\Exporter\ExporterFactory;
 
 /**
  * The links of the imported forum go to the same page in Kunena: Kunena keeps the ids of the categories, topics and
  * posts of the forum, its users are found in the user map of the importer, and the slugs of the forums which link by
  * slug (WordPress) in the slugs which the import saved. A link which leads nowhere is left alone (a 404 of Joomla).
+ *
+ * It also adds the command kunenaimporter:import to the console of Joomla.
  *
  * @since  8.0.0
  */
@@ -38,7 +44,19 @@ final class Kunenaimporter extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         // Before the routing of Joomla: the router answers an address it does not know with a 404.
-        return ['onAfterInitialise' => 'onAfterInitialise'];
+        return [
+            'onAfterInitialise'                => 'onAfterInitialise',
+            ApplicationEvents::BEFORE_EXECUTE => 'registerCommands',
+        ];
+    }
+
+    public function registerCommands(ApplicationEvent $event): void
+    {
+        $app = $event->getApplication();
+
+        if ($app instanceof ConsoleApplication && class_exists(ImportCommand::class)) {
+            $app->addCommand(new ImportCommand());
+        }
     }
 
     public function onAfterInitialise(): void

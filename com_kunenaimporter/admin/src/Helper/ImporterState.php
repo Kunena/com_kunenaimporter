@@ -94,6 +94,32 @@ final class ImporterState
         return $this->state->get($path, $default);
     }
 
+    /**
+     * Choose the forum to import. Another forum than the current one starts from nothing: the path of the previous one
+     * is not its path, and nothing of the previous import is done.
+     *
+     * @param   string[]  $options  The import options (ImportModel::getImportOptions()).
+     */
+    public function chooseForum(string $forum, array $options): void
+    {
+        if ($this->getParam('extforum') === $forum) {
+            return;
+        }
+
+        $this->setParam('extforum', $forum);
+        $this->setParam('path', '');
+        $this->setParam('usermode', 'joomla');
+        $this->setParam('useradd', 'no');
+
+        foreach (['state', 'Users', 'MapUsersRes', 'check', 'failed', 'failedmsg', 'missingfiles'] as $name) {
+            $this->set($name, null);
+        }
+
+        foreach ($options as $option) {
+            $this->set($option, -1);
+        }
+    }
+
     public function save(): void
     {
         if (!$this->dirty) {

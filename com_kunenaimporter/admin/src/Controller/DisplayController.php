@@ -24,6 +24,7 @@ use Kunena\Component\Importer\Administrator\Exporter\Exporter;
 use Kunena\Component\Importer\Administrator\Exporter\ExporterFactory;
 use Kunena\Component\Importer\Administrator\Helper\ImportCheck;
 use Kunena\Component\Importer\Administrator\Helper\ImporterState;
+use Kunena\Component\Importer\Administrator\Helper\ImportRunner;
 use Kunena\Component\Importer\Administrator\Model\ImportModel;
 use Kunena\Component\Importer\Administrator\Table\ExtUser;
 use Kunena\Forum\Libraries\Forum\KunenaForum;
@@ -35,12 +36,6 @@ use Kunena\Forum\Libraries\Forum\KunenaForum;
  */
 class DisplayController extends BaseController
 {
-    /** The rows of one batch of the import. */
-    private const int IMPORT_LIMIT = 500;
-
-    /** The users of one batch of the mapping. */
-    private const int MAP_LIMIT = 100;
-
     /** Seconds of work in one request; the page continues with the next request. */
     private const int TIME_SLICE = 5;
 
@@ -87,19 +82,7 @@ class DisplayController extends BaseController
             return;
         }
 
-        if ($state->getParam('extforum') !== $forum) {
-            // Another forum: the path of the previous one is not its path, and nothing of the previous import is done.
-            $state->setParam('extforum', $forum);
-            $state->setParam('path', '');
-            $state->setParam('usermode', 'joomla');
-            $state->setParam('useradd', 'no');
-            $state->set('state', null);
-            $state->set('Users', null);
-
-            foreach ((new ImportModel())->getImportOptions() as $option) {
-                $state->set($option, -1);
-            }
-        }
+        $state->chooseForum($forum, (new ImportModel())->getImportOptions());
 
         $exporter = ExporterFactory::create($forum);
 
@@ -188,54 +171,7 @@ class DisplayController extends BaseController
         $timeout = false;
 
         try {
-            foreach ($importer->getImportOptions() as $option) {
-                if (!isset($params[$option])) {
-                    continue;
-                }
-
-                $start   = (int) $state->get($option);
-                $lastkey = $start > 0 ? $state->get('lastkey' . $option, 0) : 0;
-
-                // Whether the users of Joomla are deleted with the users of the forum.
-                $truncatejoomla = $exporter->external && $state->getParam('usermode') === 'external';
-
-                do {
-                    if ($start < 0 || $params[$option]) {
-                        $importer->truncateData($option, $truncatejoomla);
-                        $params[$option] = $start = 0;
-                        $lastkey         = 0;
-                    }
-
-                    $data   = $exporter->exportData($option, $start, self::IMPORT_LIMIT, $lastkey);
-                    $icount = $importer->importData($option, $data);
-                    $count  = \count($data);
-                    $start += $count;
-
-                    // The last key of the batch: the next batch starts after it (much faster than an offset).
-                    if (end($data) !== false) {
-                        $lastkey = key($data);
-                    }
-
-                    if ($option === 'createusers') {
-                        $state->set('MapUsers', (int) $state->get('MapUsers') + $icount);
-                    }
-
-                    $state->set($option, $start);
-                    $state->set('lastkey' . $option, $lastkey);
-                    $timeout = $this->checkTimeout();
-
-                    unset($data);
-                } while ($count && !$timeout);
-
-                // The option is done: it is not imported again by the next batch.
-                if (!$timeout) {
-                    unset($params[$option]);
-                }
-
-                if ($timeout) {
-                    break;
-                }
-            }
+            $timeout = (new ImportRunner($exporter, $importer, fn (): bool => $this->checkTimeout()))->import($params);
         } catch (\RuntimeException $e) {
             Log::add('Kunena Importer: ' . $e->getMessage(), Log::ERROR, 'kunena-import');
             $state->set('state', $params);
@@ -337,15 +273,9 @@ class DisplayController extends BaseController
             return;
         }
 
-        $importer = new ImportModel();
-        $empty    = ['start' => 0, 'all' => 0, 'new' => 0, 'conflict' => 0, 'failed' => 0, 'total' => 0, 'now' => 0];
-        $result   = (array) $state->get('MapUsersRes', $empty) + $empty;
-
-        do {
-            $result = $importer->mapUsers($result, self::MAP_LIMIT);
-            $state->set('MapUsersRes', $result);
-            $timeout = $this->checkTimeout();
-        } while ($result['now'] && !$timeout);
+        $runner = new ImportRunner($exporter, new ImportModel(), fn (): bool => $this->checkTimeout());
+        [$result, $timeout] = $runner->mapUsers();
+        $empty  = ImportRunner::MAP_EMPTY;
 
         if ($timeout) {
             $state->save();
