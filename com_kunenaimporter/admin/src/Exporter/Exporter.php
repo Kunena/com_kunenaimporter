@@ -207,6 +207,8 @@ class Exporter
     protected function connect(array $options): DatabaseInterface
     {
         $options['driver'] = $options['driver'] ?: 'mysqli';
+        // Without it the driver of Joomla connects with utf8 (3 bytes): an emoji of the forum would come out as ?.
+        $options['utf8mb4'] ??= true;
 
         $db = (new DatabaseFactory())->getDriver($options['driver'], $options);
         $db->connect();
