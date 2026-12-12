@@ -45,6 +45,7 @@ final class PasswordVerifier
             'phpbb3'   => self::phpbb3($password, $hash),
             'phpbb2'   => self::phpbb2($password, $hash),
             'smf2'     => self::smf2($password, $hash, $username),
+            'mybb'     => self::mybb($password, $hash),
             'postnuke' => self::postnuke($password, $hash),
             default    => false,
         };
@@ -113,6 +114,32 @@ final class PasswordVerifier
         }
 
         return \strlen($hash) === 40 && hash_equals(strtolower($hash), sha1($text));
+    }
+
+    /**
+     * MyBB 1.8 stores md5(md5(salt) . md5(password)); a hashing plugin (or MyBB 1.9, with password_algorithm) bcrypt or argon2.
+     * The importer writes mybb::<salt>:<hash>: no hash has a colon, the salt is what is before the last one.
+     */
+    private static function mybb(string $password, string $hash): bool
+    {
+        $pos = strrpos($hash, ':');
+
+        if ($pos === false) {
+            return false;
+        }
+
+        $legacy = md5(md5(substr($hash, 0, $pos)) . md5($password));
+        $hash   = substr($hash, $pos + 1);
+
+        if (str_starts_with($hash, '$2') || str_starts_with($hash, '$argon2')) {
+            // A plugin can also hash the old hash of MyBB, to convert the passwords without knowing them.
+            return password_verify($password, $hash) || password_verify($legacy, $hash);
+        }
+
+        return \strlen($hash) === 32 && hash_equals(strtolower($hash), $legacy);
+    }
+
+    /**
     }
 
     /**

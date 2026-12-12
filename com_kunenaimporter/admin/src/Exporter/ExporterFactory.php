@@ -30,6 +30,7 @@ final class ExporterFactory
             'phpbb3'   => Phpbb3Exporter::class,
             'phpbb2'   => Phpbb2Exporter::class,
             'smf2'     => Smf2Exporter::class,
+            'mybb'     => MybbExporter::class,
             'pnphpbb2' => Pnphpbb2Exporter::class,
         ],
         'joomla' => [
