@@ -47,6 +47,7 @@ final class PasswordVerifier
             'smf2'     => self::smf2($password, $hash, $username),
             'mybb'     => self::mybb($password, $hash),
             'bbpress'  => self::bbpress($password, $hash),
+            'flarum'   => self::flarum($password, $hash),
             'postnuke' => self::postnuke($password, $hash),
             default    => false,
         };
@@ -164,6 +165,18 @@ final class PasswordVerifier
         }
 
         return password_verify($password, $hash);
+    }
+
+    /**
+     * Flarum (Laravel's BcryptHasher) stores password_hash($password, PASSWORD_BCRYPT): $2y$, cost 10 by default.
+     */
+    private static function flarum(string $password, string $hash): bool
+    {
+        if (str_starts_with($hash, '$2') || str_starts_with($hash, '$argon2')) {
+            return password_verify($password, $hash);
+        }
+
+        return false;
     }
 
     /**
