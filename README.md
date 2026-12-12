@@ -1,8 +1,5 @@
 [![Kunena](https://www.kunena.org/images/logo.png)](https://www.kunena.org)
 
-## PRIVATE KUNENA TEAM SOFTWARE
-This component may only used for paid services by http://www.kunena.org/services and may not be sold/published for non Team Members.
-
 ## ABOUT
 
 Kunena Importer imports another forum into Kunena 8:
