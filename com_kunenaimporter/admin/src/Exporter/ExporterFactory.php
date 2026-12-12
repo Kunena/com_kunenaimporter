@@ -44,6 +44,7 @@ final class ExporterFactory
             'joobb'       => JoobbExporter::class,
             'modernforum' => ModernforumExporter::class,
             'ninjaboard'  => NinjaboardExporter::class,
+            'tfforum'     => TfforumExporter::class,
         ],
         'profiles' => [
             'cb'        => CbExporter::class,
