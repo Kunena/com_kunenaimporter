@@ -13,9 +13,6 @@ namespace Kunena\Component\Importer\Administrator\Exporter;
 
 \defined('_JEXEC') or die;
 
-use DOMDocument;
-use DOMElement;
-use DOMText;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -458,115 +455,20 @@ class Exporter
     /**
      * Convert HTML to Kunena BBCode.
      */
+    /**
+     * HTML of the forum into BBCode, with the shared converter (see htmlConverter() for the options of a forum).
+     */
     protected function parseHTML(&$html)
     {
-        $doc = new DOMDocument();
-        libxml_use_internal_errors(true);
-        $doc->preserveWhiteSpace = false;
-        $doc->loadHTML('<?xml encoding="UTF-8"><html><body><div>' . preg_replace('|[\r\n]|', ' ', (string) $html) . '</div></body></html>');
-
-        foreach ($doc->getElementsByTagName('p') as $node) {
-            $node->insertBefore(new DOMText("\n"));
-        }
-
-        foreach ($doc->getElementsByTagName('div') as $node) {
-            $node->insertBefore(new DOMText("\n"));
-        }
-
-        $node = $doc->getElementsByTagName('div')->item(0);
-        $html = $node instanceof DOMElement ? trim($this->parseHtmlChildren($node)) : '';
-        libxml_clear_errors();
+        $html = $this->htmlConverter()->convert((string) $html);
     }
 
-    protected function parseHtmlChildren(DOMElement $node)
+    /**
+     * The converter of the HTML of this forum: an exporter changes its options (new lines, addresses, smilies, quotes).
+     */
+    protected function htmlConverter(): HtmlConverter
     {
-        $output = '';
-
-        foreach ($node->childNodes as $child) {
-            switch ($child->nodeType) {
-                case XML_ELEMENT_NODE:
-                    $output .= $this->parseHtmlChildren($child);
-                    break;
-                case XML_TEXT_NODE:
-                    $output .= preg_replace('/[\r\n ]+/', ' ', $child->data);
-                    break;
-                case XML_CDATA_SECTION_NODE:
-                    $output .= $child->data;
-                    break;
-            }
-        }
-
-        return $this->parseHtmlNode($node, $output);
-    }
-
-    protected function parseHtmlNode(DOMElement $node, $output)
-    {
-        $tag = $node->tagName;
-
-        switch ($tag) {
-            case 'br':
-                return "\n";
-            case 'b':
-            case 'strong':
-                return "[b]{$output}[/b]";
-            case 'i':
-            case 'em':
-                return "[i]{$output}[/i]";
-            case 'u':
-                return "[u]{$output}[/u]";
-            case 'span':
-                if ($node->getAttribute('style') === 'text-decoration: underline;') {
-                    $output = "[u]{$output}[/u]";
-                }
-
-                return $output;
-            case 'a':
-                return "[url={$node->getAttribute('href')}]{$output}[/url]";
-            case 'img':
-                return "[img]{$node->getAttribute('src')}[/img]";
-            case 'address':
-                return "{$output}";
-            case 'h1':
-                return "\n[size=6]{$output}[/size]";
-            case 'h2':
-                return "\n[size=5]{$output}[/size]";
-            case 'h3':
-                return "\n[size=4]{$output}[/size]";
-            case 'h4':
-                return "\n[size=3]{$output}[/size]";
-            case 'h5':
-                return "\n[size=2]{$output}[/size]";
-            case 'h6':
-                return "\n[size=1]{$output}[/size]";
-            case 'pre':
-            case 'li':
-            case 'ul':
-            case 'ol':
-                return "\n[{$tag}]{$output}[/{$tag}]";
-            case 'hr':
-                return "\n[hr]";
-            case 'p':
-                $output = trim($output);
-
-                if (!$output) {
-                    return '';
-                }
-
-                $style = $node->getAttribute('style');
-
-                if ($node->getAttribute('class') === 'caption' || $style === 'text-align: center;') {
-                    $output = "[center]{$output}[/center]";
-                } elseif ($style === 'text-align: left;') {
-                    $output = "[left]{$output}[/left]";
-                } elseif ($style === 'text-align: right;') {
-                    $output = "[right]{$output}[/right]";
-                }
-
-                return "\n{$output}";
-            case 'div':
-            default:
-                return "{$output}";
-        }
+        return new HtmlConverter();
     }
 
     /**

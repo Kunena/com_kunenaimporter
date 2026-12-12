@@ -13,7 +13,6 @@ namespace Kunena\Component\Importer\Administrator\Exporter;
 
 \defined('_JEXEC') or die;
 
-use DOMElement;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
@@ -277,48 +276,12 @@ class TfforumExporter extends Exporter
 		parent::parseHTML($html);
 	}
 
-	protected function parseHtmlNode(DOMElement $node, $output)
+	/**
+	 * The addresses of the links and images relative to the Joomla site (the editor of Joomla writes images/...).
+	 */
+	protected function htmlConverter(): HtmlConverter
 	{
-		switch ($node->tagName)
-		{
-			case 'blockquote':
-				return "\n[quote]" . trim($output) . '[/quote]';
-			case 'pre':
-				return "\n[code]{$output}[/code]";
-			case 'code':
-				$parent = $node->parentNode;
-
-				return $parent instanceof DOMElement && $parent->tagName === 'pre' ? $output : "[code]{$output}[/code]";
-			case 's':
-			case 'strike':
-			case 'del':
-				return "[s]{$output}[/s]";
-			case 'sub':
-			case 'sup':
-				return "[{$node->tagName}]{$output}[/{$node->tagName}]";
-			case 'a':
-				$href = $this->siteUrl($node->getAttribute('href'));
-
-				return $href === '' ? $output : "[url={$href}]{$output}[/url]";
-			case 'img':
-				$src = $this->siteUrl($node->getAttribute('src'));
-
-				return $src === '' ? '' : "[img]{$src}[/img]";
-			case 'span':
-				if (preg_match('/(?:^|;)\s*color\s*:\s*(#[0-9a-f]{3,6}|[a-z]+)\s*(?:;|$)/i', $node->getAttribute('style'), $matches))
-				{
-					$output = "[color={$matches[1]}]{$output}[/color]";
-				}
-
-				return parent::parseHtmlNode($node, $output);
-			case 'tr':
-				return "{$output}\n";
-			case 'td':
-			case 'th':
-				return "{$output} ";
-			default:
-				return parent::parseHtmlNode($node, $output);
-		}
+		return new HtmlConverter(array('url' => fn (string $url): string => $this->siteUrl($url)));
 	}
 
 	/**
