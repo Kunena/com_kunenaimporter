@@ -414,6 +414,16 @@ class Smf2Exporter extends Exporter
 
 		if (strpos($s, '[') !== false && strpos($s, ']') !== false)
 		{
+			// The attachments in the text of SMF 2.1: [attach id=12 width=300]name[/attach] or [attach]12[/attach]; Kunena keeps
+			// the ids of the attachments.
+			$s = preg_replace_callback(
+				'#\[attach(?:\s+[^\]]*?\bid=(\d+)[^\]]*)?\](.*?)\[/attach\]#is',
+				static fn (array $m): string => $m[1] !== ''
+					? "[attachment={$m[1]}]" . trim($m[2]) . '[/attachment]'
+					: (ctype_digit(trim($m[2])) ? '[attachment=' . trim($m[2]) . '][/attachment]' : $m[0]),
+				$s
+			);
+
 			// Handle special case for attachments (we need bbcode_uid).
 			$s = preg_replace('#\[attachment(=(?:.*))?:([0-9a-z]{8,8})]#uiU', '[attachment=\\2]', $s);
 			$s = preg_replace('#\[\/attachment:([0-9a-z]{8,8})]#uiU', '[/attachment]', $s);
