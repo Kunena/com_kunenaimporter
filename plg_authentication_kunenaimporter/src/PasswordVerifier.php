@@ -17,7 +17,7 @@ namespace Kunena\Plugin\Authentication\Kunenaimporter;
  * Checks a password against the hash which the importer kept from the forum.
  *
  * The importer stores the hash with the forum in front: phpbb3::<hash>, phpbb2::<md5>, smf2::<salt>:<hash>, mybb::<salt>:<hash>,
- * bbpress::<hash>, flarum::<hash>, vbulletin::<salt>:<md5>, meela::<hash>,
+ * bbpress::<hash>, flarum::<hash>, vbulletin::<salt>:<md5>, fluxbb::<salt>:<sha1 or md5>, meela::<hash>,
  * postnuke::<hash>.
  *
  * @since  8.0.0
@@ -51,6 +51,7 @@ final class PasswordVerifier
             'bbpress'  => self::bbpress($password, $hash),
             'flarum'   => self::flarum($password, $hash),
             'vbulletin' => self::vbulletin($password, $hash),
+            'fluxbb'   => self::fluxbb($password, $hash),
             'meela'    => self::meela($password, $hash),
             'postnuke' => self::postnuke($password, $hash),
             default    => false,
@@ -338,5 +339,32 @@ final class PasswordVerifier
         } while ($i < $count);
 
         return $output;
+    }
+
+    /**
+     * FluxBB 1.4 and 1.5 store sha1(password) (md5 left from FluxBB 1.2); PunBB 1.4, and FluxBB upgraded from 1.3-legacy,
+     * sha1(salt . sha1(password)). The importer writes fluxbb::<salt>:<hash>: the salt of PunBB can have a colon, the hash
+     * (hex) has none, so the salt is what is before the last one.
+     */
+    private static function fluxbb(string $password, string $hash): bool
+    {
+        $pos = strrpos($hash, ':');
+
+        if ($pos === false) {
+            return false;
+        }
+
+        $salt = substr($hash, 0, $pos);
+        $hash = strtolower(substr($hash, $pos + 1));
+
+        if ($salt !== '' && \strlen($hash) === 40 && hash_equals($hash, sha1($salt . sha1($password)))) {
+            return true;
+        }
+
+        return match (\strlen($hash)) {
+            40      => hash_equals($hash, sha1($password)),
+            32      => hash_equals($hash, md5($password)),
+            default => false,
+        };
     }
 }

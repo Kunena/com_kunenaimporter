@@ -34,6 +34,7 @@ final class ExporterFactory
             'bbpress'  => BbpressExporter::class,
             'flarum'   => FlarumExporter::class,
             'vbulletin' => VbulletinExporter::class,
+            'fluxbb'   => FluxbbExporter::class,
             'pnphpbb2' => Pnphpbb2Exporter::class,
         ],
         'joomla' => [
