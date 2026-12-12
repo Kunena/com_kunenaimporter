@@ -41,6 +41,7 @@ final class ExporterFactory
             'ccboard'     => CcboardExporter::class,
             'chronoforums2' => Chronoforums2Exporter::class,
             'discussions' => DiscussionsExporter::class,
+            'fireboard'   => FireboardExporter::class,
             'joobb'       => JoobbExporter::class,
             'modernforum' => ModernforumExporter::class,
             'ninjaboard'  => NinjaboardExporter::class,
