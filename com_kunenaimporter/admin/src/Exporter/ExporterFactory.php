@@ -42,6 +42,7 @@ final class ExporterFactory
             'chronoforums2' => Chronoforums2Exporter::class,
             'discussions' => DiscussionsExporter::class,
             'joobb'       => JoobbExporter::class,
+            'modernforum' => ModernforumExporter::class,
             'ninjaboard'  => NinjaboardExporter::class,
         ],
         'profiles' => [
