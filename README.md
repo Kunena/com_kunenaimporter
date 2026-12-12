@@ -32,7 +32,13 @@ Joomla 6, PHP 8.4 and Kunena 8.0 or later.
 4. For a standalone forum, check the detection; if the forum was not found, enter its path (relative to Joomla) and save.
 5. Select what to import and Import. Keep the page open until the import is done.
 6. Recount the statistics, then check the forum.
+
+## TRADEMARKS
+
 phpBB, Simple Machines (SMF), MyBB, vBulletin, bbPress, Flarum, ChronoForums, Modern Forum, TF Forum, Meela and the other
+names and logos of forums shown in the importer are trademarks of their owners. They are used only to name the forum
+software which the importer reads. The Kunena Importer is not made, endorsed or supported by them.
+[LOGOS.md](LOGOS.md) lists where each logo comes from.
 
 ## BUILD
 

@@ -78,6 +78,10 @@ $token = Session::getFormToken();
 			<?php if ($this->kunenaVersion) : ?>
 				<p class="mt-3 text-muted"><?php echo Text::sprintf('COM_KUNENAIMPORTER_KUNENA_VERSION', $this->escape($this->kunenaVersion)); ?></p>
 			<?php endif; ?>
+			<div class="kunenaimporter-legal small text-muted mt-3">
+				<p class="mb-1"><?php echo Text::_('COM_KUNENAIMPORTER_START_COPYRIGHT'); ?></p>
+				<p class="mb-0"><?php echo Text::_('COM_KUNENAIMPORTER_START_TRADEMARKS'); ?></p>
+			</div>
 		</div>
 	</div>
 </div>
