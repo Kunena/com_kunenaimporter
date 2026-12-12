@@ -32,6 +32,7 @@ final class ExporterFactory
             'smf2'     => Smf2Exporter::class,
             'mybb'     => MybbExporter::class,
             'bbpress'  => BbpressExporter::class,
+            'wpforo'   => WpforoExporter::class,
             'flarum'   => FlarumExporter::class,
             'vbulletin' => VbulletinExporter::class,
             'fluxbb'   => FluxbbExporter::class,
