@@ -58,10 +58,40 @@ class Smf2Exporter extends Exporter
 	 *
 	 * @var string or null
 	 */
-	protected $versionmax = '2.0.999';
+	protected $versionmax = '2.1.999';
 
 	protected $dbconfig = null;
 	protected $config = null;
+
+	/**
+	 * The columns of the members of SMF 2.1, which moved the location, the gender and the messengers to custom profile
+	 * fields and dropped the karma (null until read).
+	 *
+	 * @var bool|null
+	 */
+	protected $smf21 = null;
+
+	/**
+	 * SMF 2.1: the database has the schema of 2.1 (its version string, "2.1 RC4", does not compare well).
+	 */
+	protected function isSmf21(): bool
+	{
+		if ($this->smf21 === null)
+		{
+			$columns     = $this->ext_database->getTableColumns('#__members');
+			$this->smf21 = !isset($columns['icq']);
+		}
+
+		return $this->smf21;
+	}
+
+	/**
+	 * The IP of a message: SMF 2.1 stores it binary (VARBINARY(16)), 2.0 as text.
+	 */
+	protected function ipColumn(string $column): string
+	{
+		return $this->isSmf21() ? "INET6_NTOA({$column})" : $column;
+	}
 
 	/**
 	 * Detect if component exists
@@ -773,44 +803,47 @@ class Smf2Exporter extends Exporter
 	 */
 	public function &exportTopics($start = 0, $limit = 0)
 	{
+		// One row for each topic, with its first and its last message.
 		$query  = "SELECT
-		t.id_topic AS id,
-		t.id_board AS category_id,
-		m.subject AS subject,
-		0 AS icon_id,
-		0 AS locked,
-		0 AS hold,
-		0 AS ordering,
-		num_replies AS posts,
-		num_views AS hits,
-		0 AS attachments,
-		id_poll AS poll_id,
-		0 AS moved_id,
-		id_first_msg AS first_post_id,
-		m.poster_time AS first_post_time,
-		0 AS first_post_userid,
-		t.id_first_msg AS first_post_message,
-		'' AS first_post_guest_name,
-		id_last_msg AS last_post_id,
-		0 AS last_post_time,
-		0 AS last_post_userid,
-		t.id_last_msg AS last_post_message,
-		'' AS last_post_guest_name,
-		'' AS params
-		FROM #__messages AS m
-		LEFT JOIN #__topics AS t ON m.id_topic = t.id_topic";
-		$result = $this->getExportData($query, $start, $limit);
-		foreach ($result as $key => &$row)
+			t.id_topic AS id,
+			t.id_board AS category_id,
+			m.subject AS subject,
+			0 AS icon_id,
+			t.locked AS locked,
+			IF(t.approved=1,0,1) AS hold,
+			t.is_sticky AS ordering,
+			t.num_replies+1 AS posts,
+			t.num_views AS hits,
+			0 AS attachments,
+			t.id_poll AS poll_id,
+			0 AS moved_id,
+			t.id_first_msg AS first_post_id,
+			m.poster_time AS first_post_time,
+			m.id_member AS first_post_userid,
+			m.body AS first_post_message,
+			IF(m.id_member=0, m.poster_name, '') AS first_post_guest_name,
+			t.id_last_msg AS last_post_id,
+			l.poster_time AS last_post_time,
+			l.id_member AS last_post_userid,
+			l.body AS last_post_message,
+			IF(l.id_member=0, l.poster_name, '') AS last_post_guest_name,
+			'' AS params
+		FROM #__topics AS t
+		INNER JOIN #__messages AS m ON m.id_msg = t.id_first_msg
+		LEFT JOIN #__messages AS l ON l.id_msg = t.id_last_msg
+		ORDER BY t.id_topic";
+		$result = $this->getExportData($query, $start, $limit, 'id');
+
+		foreach ($result as &$row)
 		{
-			$this->parseText($row->subject);
-			$this->parseText($row->first_post_guest_name);
-			$this->parseText($row->last_post_guest_name);
-			$this->parseBBCode($row->first_post_message);
-			$this->parseBBCode($row->last_post_message);
+			$row->subject               = $this->prep($row->subject);
+			$row->first_post_guest_name = $this->prep($row->first_post_guest_name);
+			$row->last_post_guest_name  = $this->prep($row->last_post_guest_name);
+			$row->first_post_message    = $this->prep($row->first_post_message);
+			$row->last_post_message     = $this->prep($row->last_post_message);
 		}
 
 		return $result;
-
 	}
 
 	public function countMessages()
@@ -827,12 +860,12 @@ class Smf2Exporter extends Exporter
 			IF(m.id_msg=t.id_first_msg,0,t.id_first_msg) AS parent,
 			t.id_first_msg AS thread,
 			t.id_board AS catid,
-			IF(m.poster_name, m.poster_name, u.member_name) AS name,
+			IF(m.poster_name != '', m.poster_name, u.member_name) AS name,
 			m.id_member AS userid,
 			m.poster_email AS email,
 			m.subject AS subject,
 			m.poster_time AS time,
-			m.poster_ip AS ip,
+			{$this->ipColumn('m.poster_ip')} AS ip,
 			0 AS topic_emoticon,
 			IF(m.id_msg=t.id_first_msg,locked,0) AS locked,
 			IF(m.approved=1,0,1) AS hold,
@@ -909,6 +942,42 @@ class Smf2Exporter extends Exporter
 
 	public function &exportUserProfile($start = 0, $limit = 0)
 	{
+		if ($this->isSmf21())
+		{
+			// SMF 2.1: the custom profile fields of the default theme, and no karma nor hidden email.
+			$fields = "0 AS karma,
+			gender.value AS gender,
+			location.value AS location,
+			icq.value AS ICQ,
+			NULL AS AIM,
+			NULL AS YIM,
+			NULL AS MSN,
+			NULL AS microsoft,
+			skype.value AS SKYPE,
+			0 AS hideEmail,";
+			$joins  = '';
+
+			foreach (['gender' => 'cust_gender', 'location' => 'cust_loca', 'icq' => 'cust_icq', 'skype' => 'cust_skype'] as $alias => $variable)
+			{
+				$joins .= " LEFT JOIN #__themes AS {$alias} ON {$alias}.id_member = u.id_member AND {$alias}.id_theme = 1"
+					. " AND {$alias}.variable = '{$variable}'";
+			}
+		}
+		else
+		{
+			$fields = "(karma_good-karma_bad) AS karma,
+			u.gender AS gender,
+			u.location AS location,
+			u.icq AS ICQ,
+			u.aim AS AIM,
+			u.yim AS YIM,
+			u.msn AS MSN,
+			u.msn AS microsoft,
+			NULL AS SKYPE,
+			hide_email AS hideEmail,";
+			$joins  = '';
+		}
+
 		$query  = "SELECT
 			u.id_member AS userid,
 			'flat' AS view,
@@ -918,20 +987,12 @@ class Smf2Exporter extends Exporter
 			0 AS ordering,
 			u.posts AS posts,
 			avatar AS avatar,
-			(karma_good-karma_bad) AS karma,
+			{$fields}
 			0 AS karma_time,
 			1 AS group_id,
 			0 AS uhits,
 			u.personal_text AS personalText,
-			u.gender AS gender,
 			u.birthdate AS birthdate,
-			u.location AS location,
-			u.icq AS ICQ,
-			u.aim AS AIM,
-			u.yim AS YIM,
-			u.msn AS MSN,
-			u.msn AS microsoft,
-			NULL AS SKYPE,
 			NULL AS TWITTER,
 			NULL AS FACEBOOK,
 			NULL AS GTALK,
@@ -946,9 +1007,8 @@ class Smf2Exporter extends Exporter
 			u.website_title AS websitename,
 			u.website_url AS websiteurl,
 			0 AS `rank`,
-			hide_email AS hideEmail,
 			show_online AS showOnline
-		FROM #__members AS u
+		FROM #__members AS u{$joins}
 		ORDER BY u.id_member";
 		$result = $this->getExportData($query, $start, $limit, 'userid');
 
@@ -967,7 +1027,7 @@ class Smf2Exporter extends Exporter
 		{
 			if ($row->avatar)
 			{
-				if (stristr($row->avatar, 'http://'))
+				if (preg_match('#^https?://#i', $row->avatar))
 				{
 					// URLs are not supported
 					$row->avatar = '';
@@ -982,6 +1042,14 @@ class Smf2Exporter extends Exporter
 			// Convert bbcode in signature
 			$row->signature = $this->prep($row->signature);
 			$row->location  = $this->prep($row->location);
+
+			// SMF 2.1 stores the option of the field: {gender_1} is male, {gender_2} female (the same numbers as Kunena).
+			if (\is_string($row->gender) && preg_match('#^\{gender_(\d)\}$#', $row->gender, $gender))
+			{
+				$row->gender = (int) $gender[1];
+			}
+
+			$row->gender = (int) $row->gender;
 		}
 
 		return $result;
@@ -1092,7 +1160,7 @@ class Smf2Exporter extends Exporter
 
 		$dirs = json_decode($value, true);
 
-		if (!is_array($dirs))
+		if (!is_array($dirs) && str_starts_with($value, 'a:'))
 		{
 			$dirs = @unserialize($value, array('allowed_classes' => false));
 		}
@@ -1158,12 +1226,20 @@ class Smf2Exporter extends Exporter
 
 	protected function prep($s)
 	{
-		$s = html_entity_decode($s, ENT_COMPAT, 'UTF-8');
+		$s = html_entity_decode((string) $s, ENT_COMPAT, 'UTF-8');
 		$s = preg_replace("/\r/", '', $s);
 		$s = preg_replace("/\n/", '', $s);
 		$s = preg_replace('/<br \/>/', "\n", $s);
 		$s = preg_replace('/\[s\]/', "[strike]", $s);
 		$s = preg_replace('/\[\/s\]/', "[/strike]", $s);
+
+		// The quote of SMF, [quote author=Name link=msg=1 date=2], in the form of Kunena: [quote="Name post=1"]. The messages keep
+		// their id, so the link to the quoted message stays.
+		$s = preg_replace_callback(
+			'#\[quote\s+author=(.*?)(?:\s+link=(?:topic=\d+\.)?msg(?:=|\#msg)?(\d+))?(?:\s+date=\d+)?\]#iu',
+			static fn (array $m): string => '[quote="' . trim($m[1], " \"") . (empty($m[2]) ? '' : ' post=' . $m[2]) . '"]',
+			$s
+		);
 
 		return $s;
 	}

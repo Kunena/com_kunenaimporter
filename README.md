@@ -4,7 +4,7 @@
 
 Kunena Importer imports another forum into Kunena 8:
 
-* Standalone forums on the same server: phpBB 3, phpBB 2, SMF 2, PNphpBB2
+* Standalone forums on the same server: phpBB 3.0 to 4.0, phpBB 2, SMF 2.0 and 2.1, PNphpBB2
 * Forums of an older Joomla site (their tables are enough): Agora, ccBoard, Discussions, Joo!BB, Ninjaboard
 * Profiles: Community Builder, JomSocial
 

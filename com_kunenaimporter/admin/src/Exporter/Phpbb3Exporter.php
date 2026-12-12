@@ -75,10 +75,71 @@ class Phpbb3Exporter extends Exporter
 	 *
 	 * @var string or null
 	 */
-	protected $versionmax = '4.0.0';
+	protected $versionmax = '4.0.999';
 
 	protected $dbconfig = null;
 	protected $login_field = null;
+
+	/**
+	 * The columns of the tables of the forum which were read, by table.
+	 *
+	 * @var array
+	 */
+	protected $columns = array();
+
+	/**
+	 * Whether a column is in a table of the forum: phpBB 3.1 and 4.0 dropped some.
+	 */
+	protected function hasColumn(string $table, string $column): bool
+	{
+		if (!isset($this->columns[$table]))
+		{
+			try
+			{
+				$this->columns[$table] = $this->ext_database->getTableColumns($table);
+			}
+			catch (\RuntimeException $e)
+			{
+				$this->columns[$table] = array();
+			}
+		}
+
+		return isset($this->columns[$table][$column]);
+	}
+
+	/**
+	 * The folder of the files of a storage of phpBB, relative to the forum: phpBB 4.0 keeps it in
+	 * storage\<name>\config\path, phpBB 3 in a setting of its own.
+	 *
+	 * @param string $storage The storage of phpBB 4.0: attachment or avatar.
+	 * @param string $legacy  The setting of phpBB 3: upload_path or avatar_path.
+	 * @param string $default The folder of a new forum.
+	 */
+	protected function getStoragePath(string $storage, string $legacy, string $default): string
+	{
+		$config = $this->getConfig();
+		$path   = $config["storage\\{$storage}\\config\\path"]->value ?? $config[$legacy]->value ?? $default;
+
+		return trim((string) $path, '/') ?: $default;
+	}
+
+	/**
+	 * The join of the users with their bans which are in force: phpBB 4.0 has the table bans, phpBB 3 banlist (with the
+	 * exceptions, ban_exclude).
+	 */
+	protected function getBanJoin(): string
+	{
+		$active = '(b.ban_end = 0 OR b.ban_end > UNIX_TIMESTAMP())';
+
+		if ($this->hasColumn('#__bans', 'ban_userid'))
+		{
+			return "LEFT JOIN #__bans AS b ON u.user_id = b.ban_userid AND {$active}";
+		}
+
+		$exclude = $this->hasColumn('#__banlist', 'ban_exclude') ? ' AND b.ban_exclude = 0' : '';
+
+		return "LEFT JOIN #__banlist AS b ON u.user_id = b.ban_userid AND {$active}{$exclude}";
+	}
 
 	/**
 	 * Detect if component and config.php exists
@@ -688,7 +749,8 @@ class Phpbb3Exporter extends Exporter
 		$lastkey = (int) $lastkey;
 
 		// phpBB 3.0 marks a password of phpBB2 with user_pass_convert; phpBB 3.1 dropped the column and writes $CP$ in front.
-		$convert = isset($this->ext_database->getTableColumns('#__users')['user_pass_convert']) ? 'u.user_pass_convert' : '0';
+		$convert = $this->hasColumn('#__users', 'user_pass_convert') ? 'u.user_pass_convert' : '0';
+		$bans    = $this->getBanJoin();
 		$query   = "SELECT
 			u.user_id AS extid,
 			u.username_clean AS extusername,
@@ -703,8 +765,8 @@ class Phpbb3Exporter extends Exporter
 			IF(u.user_lastvisit>0, FROM_UNIXTIME(u.user_lastvisit), '0000-00-00 00:00:00') AS lastvisitDate,
 			NULL AS params
 		FROM #__users AS u
-		LEFT JOIN #__banlist AS b ON u.user_id = b.ban_userid
-		WHERE user_id > 0 AND u.user_type != 2 AND u.user_id>{$lastkey}
+		{$bans}
+		WHERE u.user_id > 0 AND u.user_type != 2 AND u.user_id>{$lastkey}
 		GROUP BY u.user_id
 		ORDER BY u.user_id ASC";
 		$result  = $this->getExportData($query, 0, $limit, 'extid');
@@ -849,6 +911,8 @@ class Phpbb3Exporter extends Exporter
 	public function &exportUserProfile($start = 0, $limit = 0, $lastkey = 0)
 	{
 		$lastkey    = (int) $lastkey;
+		// phpBB 4.0 dropped Jabber.
+		$jabber     = $this->hasColumn('#__users', 'user_jabber') ? 'u.user_jabber' : 'NULL';
 		$query      = "SELECT
 			u.user_id AS userid,
 			'flat' AS view,
@@ -866,7 +930,7 @@ class Phpbb3Exporter extends Exporter
 			NULL AS SKYPE,
 			NULL AS TWITTER,
 			NULL AS FACEBOOK,
-			u.user_jabber AS GTALK,
+			{$jabber} AS GTALK,
 			NULL AS MYSPACE,
 			NULL AS LINKEDIN,
 			NULL AS DELICIOUS,
@@ -886,7 +950,7 @@ class Phpbb3Exporter extends Exporter
 		$moderators = $this->getModerators();
 
 		$config = $this->getConfig();
-		$path   = ($config['avatar_path']->value ?? '');
+		$path   = $this->getStoragePath('avatar', 'avatar_path', 'images/avatars/upload');
 		$salt   = ($config['avatar_salt']->value ?? '');
 
 		foreach ($result as &$row)
@@ -1599,6 +1663,7 @@ class Phpbb3Exporter extends Exporter
 		WHERE in_message=0 AND is_orphan=0 AND attach_id>{$lastkey}
 		ORDER BY attach_id ASC";
 		$result  = $this->getExportData($query, $start, $limit, 'id');
+		$files   = $this->getStoragePath('attachment', 'upload_path', 'files');
 
 		foreach ($result as &$row)
 		{
@@ -1608,8 +1673,8 @@ class Phpbb3Exporter extends Exporter
 			}
 
 			// Protection = Category ACL
-			$row->copypath      = "{$this->basepath}/files/{$row->filename}";
-			$row->copypaththumb = "{$this->basepath}/files/thumb_{$row->filename}";
+			$row->copypath      = "{$this->basepath}/{$files}/{$row->filename}";
+			$row->copypaththumb = "{$this->basepath}/{$files}/thumb_{$row->filename}";
 		}
 
 		return $result;
