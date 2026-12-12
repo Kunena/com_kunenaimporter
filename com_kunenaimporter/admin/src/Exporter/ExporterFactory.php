@@ -43,6 +43,7 @@ final class ExporterFactory
             'discussions' => DiscussionsExporter::class,
             'fireboard'   => FireboardExporter::class,
             'joobb'       => JoobbExporter::class,
+            'joomlaboard' => JoomlaboardExporter::class,
             'modernforum' => ModernforumExporter::class,
             'ninjaboard'  => NinjaboardExporter::class,
             'tfforum'     => TfforumExporter::class,
