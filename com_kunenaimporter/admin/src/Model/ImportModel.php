@@ -42,7 +42,7 @@ class ImportModel
     private const array OPTIONS = ['config', 'usergroups', 'users', 'mapusers', 'createusers', 'userprofile', 'avatars', 'ranks',
         'sessions', 'categories', 'usercategories_role', 'usercategories_allreadtime', 'usercategories_subscribed', 'topics',
         'messages', 'polls', 'pollsoptions', 'pollsusers', 'usertopics_allreadtime', 'usertopics_subscribed', 'attachments',
-        'favorites', 'smilies', 'announcements', 'avatargalleries'];
+        'favorites', 'thankyou', 'usersbanned', 'smilies', 'announcements', 'avatargalleries'];
 
     /**
      * The tables of Kunena 8 which an option fills with its rows.
@@ -81,6 +81,7 @@ class ImportModel
         'pollsusers'     => ['userid'],
         'thankyou'       => ['userid', 'targetuserid'],
         'usersbanned'    => ['userid', 'created_by', 'modified_by'],
+        'announcements'  => ['created_by'],
     ];
 
     /**
@@ -626,8 +627,14 @@ class ImportModel
         $destpath = match ($option) {
             'ranks'                 => JPATH_ROOT . '/media/kunena/ranks/' . basename((string) ($item->rank_image ?? $item->rankImage ?? '')),
             'userprofile', 'avatars' => JPATH_ROOT . '/media/kunena/avatars/' . $item->avatar,
+            'smilies'               => JPATH_ROOT . '/media/kunena/emoticons/' . basename(str_replace('\\', '/', (string) ($item->location ?? ''))),
             default                 => null,
         };
+
+        // An emoticon of the forum with the name of one of Kunena (1.png...) keeps the image of Kunena: only new ones are copied.
+        if ($option === 'smilies' && $destpath && is_file($destpath)) {
+            return;
+        }
 
         if ($destpath && !str_ends_with($destpath, '/') && !str_contains(substr($destpath, \strlen(JPATH_ROOT)), '..')) {
             Folder::create(\dirname($destpath));
