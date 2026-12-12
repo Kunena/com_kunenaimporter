@@ -48,6 +48,7 @@ final class PasswordVerifier
             'mybb'     => self::mybb($password, $hash),
             'bbpress'  => self::bbpress($password, $hash),
             'flarum'   => self::flarum($password, $hash),
+            'vbulletin' => self::vbulletin($password, $hash),
             'postnuke' => self::postnuke($password, $hash),
             default    => false,
         };
@@ -174,6 +175,47 @@ final class PasswordVerifier
     {
         if (str_starts_with($hash, '$2') || str_starts_with($hash, '$argon2')) {
             return password_verify($password, $hash);
+        }
+
+        return false;
+    }
+
+    /**
+     * vBulletin 3 and 4 store md5(md5(password) . salt). The importer writes vbulletin::<salt>:<md5>: the salt (printable
+     * ASCII, ':' too) is before the last ':'.
+     */
+    private static function vbulletin(string $password, string $hash): bool
+    {
+        $pos = strrpos($hash, ':');
+
+        if ($pos === false || \strlen($hash) - $pos - 1 !== 32) {
+            return false;
+        }
+
+        $salt = substr($hash, 0, $pos);
+        $md5  = strtolower(substr($hash, $pos + 1));
+
+        // vBulletin trims the password, and hashes the text which the browser sent in the charset of the board: UTF-8, or
+        // Windows-1252 with the other characters as &#n; (its md5 JavaScript).
+        $candidates   = [$password, trim($password)];
+        $candidates[] = preg_replace_callback('/[^\x00-\x7F]/u', static fn ($c) => '&#' . mb_ord($c[0], 'UTF-8') . ';', $password);
+        $cp1252       = @mb_convert_encoding($password, 'Windows-1252', 'UTF-8');
+
+        if (\is_string($cp1252) && mb_convert_encoding($cp1252, 'UTF-8', 'Windows-1252') === $password) {
+            $candidates[] = $cp1252;
+        } else {
+            // Characters outside Windows-1252 as entities, the others as bytes of Windows-1252.
+            $candidates[] = preg_replace_callback('/[^\x00-\x7F]/u', static function ($c) {
+                $b = @mb_convert_encoding($c[0], 'Windows-1252', 'UTF-8');
+
+                return \is_string($b) && $b !== '?' && mb_convert_encoding($b, 'UTF-8', 'Windows-1252') === $c[0] ? $b : '&#' . mb_ord($c[0], 'UTF-8') . ';';
+            }, $password);
+        }
+
+        foreach (array_unique($candidates) as $candidate) {
+            if (hash_equals($md5, md5(md5($candidate) . $salt))) {
+                return true;
+            }
         }
 
         return false;

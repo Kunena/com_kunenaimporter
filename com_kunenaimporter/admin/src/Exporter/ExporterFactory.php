@@ -33,6 +33,7 @@ final class ExporterFactory
             'mybb'     => MybbExporter::class,
             'bbpress'  => BbpressExporter::class,
             'flarum'   => FlarumExporter::class,
+            'vbulletin' => VbulletinExporter::class,
             'pnphpbb2' => Pnphpbb2Exporter::class,
         ],
         'joomla' => [
