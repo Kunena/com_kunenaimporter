@@ -39,6 +39,7 @@ final class ExporterFactory
         'joomla' => [
             'agora'       => AgoraExporter::class,
             'ccboard'     => CcboardExporter::class,
+            'chronoforums2' => Chronoforums2Exporter::class,
             'discussions' => DiscussionsExporter::class,
             'joobb'       => JoobbExporter::class,
             'ninjaboard'  => NinjaboardExporter::class,
