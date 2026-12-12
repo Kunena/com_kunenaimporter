@@ -46,6 +46,7 @@ final class PasswordVerifier
             'phpbb2'   => self::phpbb2($password, $hash),
             'smf2'     => self::smf2($password, $hash, $username),
             'mybb'     => self::mybb($password, $hash),
+            'bbpress'  => self::bbpress($password, $hash),
             'postnuke' => self::postnuke($password, $hash),
             default    => false,
         };
@@ -137,6 +138,32 @@ final class PasswordVerifier
         }
 
         return \strlen($hash) === 32 && hash_equals(strtolower($hash), $legacy);
+    }
+
+    /**
+     * WordPress (bbPress): $wp$2y$ (WordPress 6.8 and later: bcrypt of the base64 of the HMAC-SHA384 of the password, with the
+     * key wp-sha384), phpass $P$ before, md5 in old sites (any hash of 32 characters or less), and password_verify() for the
+     * other hashes of PHP (bcrypt of a plugin).
+     */
+    private static function bbpress(string $password, string $hash): bool
+    {
+        if (\strlen($hash) <= 32) {
+            return self::md5($password, $hash);
+        }
+
+        if (\strlen($password) > 4096) {
+            return false;
+        }
+
+        if (str_starts_with($hash, '$wp')) {
+            return password_verify(base64_encode(hash_hmac('sha384', $password, 'wp-sha384', true)), substr($hash, 3));
+        }
+
+        if (str_starts_with($hash, '$P$') || str_starts_with($hash, '$H$')) {
+            return self::phpass($password, $hash);
+        }
+
+        return password_verify($password, $hash);
     }
 
     /**
